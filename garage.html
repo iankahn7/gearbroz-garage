@@ -376,6 +376,7 @@ composer.addPass(new OutputPass());
 if (isMobile) gtao.enabled = false;
 
 /* ---------- tweens ---------- */
+const FRAME = []; // per-frame hooks for add-ons such as sponsor placements
 const tweens = []; const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const tween = (dur, fn) => new Promise(r => tweens.push({ t0: performance.now(), dur, fn, r }));
 function camTo(pos, tgt, dur = 1800) { const p0 = camera.position.clone(), t0 = controls.target.clone(), p1 = new THREE.Vector3(...pos), t1 = new THREE.Vector3(...tgt);
@@ -427,7 +428,8 @@ function openPart(id, p) {
 }
 $('#px').onclick = () => $('#panel').classList.remove('open');
 async function select(m) {
-  if (m === mode) return; mode = m;
+  const wasFocused = window.GBG && GBG.exitFocus ? GBG.exitFocus() : false;
+  if (m === mode && !wasFocused) return; mode = m;
   document.querySelectorAll('#select button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   $('#spec').classList.add('hide'); $('#panel').classList.remove('open');
   const C = cams(); const jobs = [camTo(...(m === 'both' ? C.both : C.single), 1900)];
@@ -449,7 +451,7 @@ $('#tSpin').onclick = e => { controls.autoRotate = !controls.autoRotate; e.curre
 const fsOK = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen; if (!fsOK) $('#tFull').style.display = 'none';
 $('#tFull').onclick = () => { const d = document; if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d); else (d.documentElement.requestFullscreen || d.documentElement.webkitRequestFullscreen).call(d.documentElement); };
 let idle; controls.addEventListener('start', () => { clearTimeout(idle); controls.autoRotate = false; });
-controls.addEventListener('end', () => { clearTimeout(idle); idle = setTimeout(() => { if ($('#tSpin').classList.contains('on')) controls.autoRotate = true; }, 6000); });
+controls.addEventListener('end', () => { clearTimeout(idle); idle = setTimeout(() => { if ($('#tSpin').classList.contains('on') && !(window.GBG && GBG.focus)) controls.autoRotate = true; }, 6000); });
 
 /* ---------- boot ---------- */
 (async () => {
@@ -476,6 +478,9 @@ controls.addEventListener('end', () => { clearTimeout(idle); idle = setTimeout((
   $('#loader').style.opacity = 0; setTimeout(() => $('#loader').remove(), 1000);
   mode = 'mustang'; document.querySelector('[data-mode=mustang]').classList.add('on'); renderSpec(); $('#spec').classList.remove('hide');
   setFov(); camTo(...cams().single, 3000); loop(); window.__cam = (p, t) => { controls.autoRotate = false; camera.position.set(...p); controls.target.set(...t); };
+  // Sponsored product placements load after the cars, from a separate module and a JSON file.
+  window.GBG = { THREE, scene, camera, controls, renderer, CARS, isMobile, select, cams, camTo, getMode: () => mode, inspect: () => inspect, busy: () => tweens.length > 0, onFrame: f => FRAME.push(f), focus: false };
+  import('/gearbroz-garage/assets/js/garage-sponsors.js').then(m => m.init(window.GBG)).catch(e => console.warn('[sponsors]', e));
 })();
 
 /* ---------- loop + adaptive quality ---------- */
@@ -502,6 +507,7 @@ function loop() {
     h.el.style.display = 'flex'; h.el.classList.toggle('dim', !facing);
     h.el.style.transform = `translate(${(v.x * .5 + .5) * innerWidth}px, ${(-v.y * .5 + .5) * innerHeight}px)`;
   }
+  for (const f of FRAME) f(now, dt);
 }
 let lastPortrait = portrait();
 addEventListener('resize', () => {
