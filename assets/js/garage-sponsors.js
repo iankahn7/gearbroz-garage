@@ -74,7 +74,7 @@ export async function init(G) {
   const { THREE, scene, camera, controls, renderer, CARS } = G;
   const $ = s => document.querySelector(s);
   const q = new URLSearchParams(location.search);
-  const BASE = new URL('../../', import.meta.url).pathname;           // site root, e.g. /gearbroz-garage/
+  const BASE = new URL('../../', import.meta.url).pathname;           // site root, e.g. /
   const asset = p => /^https?:/i.test(p) ? p : BASE + String(p).replace(/^\//, '');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
