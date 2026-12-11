@@ -1,0 +1,143 @@
+{
+  "_readme": "GEAR BROZ garage sponsor placements. Edit with the sponsor manager (/garage-sponsors) or by hand, then upload this file to assets/sponsors/placements.json. The garage reads it on load, so no rebuild is needed. Rules: only confirmed partners (relationshipConfirmed: true) or demo placements appear; a placement shows only between its campaign start and end dates while active is true; one placement per slot; two different brands never share a product category; 'Official ... partner' titles appear only for confirmed paid or recurring partners. Links must be https.",
+  "version": 1,
+  "updated": "2026-12-10",
+  "inquiryPath": "checkout?pkg=garage-partnership",
+  "slots": [
+    { "id": "mustang-exhaust", "label": "Mustang exhaust placement", "officialTitle": "Official Mustang exhaust partner", "zone": "vehicle", "category": "exhaust", "car": "mustang", "point": [-2.28, 0.33, 0.55], "normal": [-1, 0, 0.4], "note": "Ian's Roush exhaust is a verified part, not a sponsorship. Left open." },
+    { "id": "mustang-dashcam", "label": "Mustang dashcam placement", "officialTitle": "Official dashcam partner", "zone": "vehicle", "category": "dashcam", "car": "mustang", "point": [0.3, 1.2, 0], "normal": [1, 0.35, 0.25] },
+    { "id": "mustang-camera-mount", "label": "Camera mount placement", "officialTitle": "Official camera mount partner", "zone": "vehicle", "category": "camera-mount", "car": "mustang", "point": [1.05, 1.0, 0.42], "normal": [0.2, 1, 0.45] },
+    { "id": "mustang-performance", "label": "Mustang performance placement", "officialTitle": "Official performance partner", "zone": "vehicle", "category": "performance", "car": "mustang", "point": [1.3, 0.99, 0], "normal": [0.3, 1, 0] },
+    { "id": "brz-wheels", "label": "BRZ wheel placement", "officialTitle": "Official BRZ wheel partner", "zone": "vehicle", "category": "wheels", "car": "brz", "point": [1.3125, 0.3145, 0.88], "normal": [0, 0, 1] },
+    { "id": "brz-lighting", "label": "BRZ lighting placement", "officialTitle": "Official lighting partner", "zone": "vehicle", "category": "lighting", "car": "brz", "point": [1.98, 0.7, 0.62], "normal": [1, 0, 0.4] },
+    { "id": "brz-interior", "label": "BRZ interior placement", "officialTitle": "Official interior partner", "zone": "vehicle", "category": "interior", "car": "brz", "point": [-0.1, 1.0, 0.6], "normal": [0, 0.3, 1] },
+    { "id": "garage-detailing", "label": "Garage detailing display", "officialTitle": "Official detailing partner", "zone": "garage", "category": "detailing", "fixture": { "type": "lightbox", "wall": "back", "at": -16.6 } },
+    { "id": "garage-banner", "label": "Garage banner", "officialTitle": "Official garage banner partner", "zone": "garage", "category": "banner", "fixture": { "type": "banner", "wall": "back", "at": -9.6 } },
+    { "id": "garage-coffee", "label": "Garage coffee display", "officialTitle": "Official coffee partner", "zone": "garage", "category": "coffee", "fixture": { "type": "lightbox", "wall": "back", "at": 3.8 } },
+    { "id": "garage-beverage", "label": "Garage beverage display", "officialTitle": "Official garage beverage partner", "zone": "garage", "category": "energy-drink", "fixture": { "type": "lightbox", "wall": "back", "at": 6.6 } },
+    { "id": "garage-apparel", "label": "Garage apparel display", "officialTitle": "Official apparel partner", "zone": "garage", "category": "apparel", "fixture": { "type": "lightbox", "wall": "back", "at": 9.4 } },
+    { "id": "garage-gaming", "label": "Garage gaming display", "officialTitle": "Official gaming partner", "zone": "garage", "category": "sim-racing", "fixture": { "type": "lightbox", "wall": "back", "at": 15.4 } },
+    { "id": "garage-workbench", "label": "Garage workbench display", "officialTitle": "Official tool partner", "zone": "garage", "category": "tools", "fixture": { "type": "lightbox", "wall": "left", "at": -6.6 } },
+    { "id": "garage-camera", "label": "Garage camera display", "officialTitle": "Official camera partner", "zone": "garage", "category": "camera", "fixture": { "type": "lightbox", "wall": "left", "at": -3.8 } }
+  ],
+  "placements": [
+    {
+      "id": "demo-dashcam", "slot": "mustang-dashcam", "demo": true, "active": true, "relationshipConfirmed": false,
+      "brand": "Sample Dash Co.", "brandLogo": "", "product": "Front + rear 4K dashcam", "category": "dashcam", "accent": "#2dd4bf",
+      "description": "A compact front and rear dashcam that records in 4K, with parking mode and phone app sync.",
+      "experience": "Example only. Real notes cover how the install went on our car, what we liked and what we'd change, written after we've actually used it.",
+      "compatibility": "Universal fit. Shown on the 2022 Mustang GT as an example.",
+      "image": "assets/sponsors/demo/dashcam.webp", "model": "",
+      "url": "https://example.com/dashcam", "affiliateUrl": "https://example.com/dashcam?ref=gearbroz", "discountCode": "DEMO-GB10",
+      "videoUrl": "assets/sponsors/demo/demo-clip.mp4", "relatedContent": [{ "label": "GEAR BROZ on Instagram", "url": "https://www.instagram.com/gearbrozofficial/" }],
+      "partnershipType": "affiliate", "package": "", "campaign": { "id": "demo", "type": "evergreen", "start": "2026-12-01", "end": "" }, "priority": 0, "disclosure": ""
+    },
+    {
+      "id": "demo-camera-mount", "slot": "mustang-camera-mount", "demo": true, "active": true, "relationshipConfirmed": false,
+      "brand": "Sample Rig Works", "brandLogo": "", "product": "Suction car camera mount", "category": "camera-mount", "accent": "#a78bfa",
+      "description": "Triple-cup suction mount with an articulating arm, rated for rolling shots at street speeds.",
+      "experience": "Example only. This is where we'd share how it held up on real shoots.",
+      "compatibility": "Fits most action cameras and small mirrorless bodies.",
+      "image": "assets/sponsors/demo/mount.webp", "model": "",
+      "url": "https://example.com/camera-mount", "affiliateUrl": "", "discountCode": "",
+      "videoUrl": "", "relatedContent": [],
+      "partnershipType": "gifted", "package": "", "campaign": { "id": "demo", "type": "temporary", "start": "2026-12-01", "end": "2027-03-01" }, "priority": 0, "disclosure": ""
+    },
+    {
+      "id": "demo-wheels", "slot": "brz-wheels", "demo": true, "active": true, "relationshipConfirmed": false,
+      "brand": "Sample Wheel Works", "brandLogo": "", "product": "18x9.5 flow-formed wheel", "category": "wheels", "accent": "#cbd5e1",
+      "description": "Lightweight flow-formed 6-spoke wheel. This demo shows how a wheel partner appears. These aren't the wheels on Andre's BRZ.",
+      "experience": "Example only. Real notes cover fitment, weight on our scale and how it changed the drive.",
+      "compatibility": "Example fitment: 2023 Subaru BRZ (5x100).",
+      "image": "assets/sponsors/demo/wheel.webp", "model": "",
+      "url": "https://example.com/wheels", "affiliateUrl": "", "discountCode": "",
+      "videoUrl": "assets/sponsors/demo/demo-clip.mp4", "relatedContent": [],
+      "partnershipType": "paid", "package": "launch-pack", "campaign": { "id": "demo", "type": "temporary", "start": "2026-12-01", "end": "2027-02-28" }, "priority": 0, "disclosure": ""
+    },
+    {
+      "id": "demo-detailing", "slot": "garage-detailing", "demo": true, "active": true, "relationshipConfirmed": false,
+      "brand": "Sample Detail Supply", "brandLogo": "", "product": "Ceramic quick detailer", "category": "detailing", "accent": "#38bdf8",
+      "description": "Spray-on ceramic topper that adds gloss and water beading between washes.",
+      "experience": "Example only. Real notes compare it on the Mustang's blue paint and the BRZ's white.",
+      "compatibility": "Safe on paint, glass and wheels.",
+      "image": "assets/sponsors/demo/detailing.webp", "model": "",
+      "url": "https://example.com/detailer", "affiliateUrl": "", "discountCode": "DEMO-SHINE",
+      "videoUrl": "assets/sponsors/demo/demo-clip.mp4", "relatedContent": [],
+      "partnershipType": "recurring", "package": "monthly", "campaign": { "id": "demo", "type": "recurring", "start": "2026-12-01", "end": "" }, "priority": 0, "disclosure": ""
+    },
+    {
+      "id": "demo-banner", "slot": "garage-banner", "demo": true, "active": true, "relationshipConfirmed": false,
+      "brand": "Sample Motorsport", "brandLogo": "", "product": "Garage brand banner", "category": "banner", "accent": "#1d64ff",
+      "description": "A branded fabric banner hung in the garage, linked to the brand's site.",
+      "experience": "", "compatibility": "",
+      "image": "assets/sponsors/demo/banner.webp", "model": "",
+      "url": "https://example.com/motorsport", "affiliateUrl": "", "discountCode": "",
+      "videoUrl": "", "relatedContent": [],
+      "partnershipType": "paid", "package": "", "campaign": { "id": "demo", "type": "temporary", "start": "2026-12-01", "end": "2027-03-01" }, "priority": 0, "disclosure": ""
+    },
+    {
+      "id": "demo-coffee", "slot": "garage-coffee", "demo": true, "active": true, "relationshipConfirmed": false,
+      "brand": "Sample Coffee Co.", "brandLogo": "", "product": "Night Shift cold brew", "category": "coffee", "accent": "#f59e0b",
+      "description": "Small-batch cold brew in cans and whole-bean bags, for late nights in the garage.",
+      "experience": "Example only. This is where we'd say what's actually in our fridge, and why.",
+      "compatibility": "",
+      "image": "assets/sponsors/demo/coffee.webp", "model": "",
+      "url": "https://example.com/coffee", "affiliateUrl": "https://example.com/coffee?ref=gearbroz", "discountCode": "DEMO-BREW15",
+      "videoUrl": "assets/sponsors/demo/demo-clip.mp4", "relatedContent": [{ "label": "GEAR BROZ on Instagram", "url": "https://www.instagram.com/gearbrozofficial/" }],
+      "partnershipType": "affiliate", "package": "", "campaign": { "id": "demo", "type": "evergreen", "start": "2026-12-01", "end": "" }, "priority": 0, "disclosure": ""
+    },
+    {
+      "id": "demo-energy", "slot": "garage-beverage", "demo": true, "active": true, "relationshipConfirmed": false,
+      "brand": "Sample Energy", "brandLogo": "", "product": "Citrus Zero energy drink", "category": "energy-drink", "accent": "#a3e635",
+      "description": "Zero-sugar citrus energy drink.",
+      "experience": "Example only.", "compatibility": "",
+      "image": "assets/sponsors/demo/energy.webp", "model": "",
+      "url": "https://example.com/energy", "affiliateUrl": "", "discountCode": "",
+      "videoUrl": "", "relatedContent": [],
+      "partnershipType": "gifted", "package": "", "campaign": { "id": "demo", "type": "temporary", "start": "2026-12-01", "end": "2027-01-31" }, "priority": 0, "disclosure": ""
+    },
+    {
+      "id": "demo-apparel", "slot": "garage-apparel", "demo": true, "active": true, "relationshipConfirmed": false,
+      "brand": "Sample Apparel", "brandLogo": "", "product": "Pit crew heavyweight hoodie", "category": "apparel", "accent": "#94a3b8",
+      "description": "Heavyweight cotton hoodie with a boxy fit and a small chest logo.",
+      "experience": "Example only.", "compatibility": "Sizes XS to 3XL.",
+      "image": "assets/sponsors/demo/apparel.webp", "model": "",
+      "url": "https://example.com/hoodie", "affiliateUrl": "https://example.com/hoodie?ref=gearbroz", "discountCode": "DEMO-PIT20",
+      "videoUrl": "", "relatedContent": [],
+      "partnershipType": "affiliate", "package": "", "campaign": { "id": "demo", "type": "evergreen", "start": "2026-12-01", "end": "" }, "priority": 0, "disclosure": ""
+    },
+    {
+      "id": "demo-sim", "slot": "garage-gaming", "demo": true, "active": true, "relationshipConfirmed": false,
+      "brand": "Sample Sim Racing", "brandLogo": "", "product": "Direct-drive wheel bundle", "category": "sim-racing", "accent": "#ef4444",
+      "description": "Direct-drive base with a formula-style wheel, for sim racing at home.",
+      "experience": "Example only. Real notes would include our lap times on our real cars' digital twins.",
+      "compatibility": "PC. Console support varies by bundle.",
+      "image": "assets/sponsors/demo/gaming.webp", "model": "",
+      "url": "https://example.com/sim-wheel", "affiliateUrl": "", "discountCode": "",
+      "videoUrl": "", "relatedContent": [],
+      "partnershipType": "paid", "package": "launch-pack", "campaign": { "id": "demo", "type": "temporary", "start": "2026-12-01", "end": "2027-02-28" }, "priority": 0, "disclosure": ""
+    },
+    {
+      "id": "demo-tools", "slot": "garage-workbench", "demo": true, "active": true, "relationshipConfirmed": false,
+      "brand": "Sample Tool Co.", "brandLogo": "", "product": "1/2 in. cordless impact wrench", "category": "tools", "accent": "#fb923c",
+      "description": "Brushless 1/2 in. impact wrench for wheel swaps and suspension work.",
+      "experience": "Example only. Real notes would come from Andre's wrenching sessions.",
+      "compatibility": "Uses the brand's 18V battery platform.",
+      "image": "assets/sponsors/demo/tools.webp", "model": "",
+      "url": "https://example.com/impact", "affiliateUrl": "https://example.com/impact?ref=gearbroz", "discountCode": "",
+      "videoUrl": "", "relatedContent": [],
+      "partnershipType": "affiliate", "package": "", "campaign": { "id": "demo", "type": "evergreen", "start": "2026-12-01", "end": "" }, "priority": 0, "disclosure": ""
+    },
+    {
+      "id": "demo-camera", "slot": "garage-camera", "demo": true, "active": true, "relationshipConfirmed": false,
+      "brand": "Sample Optics", "brandLogo": "", "product": "Cinema camera + gimbal kit", "category": "camera", "accent": "#60a5fa",
+      "description": "Full-frame cinema camera paired with a 3-axis gimbal for smooth rolling and walkaround shots.",
+      "experience": "Example only. A camera partner would be credited on the shoots it's used for.",
+      "compatibility": "",
+      "image": "assets/sponsors/demo/camera.webp", "model": "",
+      "url": "https://example.com/camera", "affiliateUrl": "", "discountCode": "",
+      "videoUrl": "", "relatedContent": [],
+      "partnershipType": "recurring", "package": "monthly", "campaign": { "id": "demo", "type": "recurring", "start": "2026-12-01", "end": "" }, "priority": 0, "disclosure": ""
+    }
+  ]
+}
