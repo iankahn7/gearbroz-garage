@@ -9,7 +9,8 @@
   function summary() {
     var rows = '<div class="row"><span>Package</span><b>' + esc(offer.name) + '</b></div>' +
       '<div class="row"><span>Price</span><b>' + esc(offer.priceLabel) + (offer.billing === 'monthly' && offer.kind !== 'proposal' ? ' / month' : '') + '</b></div>' +
-      '<div class="row"><span>Billing</span><b>' + (offer.billing === 'monthly' ? (offer.kind === 'proposal' ? 'Monthly, after proposal' : 'Recurring monthly') : 'One-time') + '</b></div>' +
+      '<div class="row"><span>Billing</span><b>' + (offer.billing === 'custom' ? 'Custom, after proposal' : offer.billing === 'monthly' ? (offer.kind === 'proposal' ? 'Monthly, after proposal' : 'Recurring monthly') : 'One-time') + '</b></div>' +
+      (offer.garage ? '<div class="row"><span>Garage placement</span><b style="text-align:right">' + esc(offer.garage) + '</b></div>' : '') +
       (offer.timeline ? '<div class="row"><span>Timeline</span><b style="text-align:right">' + esc(offer.timeline) + '</b></div>' : '');
     return '<aside class="summary-box"><span class="hud">Your selection</span><ul class="list">' + offer.deliverables.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' + rows +
       '<p class="small muted" style="margin-top:14px">Need an invoice, PO or W-9 instead? <a href="' + mail('Invoice request: ' + offer.name, 'Company:\nBilling contact:\nPO number (if any):\n') + '" data-track="invoice_requested" data-pkg="' + esc(id) + '">Request an invoice</a></p></aside>';
@@ -33,12 +34,14 @@
         field('product', 'Product name and link', 'text', true) + field('fit', 'Which car does it fit? (Mustang, BRZ, both, or universal)', 'text', false) +
         field('message', 'Key messages and any must-say claims or disclaimers', 'textarea', false) + field('guidelines', 'Brand guidelines or examples you like (links)', 'text', false) +
         field('deadline', 'Launch date or deadline', 'text', false) +
+        (offer.garageLevel || addonWanted() ? '<p class="small muted" style="margin-top:18px"><b style="color:var(--white)">Garage placement.</b> ' + (offer.garageLevel === 'addon' ? 'You asked about the add-on, so we\'ll quote it by email. ' : '') + 'Email us product photos and your logo; we\'ll confirm the placement and its dates before it goes live.</p>' +
+          field('garage_link', 'Product page link for the garage', 'text', false) + field('garage_code', 'Affiliate link or discount code (optional)', 'text', false) : '') +
         '<label class="check"><input type="checkbox" name="paid_usage"> We\'re interested in paid advertising usage (we\'ll quote it separately)</label>') +
       '<button class="btn btn-primary btn-block" style="margin-top:18px" type="submit">Send onboarding details</button><p class="small muted" style="margin-top:10px">This opens an email to ' + esc(C.email) + ' with your answers filled in.</p></form></div>' + summary() + '</div>';
     document.getElementById('onb').addEventListener('submit', function (e) {
       e.preventDefault(); var fd = new FormData(e.target), body = '';
       fd.forEach(function (v, k) { body += k + ': ' + (v === 'on' ? 'yes' : v) + '\n'; });
-      body += 'package: ' + offer.name + '\nsession: ' + (q.get('session_id') || '') + '\n';
+      body += 'package: ' + offer.name + '\nsession: ' + (q.get('session_id') || '') + '\n' + (addonWanted() ? 'garage add-on: requested a quote\n' : '');
       track('onboarding_submitted');
       if (C.onboardingFormUrl) { window.open(C.onboardingFormUrl, '_blank'); } else { location.href = mail('Onboarding: ' + offer.name + ' (' + (fd.get('company') || '') + ')', body); }
     });
@@ -72,12 +75,15 @@
     'I understand GEAR BROZ doesn\'t guarantee views, sales or specific results.'
   ] : ['I understand this is consulting and strategy, and results depend on how it\'s implemented.', 'I understand GEAR BROZ doesn\'t guarantee views, sales or specific results.'];
   if (offer.recurringTerms) checks.push('I agree to the recurring billing and cancellation terms below.');
+  if (offer.garageLevel === 'term' || offer.garageLevel === 'ongoing') checks.push('I understand the virtual garage placement runs for my package\'s term, isn\'t permanent and has no guaranteed traffic or clicks.');
   root.innerHTML = (C.mode === 'test' ? '<div class="testbar"><b>Test mode.</b> No real charges. Use Stripe\'s test card 4242 4242 4242 4242, any future date and any CVC.</div>' : '') +
     steps(1) + '<div class="co-grid"><div><span class="hud">Confirm scope and compatibility</span><h1 class="display chrome" style="font-size:clamp(2.4rem,6vw,3.6rem);margin:10px 0 14px">' + esc(offer.name) + '</h1>' +
     '<p class="lead">' + esc(offer.summary) + '</p>' +
     (campaign ? '<div class="terms-box"><h3>Usage rights</h3><ul><li>' + esc(C.usage.organic) + '</li><li>' + esc(C.usage.paid) + '</li><li>' + esc(C.usage.raw) + '</li></ul></div>' : '') +
     (offer.recurringTerms ? '<div class="terms-box"><h3>Recurring billing and cancellation</h3><ul>' + offer.recurringTerms.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' : '') +
+    (offer.garageLevel && offer.garageLevel !== 'addon' ? '<div class="terms-box"><h3>Garage placement terms</h3><ul>' + C.garageTerms.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' : '') +
     '<form id="scope" style="margin-top:22px">' + checks.map(function (c, i) { return '<label class="check"><input type="checkbox" required name="c' + i + '"> <span>' + esc(c) + '</span></label>'; }).join('') +
+    (offer.addOn ? '<label class="check addon"><input type="checkbox" name="garage_addon"> <span><b>' + esc(offer.addOn.label) + '</b> (optional). ' + esc(offer.addOn.note) + '</span></label>' : '') +
     field('email', 'Email for your receipt', 'email', true) + field('company', 'Company', 'text', true) +
     '<p class="err" id="err">Please confirm each item above to continue.</p>' +
     '<button class="btn btn-primary btn-block" style="margin-top:20px" type="submit">Continue to secure checkout →</button>' +
@@ -87,8 +93,10 @@
     e.preventDefault();
     if (!form.checkValidity()) { document.getElementById('err').style.display = 'block'; form.reportValidity(); return; }
     var fd = new FormData(form), a = window.GB ? GB.attribution() : {};
-    var ref = (id + '__' + (a.source || 'direct') + '__' + (fd.get('company') || '')).replace(/[^A-Za-z0-9_-]+/g, '-').slice(0, 190);
-    track('checkout_started', { company: fd.get('company') });
+    var addon = !!fd.get('garage_addon');
+    var ref = (id + '__' + (a.source || 'direct') + '__' + (fd.get('company') || '') + (addon ? '__garage-addon' : '')).replace(/[^A-Za-z0-9_-]+/g, '-').slice(0, 190);
+    try { sessionStorage.setItem('gb_garage_addon', addon ? '1' : ''); } catch (e) {}
+    track('checkout_started', { company: fd.get('company'), garage_addon: addon });
     if (offer.link) {
       var u = new URL(offer.link); u.searchParams.set('prefilled_email', fd.get('email')); u.searchParams.set('client_reference_id', ref);
       location.href = u.toString();
@@ -97,6 +105,7 @@
     }
   });
 
+  function addonWanted() { try { return sessionStorage.getItem('gb_garage_addon') === '1'; } catch (e) { return false; } }
   function field(name, label, type, req) {
     var input = type === 'textarea' ? '<textarea name="' + name + '" id="f-' + name + '"' + (req ? ' required' : '') + '></textarea>' : '<input name="' + name + '" id="f-' + name + '" type="' + type + '"' + (req ? ' required' : '') + (type === 'email' ? ' autocomplete="email"' : '') + '>';
     return '<div class="field"><label for="f-' + name + '">' + esc(label) + (req ? '' : ' <span class="muted">(optional)</span>') + '</label>' + input + '</div>';

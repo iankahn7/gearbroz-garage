@@ -22,10 +22,14 @@
     };
   }
 
+  // ?internal=1 marks this browser as GEAR BROZ testing traffic (excluded from sponsor reports); ?internal=0 clears it.
+  if (q.get('internal') === '1') store.set('gb_internal', true); else if (q.get('internal') === '0') store.set('gb_internal', null);
+
   // PostHog loads only when a project key is set in site.config.json.
   var queue = [];
   function track(event, props) {
     var p = Object.assign({ page: location.pathname }, attribution(), props || {});
+    if (store.get('gb_internal')) p.internal = true;
     if (window.posthog && window.posthog.capture) window.posthog.capture(event, p); else queue.push([event, p]);
     if (window.GB_DEBUG) console.log('[gb]', event, p);
   }
