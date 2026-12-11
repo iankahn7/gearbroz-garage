@@ -22,6 +22,15 @@
     };
   }
 
+  // Muted format-preview videos: load and play only while on screen (and never with reduced motion).
+  (function () {
+    var vids = document.querySelectorAll('video[data-autoplay]'); if (!vids.length || !('IntersectionObserver' in window)) return;
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var v = e.target;
+      if (e.isIntersecting && !still) { if (!v.src) v.src = v.getAttribute('data-src'); var p = v.play(); if (p && p.catch) p.catch(function () {}); } else if (!e.isIntersecting && v.src) v.pause(); }); }, { threshold: .35 });
+    vids.forEach(function (v) { io.observe(v); });
+  })();
+
   // ?internal=1 marks this browser as GEAR BROZ testing traffic (excluded from sponsor reports); ?internal=0 clears it.
   if (q.get('internal') === '1') store.set('gb_internal', true); else if (q.get('internal') === '0') store.set('gb_internal', null);
 
