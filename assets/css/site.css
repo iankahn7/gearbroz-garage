@@ -417,3 +417,14 @@ body:has(.mbar) .site-footer{padding-bottom:110px}}
   .steps2{grid-template-columns:1fr}
   .lanes{gap:12px}
 }
+
+/* trusted by: client logo row */
+.trusted{padding:40px 0 44px;border-bottom:1px solid var(--line)}
+.trusted h2.hud{display:block;text-align:center;color:var(--muted);margin-bottom:24px}
+.logo-row{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:28px 72px}
+.logo-row img{width:auto;opacity:.78;transition:opacity .2s}
+.logo-row li:hover img{opacity:1}
+.logo-row .lg-traxion{height:50px}
+.logo-row .lg-paf{height:68px}
+.trusted-inline{border-bottom:0;padding:0 0 64px}
+@media (max-width:640px){.logo-row{gap:24px 40px}.logo-row .lg-traxion{height:36px}.logo-row .lg-paf{height:50px}}
