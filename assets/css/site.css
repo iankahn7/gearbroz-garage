@@ -193,7 +193,10 @@ section{padding:84px 0}
 /* sticky mobile buy bar (package pages) */
 .mbar{display:none}
 /* hero emphasis */
-.hero-h em{font-style:italic;background:none;-webkit-text-fill-color:var(--blue2);color:var(--blue2)}
+.hero-h em{font-style:italic;color:var(--blue2);background:linear-gradient(100deg,#3f7dff 0%,#3f7dff 38%,#7fc8ff 45%,#fff 50%,#7fc8ff 55%,#3f7dff 62%,#3f7dff 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding-right:.12em;margin-right:-.12em;animation:gb-sheen 5s ease-in-out 1.2s infinite}
+/* paint-only shimmer on two lines of text: no JS, no images, starts after load, off for reduced motion */
+@keyframes gb-sheen{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.hero-h em{animation:none}}
 .btn-sm{padding:10px 14px;font-size:.62rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* garage placement chips and boxes */
