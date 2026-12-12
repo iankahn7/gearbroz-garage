@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>THE GEAR BROZ GARAGE</title>
-<link rel="stylesheet" href="/gearbroz-garage/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/fonts.css">
 <meta name="description" content="Explore GEAR BROZ's Mustang GT and Subaru BRZ in 3D.">
 <meta property="og:title" content="THE GEAR BROZ GARAGE">
 <meta property="og:description" content="Spin our Mustang GT and Subaru BRZ in 3D.">
-<meta property="og:image" content="https://iankahn7.github.io/gearbroz-garage/assets/img/og-share.jpg">
+<meta property="og:image" content="https://gearbrozofficial.com/assets/img/og-share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:site_name" content="GEAR BROZ">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="apple-touch-icon" href="/gearbroz-garage/assets/img/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <script>window.GB_CONFIG={"posthogKey":"","posthogHost":"https://us.i.posthog.com"}</script>
-<script src="/gearbroz-garage/assets/js/site.js" defer></script>
-<link rel="icon" href="/gearbroz-garage/assets/img/gb-logo.png">
+<script src="/assets/js/site.js" defer></script>
+<link rel="icon" href="/assets/img/gb-logo.png">
 <style>
 :root{--blue:#1d64ff;--cyan:#3fd2ff;--white:#eef2f8;--muted:#8b96ab;--line:rgba(160,180,220,.16);
 --chrome:linear-gradient(180deg,#fff 0%,#dfe5ee 38%,#8e98a8 50%,#f4f7fb 54%,#aeb7c4 100%);
@@ -101,12 +101,12 @@ canvas{display:block;touch-action:none}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div id="loader"><img src="/gearbroz-garage/assets/img/gb-logo.png" alt=""><h1 class="chrome">The Gear Broz Garage</h1><div class="bar"><i id="loadbar"></i></div><div id="loadtxt" class="hud">Opening the garage</div></div>
+<div id="loader"><img src="/assets/img/gb-logo.png" alt=""><h1 class="chrome">The Gear Broz Garage</h1><div class="bar"><i id="loadbar"></i></div><div id="loadtxt" class="hud">Opening the garage</div></div>
 <div class="vignette"></div>
 <div class="top">
-  <a class="brand" href="/gearbroz-garage/" style="text-decoration:none;color:inherit;pointer-events:auto"><img id="logoimg" src="/gearbroz-garage/assets/img/gb-logo.png" alt="GB"><div><b class="chrome">The Gear Broz Garage</b><div class="hud">Albuquerque, NM</div></div></a>
+  <a class="brand" href="/" style="text-decoration:none;color:inherit;pointer-events:auto"><img id="logoimg" src="/assets/img/gb-logo.png" alt="GB"><div><b class="chrome">The Gear Broz Garage</b><div class="hud">Albuquerque, NM</div></div></a>
   <div class="tools">
-    <a class="workbtn" href="/gearbroz-garage/partners" data-track="garage_work_with_us">Work with us <span aria-hidden="true">→</span></a>
+    <a class="workbtn" href="/partners" data-track="garage_work_with_us">Work with us <span aria-hidden="true">→</span></a>
     <button class="tool" id="tLights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6c-3 0-5 2.7-5 6s2 6 5 6h3V6H9z"/><path d="M15 8h6M15 12h6M15 16h6"/></svg><span>Lights</span></button>
     <button class="tool" id="tInspect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg><span>Inspect</span></button>
     <button class="tool on" id="tSpin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>Spin</span></button>
@@ -188,7 +188,7 @@ const LOGO = document.getElementById('logoimg').src;
 const $ = s => document.querySelector(s);
 const setLoad = (p, t) => { $('#loadbar').style.width = p + '%'; if (t) $('#loadtxt').textContent = t; };
 const frame = () => new Promise(r => requestAnimationFrame(() => r()));
-const ASSET = { 'asset-mustang': '/gearbroz-garage/assets/mustang.glb', 'asset-brz': '/gearbroz-garage/assets/brz.glb', 'asset-hdr': '/gearbroz-garage/assets/studio_1k.hdr' };
+const ASSET = { 'asset-mustang': '/assets/mustang.glb', 'asset-brz': '/assets/brz.glb', 'asset-hdr': '/assets/studio_1k.hdr' };
 const getBytes = async id => { const el = document.getElementById(id); if (el && el.textContent.trim().length > 10) return bytes(id); const r = await fetch(ASSET[id]); if (!r.ok) throw new Error('asset ' + id);
   const total = +r.headers.get('content-length') || 0; if (!r.body || !total) return r.arrayBuffer();
   const reader = r.body.getReader(), parts = []; let got = 0;
@@ -481,7 +481,7 @@ controls.addEventListener('end', () => { clearTimeout(idle); idle = setTimeout((
   setFov(); camTo(...cams().single, 3000); loop(); window.__cam = (p, t) => { controls.autoRotate = false; camera.position.set(...p); controls.target.set(...t); };
   // Sponsored product placements load after the cars, from a separate module and a JSON file.
   window.GBG = { THREE, scene, camera, controls, renderer, CARS, isMobile, select, cams, camTo, getMode: () => mode, inspect: () => inspect, busy: () => tweens.length > 0, onFrame: f => FRAME.push(f), focus: false };
-  import('/gearbroz-garage/assets/js/garage-sponsors.js').then(m => m.init(window.GBG)).catch(e => console.warn('[sponsors]', e));
+  import('/assets/js/garage-sponsors.js').then(m => m.init(window.GBG)).catch(e => console.warn('[sponsors]', e));
 })();
 
 /* ---------- loop + adaptive quality ---------- */
