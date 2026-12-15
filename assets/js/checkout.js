@@ -2,6 +2,11 @@
 (function () {
   var C = window.GB_CHECKOUT, root = document.getElementById('co'), q = new URLSearchParams(location.search);
   var id = q.get('pkg') || '', offer = C.offers[id], status = q.get('status');
+  /* Payment environment comes from the link itself, not a hand-set flag: Stripe test links contain /test_. In live mode a test link is never shown to customers. */
+  var isTestLink = function (l) { return /^https:\/\/buy\.stripe\.com\/test_/.test(l || ''); };
+  var live = C.mode === 'live';
+  if (offer && live && isTestLink(offer.link)) offer.link = '';
+  var testUI = offer ? (!live || isTestLink(offer.link)) : !live;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var track = function (e, p) { if (window.GB) GB.track(e, Object.assign({ pkg: id, value: offer && offer.price, billing: offer && offer.billing }, p || {})); };
   var mail = function (subject, body) { return 'mailto:' + C.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body || ''); };
@@ -23,10 +28,10 @@
 
   /* ---------- after payment ---------- */
   if (status === 'success') {
-    track('checkout_success_page', { test: q.get('test') === '1' || C.mode === 'test', session: q.get('session_id') || null });
+    track('checkout_success_page', { test: q.get('test') === '1' || testUI, session: q.get('session_id') || null });
     var isCall = offer.kind === 'call';
     root.innerHTML = steps(3) + '<div class="co-grid"><div>' +
-      '<div class="okbox"><span class="hud" style="color:#7be3b0">Payment received' + (C.mode === 'test' ? ' (test mode)' : '') + '</span><h2 class="display chrome" style="margin-top:8px">You\'re in. Welcome to GEAR BROZ.</h2><p style="margin-top:10px">A receipt is on its way from Stripe. ' + (isCall ? 'Next, book your call time.' : 'Next, tell us about your product so we can plan your shoot.') + '</p></div>' +
+      '<div class="okbox"><span class="hud" style="color:#7be3b0">' + (testUI ? 'Payment received (test mode)' : 'Thanks for your order') + '</span><h2 class="display chrome" style="margin-top:8px">You\'re in. Welcome to GEAR BROZ.</h2><p style="margin-top:10px">A receipt is on its way from Stripe. ' + (isCall ? 'Next, book your call time.' : 'Next, tell us about your product so we can plan your shoot.') + '</p></div>' +
       (isCall ? (C.bookingUrl ? '<a class="btn btn-primary" href="' + esc(C.bookingUrl) + '" target="_blank" rel="noopener" data-track="consult_booking_opened" data-pkg="' + esc(id) + '">Book your call time</a>' : '<p>We\'ll email you within one business day with times for your call.</p>') : '') +
       '<form id="onb" style="margin-top:10px"><span class="hud">Onboarding</span>' +
       field('company', 'Company', 'text', true) + field('name', 'Your name', 'text', true) + field('email', 'Email', 'email', true) +
@@ -76,7 +81,7 @@
   ] : ['I understand this is consulting and strategy, and results depend on how it\'s implemented.', 'I understand GEAR BROZ doesn\'t guarantee views, sales or specific results.'];
   if (offer.recurringTerms) checks.push('I agree to the recurring billing and cancellation terms below.');
   if (offer.garageLevel === 'term' || offer.garageLevel === 'ongoing') checks.push('I understand the virtual garage placement runs for my package\'s term, isn\'t permanent and has no guaranteed traffic or clicks.');
-  root.innerHTML = (C.mode === 'test' ? '<div class="testbar"><b>Test mode.</b> No real charges. Use Stripe\'s test card 4242 4242 4242 4242, any future date and any CVC.</div>' : '') +
+  root.innerHTML = (testUI && offer.link ? '<div class="testbar"><b>Test mode.</b> No real charges. Use Stripe\'s test card 4242 4242 4242 4242, any future date and any CVC.</div>' : '') +
     steps(1) + '<div class="co-grid"><div><span class="hud">Confirm scope and compatibility</span><h1 class="display chrome" style="font-size:clamp(2.4rem,6vw,3.6rem);margin:10px 0 14px">' + esc(offer.name) + '</h1>' +
     '<p class="lead">' + esc(offer.summary) + '</p>' +
     (campaign ? '<div class="terms-box"><h3>Usage rights</h3><ul><li>' + esc(C.usage.organic) + '</li><li>' + esc(C.usage.paid) + '</li><li>' + esc(C.usage.raw) + '</li></ul></div>' : '') +
@@ -100,8 +105,10 @@
     if (offer.link) {
       var u = new URL(offer.link); u.searchParams.set('prefilled_email', fd.get('email')); u.searchParams.set('client_reference_id', ref);
       location.href = u.toString();
-    } else {
+    } else if (!live) {
       root.querySelector('button[type=submit]').outerHTML = '<div class="testbar" style="margin-top:20px">No Stripe Payment Link is connected for this package yet, so this is a simulated test payment.</div><a class="btn btn-primary btn-block" href="?pkg=' + encodeURIComponent(id) + '&status=success&test=1">Simulate a successful test payment</a>';
+    } else {
+      location.href = mail('Order request: ' + offer.name, 'Company: ' + (fd.get('company') || '') + '\nEmail: ' + (fd.get('email') || '') + '\n\nPlease send me an invoice for this package.\n');
     }
   });
 
