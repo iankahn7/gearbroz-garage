@@ -23,6 +23,8 @@ export const SCENE = {
   wallTitle: 'CLASSIC HONDA OF MIDLAND',
   wallSub: 'TYPE R SHOWROOM',
   wallLogo: null,
+  // Camera [position, target]. On phones the target sits low so the car rides above the price panel.
+  cams: { landscape: [[6.4, 1.2, 4.9], [-0.1, 0.58, 0]], portrait: [[9.4, 2.3, 8.0], [-0.1, -0.55, 0]] },
   cars: {
     civic: {
       url: '/assets/showroom/honda/civic-type-r.glb',

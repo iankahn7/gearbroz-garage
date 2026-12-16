@@ -17,8 +17,12 @@
   .spec ul{display:block;margin-top:8px}
   .spec li{padding:5px 0;font-size:.78rem}
   .spec li:nth-child(-n+4){display:none}
-  .spec .note{display:none}
+  .spec li:nth-child(5){display:none}
+  .spec .note,.spec .owner{display:none}
+  .spec h2{font-size:1.7rem}
+  .spec .ctas{margin-top:10px}
   .spec .cta{padding:10px 8px}
   .spec .cta.primary{padding:12px}
+  .spec .cta:nth-child(n+3){display:none}
   .credits{display:none}
 }
