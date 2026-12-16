@@ -1,0 +1,24 @@
+/* Classic Honda showroom concept: small overrides on top of the GEAR BROZ garage */
+#tLights{display:none}
+.top .brand .hud{color:#aab3c2}
+.spec .ctas{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.spec .cta{flex:1 1 auto;text-align:center;padding:11px 14px;border-radius:6px;border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;font-family:var(--hud);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;pointer-events:auto;background:rgba(8,10,14,.55);backdrop-filter:blur(6px)}
+.spec .cta.primary{background:#e8ecf2;color:#060708;border-color:#e8ecf2}
+.spec .cta:hover{border-color:#fff}
+.spec .cta.primary{flex:1 1 100%;padding:14px;font-size:.74rem}
+.spec .cta:nth-child(n+3){flex:0 0 auto;background:none;border:0;padding:4px 10px 0 0;text-decoration:underline;text-underline-offset:3px;color:#c4ccda;backdrop-filter:none;font-size:.6rem}
+.top .workbtn[data-cta]{background:#e8ecf2;color:#060708;border-color:#e8ecf2}
+.spec .note{margin-top:10px;font-size:.7rem;line-height:1.35;color:var(--muted)}
+.spec li:last-child span:last-child{font-size:1.05rem}
+.demo-flag{position:fixed;top:74px;left:26px;z-index:6;max-width:420px;padding:7px 10px;border:1px solid rgba(255,190,80,.35);background:rgba(20,16,8,.72);color:#f3d9a8;border-radius:6px;font-size:.7rem;line-height:1.35;backdrop-filter:blur(6px)}
+@media (max-width:820px){
+  .demo-flag{top:auto;bottom:8px;left:12px;right:12px;max-width:none;font-size:.62rem;padding:5px 8px}
+  .spec{bottom:58px}
+  .spec ul{display:block;margin-top:8px}
+  .spec li{padding:5px 0;font-size:.78rem}
+  .spec li:nth-child(-n+4){display:none}
+  .spec .note{display:none}
+  .spec .cta{padding:10px 8px}
+  .spec .cta.primary{padding:12px}
+  .credits{display:none}
+}
