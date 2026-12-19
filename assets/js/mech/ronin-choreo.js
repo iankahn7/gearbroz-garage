@@ -23,6 +23,8 @@ export const CURL = { L: [[0, 0, 1, 1], [3.0, 3.6, 1, .1, 'snap'], [5.2, 5.6, .1
 export const STOMP = { t0: 4.75, up: .55, peak: 5.12, hit: 5.45, settle: 6.1 };
 // full turn while rising out of the car
 export const SPIN = { t0: 1.9, t1: 3.7, turns: 1 };
+// the sword is drawn after the landing: hilt first, then the blade extends and its edge ignites
+export const SWORD = { t0: 6.05, t1: 6.75 };
 
 const S = { L: 1, R: -1 };
 export const DOCKS = {};
@@ -81,9 +83,11 @@ export const CUES = [
   { t: 4.3, fx: 'eyes', a: 'charge', o: [.4, .16] },
   { t: 4.55, a: 'riser', o: [.6, .18] }, { t: 4.8, a: 'whoosh', o: [.5, { gain: .22 }] },
   { t: 5.45, a: 'impact', o: [.8], fx: 'stomp' }, { t: 5.5, a: 'cascade', o: [.35, { gain: .2, from: 2.6, to: 3.2, rate: 50 }] },
-  { t: 6.1, a: 'lock', o: [.25] }, { t: 6.4, a: 'vent', o: [1.0, .12] }
+  { t: 6.1, a: 'lock', o: [.25] }, { t: 6.4, a: 'vent', o: [1.0, .12] },
+  { t: 6.05, a: 'charge', o: [.6, .14] }, { t: 6.2, a: 'whoosh', o: [.45, { gain: .26, pan: .3 }] }, { t: 6.6, a: 'clang', o: [.34, 2.4, .2], fx: 'blade' }, { t: 6.62, a: 'cascade', o: [.3, { gain: .14, from: 3.0, to: 3.8, rate: 60 }] }
 ];
 export const CUES_REV = [
+  { t: 6.7, a: 'whoosh', o: [.4, { gain: .2 }] }, { t: 6.3, a: 'clank', o: [.25, 2.2] },
   { t: 7.3, a: 'servo', o: [.6, 420] }, { t: 6.9, a: 'cascade', o: [.6, { gain: .2, from: 3.2, to: 1.8 }] },
   { t: 5.4, a: 'hydraulic', o: [.6, .3] }, { t: 4.4, fx: 'eyesOff', a: 'servo', o: [.6, 560] },
   { t: 4.0, a: 'cascade', o: [1.4, { gain: .22, from: 3.4, to: 1.3, rate: 40, spread: 1 }] }, { t: 3.3, a: 'step', o: [.4] },

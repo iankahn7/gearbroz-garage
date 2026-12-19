@@ -91,6 +91,7 @@ class Controller {
   /* ---------- playback ---------- */
   play(dir) {
     const G = this.G, D = this.def.C.DURATION;
+    this.stopShowcase?.();
     this.dir = dir; this.state = dir > 0 ? 'forward' : 'reverse'; G.setMech(true);
     this.camFrom = { p: G.camera.position.clone(), t: G.controls.target.clone(), fov: G.camera.fov };
     if (dir > 0) { this.home = { fov: G.camera.fov, spin: G.controls.autoRotate }; const h = G.cams().single; this.homeCam = { p: new THREE.Vector3(...h[0]), t: new THREE.Vector3(...h[1]) }; }
@@ -107,12 +108,20 @@ class Controller {
       this.runCues(prev, this.t); this.evaluate(this.t); this.camera(this.t);
       if ((this.frameN++ & 1) === 0) this.G.shadows();
       if (this.dir > 0 && this.t >= D) this.finishForward(); else if (this.dir < 0 && this.t <= 0) this.finishReverse();
-    } else if (this.state === 'robot') { this.idle(dt); if ((this.frameN++ % 6) === 0) this.G.shadows(); }
+    } else if (this.state === 'robot') { this.idle(dt); if (this.showcase) this.orbitShowcase(dt); if ((this.frameN++ % 6) === 0) this.G.shadows(); }
   }
   finishForward() {
     const G = this.G; this.state = 'robot'; this.idleT = 0;
     G.controls.target.set(0, 2.3, 0); G.controls.minDistance = 4; G.controls.maxDistance = 16; G.controls.enabled = true; G.controls.update();
     this.setButton(); this.openPanel(); this.done?.();
+    // one slow 360 around the robot to show it off; any drag or zoom hands the camera straight back
+    if (!this.capture) { const p = G.camera.position; this.showcase = { T: 0, dur: 7, a0: Math.atan2(p.z, p.x), r: Math.hypot(p.x, p.z), h: p.y };
+      const stop = () => { this.showcase = null; G.controls.removeEventListener('start', stop); }; G.controls.addEventListener('start', stop); this.stopShowcase = stop; }
+  }
+  orbitShowcase(dt) {
+    const s = this.showcase, G = this.G; s.T += dt; const u = Math.min(1, s.T / s.dur), e = EASE.smooth(u), a = s.a0 + e * Math.PI * 2;
+    G.camera.position.set(Math.cos(a) * s.r, s.h + .7 * Math.sin(Math.PI * u), Math.sin(a) * s.r); G.camera.lookAt(G.controls.target);
+    if (u >= 1) this.stopShowcase();
   }
   finishReverse() {
     const G = this.G; this.state = 'car'; this.evaluate(0);
@@ -146,6 +155,7 @@ class Controller {
   cueFX(c) {
     const F = this.fx;
     if (c.fx === 'sparks') { const p = this.vrig.part(c.at); if (p) { const v = p.getWorldPosition(new THREE.Vector3()); F.burst(v, 30, 3.4); } }
+    if (c.fx === 'blade' && this.rig.swordTip) { this.rig.update(); F.burst(this.rig.swordTip.getWorldPosition(new THREE.Vector3()), 26, 3.0); }
     if (c.fx === 'stomp') { const ps = ['footL', 'footR'].map(n => this.rig.bones[n].getWorldPosition(new THREE.Vector3())); ps.forEach(p => F.dustRing(p, 70, 2.2)); F.shake(1.0); }
     if (c.fx === 'touch') { ['footL', 'footR'].forEach(n => F.dustRing(this.rig.bones[n].getWorldPosition(new THREE.Vector3()), 20, 1)); F.shake(.35); }
   }
@@ -158,6 +168,7 @@ class Controller {
     rig.pose(w); rig.curl('L', seg(C.CURL.L, t)); rig.curl('R', seg(C.CURL.R, t));
     rig.root.position.y += this.stomp(t);
     if (C.SPIN) rig.root.quaternion.premultiply(this._q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), C.SPIN.turns * Math.PI * 2 * win(t, C.SPIN.t0, C.SPIN.t1, 'heavy')));
+    if (C.SWORD && rig.setSword) rig.setSword(win(t, C.SWORD.t0, C.SWORD.t1, 'smooth'));
     rig.group.visible = t > .85; rig.update();
     const f = rig.footFloor(); if (f < 0) { rig.root.position.y -= f; rig.update(); }
     // car parts
@@ -241,6 +252,7 @@ class Controller {
     head.rotation.y += this.look.y; head.rotation.z += this.look.p * .6; rig.update();
     this._inv.copy(this.car.matrixWorld).invert(); for (const [pid, d] of Object.entries(C.DOCKS)) this.placePart(pid, d, C.DURATION);
     this.mats.core.color.copy(this.coreBase).multiplyScalar(1 + .18 * Math.sin(T * 2.2)); this.mats.eye.color.copy(this.eyeBase).multiplyScalar(.95 + .05 * Math.sin(T * 7.3));
+    if (this.rig.edgeBase) this.mats.edge.color.copy(this.rig.edgeBase).multiplyScalar(1 + .22 * Math.sin(T * 3.1) + .08 * Math.sin(T * 17));
     if (this.anim) this.anim(dt);
   }
 
