@@ -119,7 +119,8 @@ class Controller {
     const G = this.G; this.state = 'robot'; this.idleT = 0;
     G.controls.target.set(0, 2.3, 0); G.controls.minDistance = 4; G.controls.maxDistance = 16; G.controls.enabled = true; G.controls.update();
     this.setButton(); this.openPanel(); this.blades?.ui(); this.done?.();
-    // one slow 360 around the robot to show it off; any drag or zoom hands the camera straight back
+    // RONIN goes straight into the dual-blade draw; ABYSS gets one slow 360 to show it off (any drag or zoom hands the camera straight back)
+    if (this.blades && !this.capture) { this.blades.play(); return; }
     if (!this.capture) { const p = G.camera.position; this.showcase = { T: 0, dur: 7, a0: Math.atan2(p.z, p.x), r: Math.hypot(p.x, p.z), h: p.y };
       const stop = () => { this.showcase = null; G.controls.removeEventListener('start', stop); }; G.controls.addEventListener('start', stop); this.stopShowcase = stop; }
   }
