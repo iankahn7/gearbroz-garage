@@ -315,7 +315,7 @@ export class DualBlades {
     this.cam = new Track([k0, ...keys.slice(1).map(k => [k[0], k.slice(1), k[0] > 7.5 ? 'h' : undefined])]);
   }
   camera(s) {
-    const G = this.G, v = this.cam.at(s), a = v[0] * PI / 180, gm = this.rig.group.matrixWorld, far = G.camera.aspect < 1 ? 1.3 : 1; // portrait screens pull back
+    const G = this.G, v = this.cam.at(s), a = v[0] * PI / 180, gm = this.rig.group.matrixWorld, far = G.camera.aspect < 1 ? 1.6 : 1; // portrait screens pull back to keep both blades in frame
     G.camera.position.set(Math.cos(a) * v[1] * far, Math.max(.25, v[2]), Math.sin(a) * v[1] * far).applyQuaternion(this.yawQ).applyMatrix4(gm);
     G.controls.target.set(0, v[3], v[4]).applyQuaternion(this.yawQ).applyMatrix4(gm);
     G.camera.fov = v[5]; G.camera.updateProjectionMatrix(); G.camera.lookAt(G.controls.target);
