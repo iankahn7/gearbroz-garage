@@ -1,13 +1,13 @@
 // MechEffectsManager: pooled sparks and dust, camera shake, garage light dimming, panel-gap glow.
 import * as THREE from 'three';
 
-function softDot(inner = '#ffffff', outer = 'rgba(255,255,255,0)') {
+export function softDot(inner = '#ffffff', outer = 'rgba(255,255,255,0)') {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, inner); g.addColorStop(.35, inner); g.addColorStop(1, outer); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-class Pool { // fixed-size particle pool drawn as one Points object
+export class Pool { // fixed-size particle pool drawn as one Points object
   constructor(parent, n, mat) {
     this.n = n; this.pos = new Float32Array(n * 3); this.vel = new Float32Array(n * 3); this.life = new Float32Array(n); this.max = new Float32Array(n); this.size = new Float32Array(n); this.alpha = new Float32Array(n);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setAttribute('size', new THREE.BufferAttribute(this.size, 1)); g.setAttribute('alpha', new THREE.BufferAttribute(this.alpha, 1));
@@ -23,7 +23,7 @@ class Pool { // fixed-size particle pool drawn as one Points object
     const a = this.points.geometry.attributes; a.position.needsUpdate = a.size.needsUpdate = a.alpha.needsUpdate = true;
   }
 }
-const pointMat = (tex, color, additive) => new THREE.ShaderMaterial({
+export const pointMat = (tex, color, additive) => new THREE.ShaderMaterial({
   uniforms: { map: { value: tex }, color: { value: new THREE.Color(color) }, scale: { value: 600 } },
   vertexShader: 'attribute float size; attribute float alpha; varying float vA; uniform float scale; void main(){ vA = alpha; vec4 mv = modelViewMatrix * vec4(position,1.); gl_PointSize = size * scale / -mv.z; gl_Position = projectionMatrix * mv; }',
   fragmentShader: 'uniform sampler2D map; uniform vec3 color; varying float vA; void main(){ vec4 t = texture2D(map, gl_PointCoord); gl_FragColor = vec4(color * t.rgb, t.a * vA); if (gl_FragColor.a < .01) discard; }',

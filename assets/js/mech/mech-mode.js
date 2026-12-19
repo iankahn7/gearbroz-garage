@@ -11,6 +11,8 @@ import { RoninRig, roninMaterials } from './ronin-rig.js';
 import * as RONIN from './ronin-choreo.js';
 import { MechAudio } from './mech-audio.js';
 import { MechFX } from './mech-fx.js';
+import { DualBlades } from './ronin-blades.js';
+import { BLADE_COLORS } from './ronin-blade-choreo.js';
 
 const EASE = {
   linear: t => t,
@@ -46,6 +48,8 @@ export async function prepare(G, id = 'mustang') {
 }
 export async function toggle(G, id, btn) {
   const c = await prepare(G, id); c.btn = btn; c.speed = 1; await c.audio?.resume();
+  if (c.blades?.state === 'draw' || c.blades?.state === 'sheath') return; // let the cinematic finish
+  if (c.state === 'robot' && c.blades?.active) await c.blades.sheath(1.6);
   if (c.state === 'car') return c.play(1); if (c.state === 'robot') return c.play(-1);
 }
 
@@ -53,7 +57,7 @@ export async function toggle(G, id, btn) {
 export function revert(G, id, speed = 2.2) {
   const c = CTRL[id]; if (!c || c.state === 'car') return Promise.resolve();
   c.speed = speed;
-  if (c.state === 'robot') return c.play(-1);
+  if (c.state === 'robot') { if (c.blades?.active) { if (c.blades.state === 'out') return c.blades.sheath(2.4).then(() => c.play(-1)); c.blades.abort(); } return c.play(-1); }
   if (c.state === 'reverse') { const prev = c.done; return new Promise(r => (c.done = () => { prev?.(); r(); })); }
   // mid-transform: unblock whoever awaited the forward run, then play back from where it is
   const prev = c.done; c.done = null; prev?.();
@@ -77,6 +81,7 @@ class Controller {
     this.fx = FX; this.audio = AUDIO; this.paints = this.def.paints;
     this.custom = this.load(); this.applyCustom();
     this.coreBase = this.mats.core.color.clone(); this.eyeBase = this.mats.eye.color.clone();
+    if (id === 'brz') this.blades = new DualBlades(this);
     this.sides = new Map(); this.cueI = 0; this.frameN = 0; this.idleT = 0;
     this._m = new THREE.Matrix4(); this._inv = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._v = new THREE.Vector3();
     this.evaluate(0);
@@ -99,7 +104,7 @@ class Controller {
     this.runId = (this.runId || 0) + 1; this.cues = [...(dir > 0 ? this.def.C.CUES : this.def.C.CUES_REV), ...this.partCues(dir)].sort((a, b) => dir > 0 ? a.t - b.t : b.t - a.t);
     if (dir > 0) { this.t = 0; this.setDouble(true); this.vrig.setActive(true); this.rig.group.visible = false; this.closePanel(); }
     else { this.t = D; this.closePanel(); }
-    this.audio?.ui(); this.setButton();
+    this.audio?.ui(); this.setButton(); this.blades?.ui();
     return new Promise(r => (this.done = r));
   }
   frame(dt) {
@@ -113,7 +118,7 @@ class Controller {
   finishForward() {
     const G = this.G; this.state = 'robot'; this.idleT = 0;
     G.controls.target.set(0, 2.3, 0); G.controls.minDistance = 4; G.controls.maxDistance = 16; G.controls.enabled = true; G.controls.update();
-    this.setButton(); this.openPanel(); this.done?.();
+    this.setButton(); this.openPanel(); this.blades?.ui(); this.done?.();
     // one slow 360 around the robot to show it off; any drag or zoom hands the camera straight back
     if (!this.capture) { const p = G.camera.position; this.showcase = { T: 0, dur: 7, a0: Math.atan2(p.z, p.x), r: Math.hypot(p.x, p.z), h: p.y };
       const stop = () => { this.showcase = null; G.controls.removeEventListener('start', stop); }; G.controls.addEventListener('start', stop); this.stopShowcase = stop; }
@@ -155,7 +160,6 @@ class Controller {
   cueFX(c) {
     const F = this.fx;
     if (c.fx === 'sparks') { const p = this.vrig.part(c.at); if (p) { const v = p.getWorldPosition(new THREE.Vector3()); F.burst(v, 30, 3.4); } }
-    if (c.fx === 'blade' && this.rig.swordTip) { this.rig.update(); F.burst(this.rig.swordTip.getWorldPosition(new THREE.Vector3()), 26, 3.0); }
     if (c.fx === 'stomp') { const ps = ['footL', 'footR'].map(n => this.rig.bones[n].getWorldPosition(new THREE.Vector3())); ps.forEach(p => F.dustRing(p, 70, 2.2)); F.shake(1.0); }
     if (c.fx === 'touch') { ['footL', 'footR'].forEach(n => F.dustRing(this.rig.bones[n].getWorldPosition(new THREE.Vector3()), 20, 1)); F.shake(.35); }
   }
@@ -168,7 +172,6 @@ class Controller {
     rig.pose(w); rig.curl('L', seg(C.CURL.L, t)); rig.curl('R', seg(C.CURL.R, t));
     rig.root.position.y += this.stomp(t);
     if (C.SPIN) rig.root.quaternion.premultiply(this._q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), C.SPIN.turns * Math.PI * 2 * win(t, C.SPIN.t0, C.SPIN.t1, 'heavy')));
-    if (C.SWORD && rig.setSword) rig.setSword(win(t, C.SWORD.t0, C.SWORD.t1, 'smooth'));
     rig.group.visible = t > .85; rig.update();
     const f = rig.footFloor(); if (f < 0) { rig.root.position.y -= f; rig.update(); }
     // car parts
@@ -237,6 +240,7 @@ class Controller {
   /* ---------- alive when idle ---------- */
   idle(dt) {
     const C = this.def.C, rig = this.rig, T = this.idleT += dt;
+    if (this.blades?.active) { this.blades.update(dt); this._inv.copy(this.car.matrixWorld).invert(); for (const [pid, d] of Object.entries(C.DOCKS)) this.placePart(pid, d, C.DURATION); return; }
     const w = {}; for (const b of Object.keys(C.BONES)) w[b] = 2; rig.pose(w);
     const br = Math.sin(T * 1.6);
     rig.root.position.y += .012 * br; rig.root.position.z += .03 * Math.sin(T * .45); rig.root.rotation.x += .012 * Math.sin(T * .45);
@@ -252,7 +256,6 @@ class Controller {
     head.rotation.y += this.look.y; head.rotation.z += this.look.p * .6; rig.update();
     this._inv.copy(this.car.matrixWorld).invert(); for (const [pid, d] of Object.entries(C.DOCKS)) this.placePart(pid, d, C.DURATION);
     this.mats.core.color.copy(this.coreBase).multiplyScalar(1 + .18 * Math.sin(T * 2.2)); this.mats.eye.color.copy(this.eyeBase).multiplyScalar(.95 + .05 * Math.sin(T * 7.3));
-    if (this.rig.edgeBase) this.mats.edge.color.copy(this.rig.edgeBase).multiplyScalar(1 + .22 * Math.sin(T * 3.1) + .08 * Math.sin(T * 17));
     if (this.anim) this.anim(dt);
   }
 
@@ -271,6 +274,7 @@ class Controller {
     const fname = c.frame || D.frame, fr = COLORS.frame[fname]; M.titan.color.setHex(fr[0]); M.titan.metalness = fr[1]; M.titan.roughness = fr[2];
     if (M.titan.map) { if (!this.carbonMap) this.carbonMap = M.titan.map; M.titan.map = fname === 'Carbon' ? this.carbonMap : null; M.titan.needsUpdate = true; } else if (fname === 'Carbon') M.titan.color.setHex(0x1a1c20);
     if (c.paint && this.paints[c.paint] != null) this.paint.color.setHex(this.paints[c.paint]);
+    this.blades?.setColor(c.blade);
   }
   openPanel() {
     if (!document.getElementById('mechCss')) { const st = document.createElement('style'); st.id = 'mechCss'; st.textContent = CSS; document.head.appendChild(st); }
@@ -283,18 +287,21 @@ class Controller {
       ${sw('Armor paint', Object.keys(this.paints), c.paint || '', n => '#' + this.paints[n].toString(16).padStart(6, '0'))}
       ${sw('Energy core', Object.keys(COLORS.core), c.core || this.def.defaults.core, n => css(COLORS.core[n]))}
       ${sw('Eyes', Object.keys(COLORS.eye), c.eye || this.def.defaults.eye, n => css(COLORS.eye[n]))}
+      ${this.blades ? sw('Blade energy', Object.keys(BLADE_COLORS), c.blade || 'Electric blue', n => css(BLADE_COLORS[n])) : ''}
       ${sw('Skeleton', Object.keys(COLORS.frame), c.frame || this.def.defaults.frame, n => n === 'Carbon' ? 'repeating-linear-gradient(45deg,#26292e 0 4px,#121316 4px 8px)' : '#' + COLORS.frame[n][0].toString(16).padStart(6, '0'))}
       <div class="mg-row"><div class="hud">Moves</div><div class="mg-moves">${['Power-up', 'Ground impact', 'Defensive stance', 'Mechanical roar'].map(m => `<button data-move="${m}">${m}</button>`).join('')}</div></div>
       <div class="mg-row mg-vol"><div class="hud">Sound</div><input type="range" min="0" max="1" step=".05" value="${this.audio ? this.audio.vol : 0}" ${this.audio ? '' : 'disabled'}><button class="mg-mute">${this.audio?.muted ? 'Unmute' : 'Mute'}</button></div>`;
-    p.querySelectorAll('.mg-sw button').forEach(b => b.onclick = () => { const key = { 'Armor paint': 'paint', 'Energy core': 'core', 'Eyes': 'eye', 'Skeleton': 'frame' }[b.dataset.g];
+    p.querySelectorAll('.mg-sw button').forEach(b => b.onclick = () => { const key = { 'Armor paint': 'paint', 'Energy core': 'core', 'Eyes': 'eye', 'Skeleton': 'frame', 'Blade energy': 'blade' }[b.dataset.g];
       this.custom[key] = b.dataset.v; this.save(); this.applyCustom(); b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); this.audio?.ui(); });
     p.querySelectorAll('[data-move]').forEach(b => b.onclick = () => this.move(b.dataset.move));
     const r = p.querySelector('input[type=range]'); if (r) r.oninput = () => this.audio?.setVolume(+r.value);
     p.querySelector('.mg-mute').onclick = e => { if (!this.audio) return; this.audio.setMuted(!this.audio.muted); e.target.textContent = this.audio.muted ? 'Unmute' : 'Mute'; };
+    if (this.blades) p.querySelectorAll('[data-move]').forEach(b => (b.disabled = this.blades.active));
     requestAnimationFrame(() => p.classList.add('open'));
   }
   closePanel() { const p = document.getElementById('mechPanel'); if (p) p.classList.remove('open'); if (this.dir < 0 || this.state === 'car') setTimeout(() => { if (this.state !== 'robot') document.getElementById('spec')?.classList.remove('hide'); }, 300); }
   move(name) { // short additive performances on top of the idle
+    if (this.blades?.active) return;
     const A = this.audio, F = this.fx, rig = this.rig; let t = 0; const dur = { 'Power-up': 2.2, 'Ground impact': 1.8, 'Defensive stance': 2.6, 'Mechanical roar': 2.4 }[name];
     if (name === 'Power-up') { A?.charge(0, 1.4, .14); A?.servo(.2, 1.0, 520); }
     if (name === 'Ground impact') { A?.hydraulic(0, .5, .3); setTimeout(() => { A?.impact(0, .9); ['footL', 'footR'].forEach(n => F.dustRing(rig.bones[n].getWorldPosition(new THREE.Vector3()), 60, 2)); F.shake(.9); }, 650); }
@@ -323,7 +330,7 @@ const CSS = `
 #mechPanel .mg-sw{display:flex;gap:7px;flex-wrap:wrap}#mechPanel .mg-sw button{width:26px;height:26px;border:1px solid rgba(255,255,255,.25);background:var(--c);cursor:pointer;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
 #mechPanel .mg-sw button.on{outline:2px solid #ffb347;outline-offset:2px}
 #mechPanel .mg-moves{display:grid;grid-template-columns:1fr 1fr;gap:6px}#mechPanel .mg-moves button,#mechPanel .mg-mute{font-family:var(--hud);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:#d8e0ee;background:rgba(255,255,255,.05);border:1px solid rgba(160,180,220,.2);padding:8px 6px;cursor:pointer}
-#mechPanel .mg-moves button:hover{border-color:#ffb347;color:#fff}
+#mechPanel .mg-moves button:hover{border-color:#ffb347;color:#fff}#mechPanel .mg-moves button:disabled{opacity:.35;pointer-events:none}
 #mechPanel .mg-vol{display:flex;align-items:center;gap:10px}#mechPanel .mg-vol .hud{margin:0}#mechPanel input[type=range]{flex:1;accent-color:#ffb347}
 @media (max-width:820px){#mechPanel{left:10px;right:10px;width:auto;bottom:10px;padding:12px}#mechPanel h2{font-size:1.8rem}#mechPanel .mg-moves{grid-template-columns:1fr 1fr 1fr 1fr}}
 `;

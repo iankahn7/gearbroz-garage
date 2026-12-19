@@ -22,47 +22,11 @@ export function roninMaterials(paint) {
     accent: new THREE.MeshPhysicalMaterial({ color: 0xc8101c, metalness: .2, roughness: .3, clearcoat: 1 }),
     eye: new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .18, .14).multiplyScalar(6) }),
     core: new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .25, .12).multiplyScalar(1.5) }),
-    blade: new THREE.MeshPhysicalMaterial({ color: 0x9aa0a8, metalness: 1, roughness: .14, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: .9 }),
-    bladeDark: new THREE.MeshPhysicalMaterial({ color: 0x15161a, metalness: .9, roughness: .22, clearcoat: 1 }),
-    edge: new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .12, .08).multiplyScalar(5), toneMapped: true }),
-    wrap: new THREE.MeshStandardMaterial({ color: 0x141416, roughness: .7 }),
     paint
   };
 }
 
-// RONIN's blade: an original mech katana. Curved steel with a dark spine, a red-hot energy edge and a channel of light
-// down the fuller, a stepped hexagonal guard with vent fins, and a wrapped grip. Built along +Y from the guard.
-function bladeShape(L, w0, w1, curve) {
-  const sp = [], ed = []; const N = 18;
-  for (let i = 0; i <= N; i++) { const u = i / N, y = u * L, bend = curve * u * u, w = w0 + (w1 - w0) * u;
-    sp.push([bend, y]); ed.push([bend + w * (u > .86 ? (1 - u) / .14 : 1), y]); }
-  const tip = [curve + .0, L + .18];
-  return { spine: sp, edge: ed, tip };
-}
-function sword() {
-  const L = 2.5, S = bladeShape(L, .2, .14, -.22), g = new THREE.Group(), blade = new THREE.Group(), hilt = new Kit(), bk = new Kit();
-  // blade body (steel) and spine (dark) as two extruded outlines
-  const body = [...S.spine.map(([x, y]) => [x + .045, y]), S.tip, ...[...S.edge].reverse().map(([x, y]) => [x - .0, y])].map(([x, y]) => [x, y]);
-  bk.add('blade', profile([...S.spine.map(([x, y]) => [x + .04, y]), S.tip, ...[...S.edge].reverse()].reverse(), .045, .012))
-    .add('bladeDark', profile([...S.spine.map(([x, y]) => [x, y]), S.tip, ...[...S.spine].reverse().map(([x, y]) => [x + .05, y])], .062, .01))
-    // glowing cutting edge, a hair proud of the steel on both faces
-    .add('edge', profile([...S.edge.map(([x, y]) => [x + .006, y]), [S.tip[0] + .004, S.tip[1] + .004], ...[...S.edge].reverse().map(([x, y]) => [x - .026, y])], .05, 0))
-    // light channel down the fuller, both faces
-    .add('edge', profile([...S.spine.slice(1, 15).map(([x, y]) => [x + .085, y]), ...S.spine.slice(1, 15).reverse().map(([x, y]) => [x + .1, y])], .056, 0));
-  bk.build(MATS, blade); blade.traverse(o => { if (o.isMesh) o.userData.mech = 'sword'; });
-  // habaki collar, stepped hexagonal guard with swept vent fins, wrapped grip, pommel
-  hilt.add('chrome', plate(.2, .09, .09, { cut: .02, bevel: .01 }), { p: [.06, .02, 0] })
-    .add('gun', drum(.2, .05, 6), { p: [.06, -.06, 0] }).add('accent', drum(.16, .07, 6), { p: [.06, -.06, 0], r: [0, PI / 6, 0] })
-    .add('chrome', ring(.205, .02, .03, 6), { p: [.06, -.06, 0] });
-  for (const k of [1, -1]) hilt.add('accent', profile([[0, 0], [.2, .05], [.32, .2], [.22, .12], [0, .06]], .03, .006), { p: [.06 + k * .14, -.07, 0], r: [0, k > 0 ? 0 : PI, 0] });
-  hilt.add('wrap', rod(.042, .5, 10), { p: [.06, -.34, 0] });
-  for (let i = 0; i < 6; i++) hilt.add('accent', ring(.046, .01, .018, 10), { p: [.06, -.13 - i * .085, 0] });
-  hilt.add('chrome', drum(.052, .07, 12), { p: [.06, -.62, 0] }).add('edge', rod(.018, .02, 8), { p: [.06, -.665, 0] });
-  hilt.build(MATS, g); g.add(blade);
-  const tip = new THREE.Object3D(); tip.position.set(S.tip[0], S.tip[1], 0); blade.add(tip);
-  return { g, blade, tip };
-}
-let MATS = null;
+
 
 export class RoninRig extends AbyssRig {
   table() {
@@ -74,8 +38,7 @@ export class RoninRig extends AbyssRig {
     set('spine', 'hero', null, E(0, -.16, -.14)); set('chest', 'hero', null, E(0, -.1, -.06)); set('head', 'hero', null, E(0, .38, .02)); set('neck', 'hero', null, E(0, -.1, .08));
     set('thighL', 'hero', null, E(-.18, 0, .95)); set('shinL', 'hero', null, E(0, 0, -1.15)); set('footL', 'hero', null, E(.12, 0, .22));
     set('thighR', 'hero', null, E(.16, 0, -.42)); set('shinR', 'hero', null, E(0, 0, -.62)); set('footR', 'hero', null, E(-.08, 0, 1.0));
-    // right arm low at the side, the sword angled down and forward in a ready guard
-    set('upperArmR', 'hero', null, E(.3, 0, .5)); set('forearmR', 'hero', null, E(.1, 0, .7)); set('handR', 'hero', null, E(0, 0, .2));
+    set('upperArmR', 'hero', null, E(.32, 0, 1.0)); set('forearmR', 'hero', null, E(.1, 0, 1.55)); set('handR', 'hero', null, E(0, 0, .3));
     set('upperArmL', 'hero', null, E(-.5, 0, -.35)); set('forearmL', 'hero', null, E(-.1, 0, .75)); set('handL', 'hero', null, E(0, 0, .1));
     return T;
   }
@@ -94,20 +57,6 @@ export class RoninRig extends AbyssRig {
     // racing-red accent stripes on the thighs and forearms
     for (const s of ['L', 'R']) { new Kit().add('accent', plate(.05, .6, .2, { cut: .02 }), { p: [.12, -.5, 0] }).build(M, B['thigh' + s]);
       new Kit().add('accent', plate(.05, .5, .18, { cut: .02 }), { p: [.14, -.42, 0] }).build(M, B['forearm' + s]); }
-    this.buildSword();
-  }
-  // RONIN's sword sits in the right fist; setSword(0..1) draws it: the hilt appears, then the blade extends and ignites
-  buildSword() {
-    MATS = this.mats; const { g, blade, tip } = sword(); MATS = null;
-    // held point-down at the right side, the blade angled slightly forward, in the hero pose
-    const ld = new THREE.Vector3(-.2943, -.8857, .359); g.quaternion.set(.0623, .1748, .969, .1631).normalize(); g.position.set(-.05, -.34, 0).addScaledVector(ld, .36);
-    this.bones.handR.add(g); this.sword = g; this.blade = blade; this.swordTip = tip; this.edgeBase = this.mats.edge.color.clone(); this.setSword(0);
-  }
-  setSword(k) {
-    if (!this.sword) return; this.sword.visible = k > 0;
-    const h = Math.min(1, k * 4), b = Math.max(0, Math.min(1, (k - .2) / .8));
-    this.sword.scale.setScalar(.4 + .6 * h); this.blade.scale.set(1, Math.max(.001, b), 1);
-    this.mats.edge.color.copy(this.edgeBase).multiplyScalar(b < 1 ? .4 + 2.6 * b : 1);
   }
   buildHead() {
     const M = this.mats, H = this.bones.head, k = new Kit(), side = [1, -1];
