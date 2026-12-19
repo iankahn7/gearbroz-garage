@@ -31,7 +31,7 @@ const COLORS = { core: { 'Arc blue': [.45, .75, 1], 'Ember': [1, .45, .12], 'Cri
   paint: { 'Grabber blue': 0x0b63e8, 'Abyss navy': 0x0a1f4a, 'Race red': 0xb3080f, 'Shadow black': 0x0b0c0e, 'Oxford white': 0xe8eaec, 'Cyber orange': 0xe65a12 } };
 
 let C = null;
-export async function prepare(G, id = 'mustang') { if (!C) C = new Controller(G, id); return C; }
+export async function prepare(G, id = 'mustang') { if (!C) { C = new Controller(G, id); await C.warm(); } return C; }
 export async function toggle(G, id, btn) {
   const c = await prepare(G, id); c.btn = btn; await c.audio?.resume();
   if (c.state === 'car') return c.play(1); if (c.state === 'robot') return c.play(-1);
@@ -58,6 +58,12 @@ class Controller {
     this.evaluate(0);
   }
 
+  // compile every mech shader before the first transformation, so it never stutters mid-sequence
+  async warm() {
+    const G = this.G, vis = [this.vrig.group.visible, this.rig.group.visible]; this.vrig.group.visible = this.rig.group.visible = true; this.setDouble(true);
+    try { await (G.renderer.compileAsync ? G.renderer.compileAsync(G.scene, G.camera) : G.renderer.compile(G.scene, G.camera)); } catch (e) {}
+    this.setDouble(false); [this.vrig.group.visible, this.rig.group.visible] = vis;
+  }
   /* ---------- playback ---------- */
   play(dir) {
     const G = this.G, D = this.def.C.DURATION;
