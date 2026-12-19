@@ -1,8 +1,9 @@
 // TransformationAudioManager: original procedural sound design (Web Audio, no samples).
 export class MechAudio {
-  constructor() {
-    const AC = window.AudioContext || window.webkitAudioContext; this.ok = !!AC; if (!this.ok) return;
-    this.ctx = new AC(); const c = this.ctx;
+  // ctx: optional context to render into (an OfflineAudioContext for exporting a soundtrack); clock overrides 'now' for frame-stepped renders
+  constructor(ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext; this.ok = !!(ctx || AC); if (!this.ok) return;
+    this.ctx = ctx || new AC(); this.offline = !!ctx; const c = this.ctx;
     this.master = c.createGain(); this.comp = c.createDynamicsCompressor(); this.comp.threshold.value = -14; this.comp.ratio.value = 4;
     this.master.connect(this.comp); this.comp.connect(c.destination);
     this.verb = c.createConvolver(); this.verb.buffer = this.impulse(2.2, 2.6); this.wet = c.createGain(); this.wet.gain.value = .22; this.verb.connect(this.wet); this.wet.connect(this.master);
@@ -13,8 +14,8 @@ export class MechAudio {
   apply() { if (!this.ok) return; this.master.gain.setTargetAtTime(this.muted ? 0 : this.vol, this.ctx.currentTime, .02);
     try { localStorage.setItem('gb_mech_vol', this.vol); localStorage.setItem('gb_mech_mute', this.muted ? '1' : '0'); } catch (e) {} }
   setVolume(v) { this.vol = v; this.apply(); } setMuted(m) { this.muted = m; this.apply(); }
-  resume() { if (this.ok && this.ctx.state !== 'running') return this.ctx.resume(); }
-  now(d = 0) { return this.ctx.currentTime + d; }
+  resume() { if (this.ok && !this.offline && this.ctx.state !== 'running') return this.ctx.resume(); }
+  now(d = 0) { return (this.clock ?? this.ctx.currentTime) + d; }
   noise(sec) { const b = this.ctx.createBuffer(1, this.ctx.sampleRate * sec, this.ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
   impulse(sec, decay) { const r = this.ctx.sampleRate, b = this.ctx.createBuffer(2, r * sec, r); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, decay); } return b; }
   out(node, wet = .5, pan = 0) { let n = node; if (pan && this.ctx.createStereoPanner) { const p = this.ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); node.connect(p); n = p; }

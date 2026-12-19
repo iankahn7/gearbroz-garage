@@ -174,12 +174,12 @@ class BladeVoice {
     this.swing = c.createGain(); this.swing.gain.value = 0; n.connect(this.sbp); this.sbp.connect(this.swing); this.swing.connect(this.out); n.start(); this.noise = n;
   }
   set(level, speed, pan) {
-    const t = this.c.currentTime, k = Math.min(1, speed / 26);
+    const t = this.A.now(), k = Math.min(1, speed / 26);
     this.out.gain.setTargetAtTime(level, t, .03); if (this.pan) this.pan.pan.setTargetAtTime(Math.max(-.85, Math.min(.85, pan)), t, .05);
     this.swing.gain.setTargetAtTime(level * (.7 * k * k), t, .02); this.sbp.frequency.setTargetAtTime(240 + speed * 42, t, .02);
     this.lp.frequency.setTargetAtTime(420 + speed * 55, t, .03); for (const { o, f } of this.osc) o.frequency.setTargetAtTime(f * (1 + Math.min(.3, speed * .012)), t, .03);
   }
-  stop() { const t = this.c.currentTime; this.out.gain.setTargetAtTime(0, t, .05); setTimeout(() => { try { this.osc.forEach(x => x.o.stop()); this.bz.stop(); this.noise.stop(); this.out.disconnect(); } catch (e) {} }, 400); }
+  stop() { const t = this.A.now(); this.out.gain.setTargetAtTime(0, t, .05); setTimeout(() => { try { this.osc.forEach(x => x.o.stop()); this.bz.stop(); this.noise.stop(); this.out.disconnect(); } catch (e) {} }, 400); }
 }
 function ignite(A, pan, down = false) { if (!A?.ok) return; const c = A.ctx, t = A.now();
   // a rising (or falling) saw through an opening filter, a noise snap, crackle and a sub thump
