@@ -97,6 +97,29 @@ canvas{display:block;touch-action:none}
   .hot span{display:none}
 }
 @media (max-width:440px){.brand b{display:none}}
+
+/* MECH MODE: transform button (the mech module itself loads only on first press) */
+#mechBtn{position:fixed;right:26px;bottom:96px;z-index:5;pointer-events:auto;display:flex;align-items:center;gap:12px;padding:0 18px 0 12px;height:58px;cursor:pointer;color:#e8eef8;border:0;
+  background:linear-gradient(180deg,#3a3f48 0%,#1a1d22 46%,#0d0f12 54%,#23272e 100%);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);transition:transform .18s,filter .18s;isolation:isolate}
+#mechBtn::before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:inherit;background:linear-gradient(180deg,#22262d,#0b0d10);}
+#mechBtn::after{content:"";position:absolute;inset:0;z-index:-1;clip-path:inherit;background:linear-gradient(100deg,transparent 30%,rgba(63,210,255,.35) 48%,rgba(255,255,255,.55) 50%,rgba(63,210,255,.35) 52%,transparent 70%) -160% 0/250% 100% no-repeat;animation:mechSheen 3.6s ease-in-out infinite}
+@keyframes mechSheen{0%,55%{background-position:-160% 0}100%{background-position:160% 0}}
+#mechBtn .mi{width:34px;height:34px;flex:none;color:var(--cyan);filter:drop-shadow(0 0 6px rgba(63,210,255,.7));transition:transform .5s cubic-bezier(.2,.9,.3,1.3)}
+#mechBtn .ml{display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+#mechBtn b{font-family:var(--display);font-style:italic;font-weight:800;font-size:1.45rem;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(180deg,#fff 0%,#c9d3e3 48%,#7d889c 52%,#e6ecf5 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#mechBtn small{font-family:var(--hud);font-size:.56rem;letter-spacing:.22em;color:#7f8aa0;margin-top:5px}
+#mechBtn kbd{font-family:var(--hud);font-size:.6rem;color:#9fb0c8;border:1px solid rgba(160,180,220,.28);padding:3px 6px;margin-left:4px}
+#mechBtn .edge{position:absolute;left:12px;right:12px;bottom:0;height:2px;background:var(--cyan);box-shadow:0 0 14px var(--cyan);opacity:.55;animation:mechPulse 1.8s ease-in-out infinite}
+@keyframes mechPulse{50%{opacity:1}}
+#mechBtn:hover{transform:translateY(-2px);filter:brightness(1.15)}
+#mechBtn:hover .mi{transform:rotate(90deg)}
+#mechBtn:active{transform:translateY(1px) scale(.98)}
+#mechBtn.busy{pointer-events:none;filter:saturate(.4) brightness(.8)}
+#mechBtn.robot .edge{background:#ffb347;box-shadow:0 0 14px #ffb347}
+#mechBtn.robot .mi{color:#ffb347;filter:drop-shadow(0 0 6px rgba(255,179,71,.7))}
+#mechBtn[hidden]{display:none}
+@media (max-width:820px){#mechBtn{bottom:auto;top:70px;right:12px;height:46px}#mechBtn b{font-size:1.1rem}#mechBtn small,#mechBtn kbd{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -124,7 +147,8 @@ canvas{display:block;touch-action:none}
   <span class="arrow" data-step="1">▶</span>
 </div>
 <aside class="panel" id="panel"><button class="x" id="px">✕</button><div id="pbody"></div></aside>
-<div class="credits">3D models: <a href="https://sketchfab.com/3d-models/mustang-gt-2018-dd4365565b6b4e0ea6c06a1ca4113e3e" target="_blank" rel="noopener">“Mustang_GT 2018”</a> by Demonic Arts and <a href="https://sketchfab.com/3d-models/2023-subaru-brz-829ed5c8149e42819b26d71d69bf6e41" target="_blank" rel="noopener">“2023 Subaru BRZ”</a> by Nazh Design, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Modified by GEAR BROZ (paint, wheels, materials). Lighting: <a href="https://polyhaven.com/a/studio_small_09" target="_blank" rel="noopener">Poly Haven</a> (CC0).</div>
+<button id="mechBtn" type="button" hidden aria-label="Transform"><svg class="mi" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 3l3 3.5 4.5-.8.8 4.5L28 13l-2.2 3 2.2 3-3.7 2.8-.8 4.5-4.5-.8L16 29l-3-3.5-4.5.8-.8-4.5L4 19l2.2-3L4 13l3.7-2.8.8-4.5 4.5.8z"/><path d="M11.5 12.5h9l-1.5 4h-6z"/><path d="M12.8 16.5l1.2 5h4l1.2-5"/><path d="M13.6 14.2h1.6M16.8 14.2h1.6" stroke-width="2.2"/></svg><span class="ml"><b>Transform</b><small>GB · Mech mode</small></span><kbd>T</kbd><i class="edge"></i></button>
+<div class="credits">3D models: <a href="https://sketchfab.com/3d-models/mustang-gt-2018-dd4365565b6b4e0ea6c06a1ca4113e3e" target="_blank" rel="noopener">“Mustang_GT 2018”</a> by Demonic Arts and <a href="https://sketchfab.com/3d-models/2023-subaru-brz-829ed5c8149e42819b26d71d69bf6e41" target="_blank" rel="noopener">“2023 Subaru BRZ”</a> by Nazh Design, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Modified by GEAR BROZ (paint, wheels, materials, MECH MODE conversion). Lighting: <a href="https://polyhaven.com/a/studio_small_09" target="_blank" rel="noopener">Poly Haven</a> (CC0).</div>
 
 <!--
   ===== GARAGE DATA =====  Edit this JSON to update the builds. No code changes needed.
@@ -408,7 +432,7 @@ function slideTo(car, x, z, dur = 1700) { car.visible = true; const x0 = car.pos
   return tween(dur, t => { car.position.x = x0 + (x - x0) * t; car.position.z = z0 + (z - z0) * t; csDirty = true; }); }
 
 /* ---------- UI ---------- */
-const CARS = {}; let mode = null, inspect = false, lightsOn = false, hotEls = [];
+const CARS = {}; let mode = null, inspect = false, lightsOn = false, hotEls = [], mechOn = false;
 const OFF = -16;
 const SLOTS = { mustang: { mustang: [0, 0], brz: [OFF, -1.6] }, brz: { brz: [0, 0], mustang: [OFF, 1.6] }, both: { mustang: [.1, 1.45], brz: [-.1, -1.45] } };
 const portrait = () => innerWidth / innerHeight < 1;
@@ -455,7 +479,7 @@ function openPart(id, p) {
 }
 $('#px').onclick = () => $('#panel').classList.remove('open');
 async function select(m) {
-  if (SCENE) return; // scenes show one fixed lineup
+  if (SCENE || mechOn) return; // scenes show one fixed lineup; no switching while transformed
   const wasFocused = window.GBG && GBG.exitFocus ? GBG.exitFocus() : false;
   if (m === mode && !wasFocused) return; mode = m;
   document.querySelectorAll('#select button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
@@ -465,6 +489,7 @@ async function select(m) {
     if (!car.visible && hide) continue; if (!car.visible) car.position.set(OFF, 0, z);
     jobs.push(slideTo(car, x, z).then(() => { if (hide) { car.visible = false; csDirty = true; } })); }
   setTimeout(() => { renderSpec(); $('#spec').classList.remove('hide'); }, 800);
+  mechButton();
   await Promise.all(jobs);
 }
 const ORDER = ['mustang', 'brz', 'both'];
@@ -480,6 +505,19 @@ const fsOK = document.documentElement.requestFullscreen || document.documentElem
 $('#tFull').onclick = () => { const d = document; if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d); else (d.documentElement.requestFullscreen || d.documentElement.webkitRequestFullscreen).call(d.documentElement); };
 let idle; controls.addEventListener('start', () => { clearTimeout(idle); controls.autoRotate = false; });
 controls.addEventListener('end', () => { clearTimeout(idle); idle = setTimeout(() => { if ($('#tSpin').classList.contains('on') && !(window.GBG && GBG.focus)) controls.autoRotate = true; }, 6000); });
+
+/* ---------- MECH MODE (module loads on first use) ---------- */
+let mechMod = null;
+function mechButton() { const b = $('#mechBtn'); if (b) b.hidden = !!SCENE || !(mechOn || mode === 'mustang'); }
+async function mechToggle() {
+  const b = $('#mechBtn'); if (!b || b.hidden || b.classList.contains('busy') || !window.GBG || tweens.length) return;
+  b.classList.add('busy');
+  try { mechMod = mechMod || await import('/assets/js/mech/mech-mode.js'); await mechMod.toggle(window.GBG, 'mustang', b); }
+  catch (e) { console.error('[mech]', e); } finally { b.classList.remove('busy'); }
+}
+$('#mechBtn').onclick = mechToggle;
+$('#mechBtn').addEventListener('pointerenter', () => { if (!mechMod) import('/assets/js/mech/mech-mode.js').then(m => { mechMod = mechMod || m; }).catch(() => {}); }, { once: true });
+addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(e.target.tagName)) mechToggle(); });
 
 /* ---------- boot ---------- */
 (async () => {
@@ -516,7 +554,9 @@ controls.addEventListener('end', () => { clearTimeout(idle); idle = setTimeout((
   mode = 'mustang'; document.querySelector('[data-mode=mustang]').classList.add('on'); renderSpec(); $('#spec').classList.remove('hide');
   setFov(); camTo(...cams().single, 3000); loop(); window.__cam = (p, t) => { controls.autoRotate = false; camera.position.set(...p); controls.target.set(...t); };
   // Sponsored product placements load after the cars, from a separate module and a JSON file.
-  window.GBG = { THREE, scene, camera, controls, renderer, CARS, isMobile, select, cams, camTo, getMode: () => mode, inspect: () => inspect, busy: () => tweens.length > 0, onFrame: f => FRAME.push(f), focus: false };
+  window.GBG = { THREE, scene, camera, controls, renderer, CARS, isMobile, select, cams, camTo, getMode: () => mode, inspect: () => inspect, busy: () => tweens.length > 0, onFrame: f => FRAME.push(f), focus: false,
+    shadows: () => { csDirty = true; }, bloom, setMech: v => { mechOn = v; } };
+  mechButton();
   import('/assets/js/garage-sponsors.js').then(m => m.init(window.GBG)).catch(e => console.warn('[sponsors]', e));
 })();
 
@@ -537,7 +577,7 @@ function loop() {
   composer.render();
   const busy = tweens.length > 0; camera.getWorldDirection(camDir);
   for (const h of hotEls) {
-    const car = CARS[h.id], show = inspect && !busy && car.visible && (mode === 'both' || mode === h.id);
+    const car = CARS[h.id], show = inspect && !busy && !mechOn && car.visible && (mode === 'both' || mode === h.id);
     if (!show) { h.el.style.display = 'none'; continue; }
     v.copy(h.p); car.localToWorld(v); const facing = nW.copy(h.n).dot(camDir) < .1;
     v.project(camera); if (v.z > 1) { h.el.style.display = 'none'; continue; }
