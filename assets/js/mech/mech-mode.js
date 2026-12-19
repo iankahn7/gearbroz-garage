@@ -45,8 +45,21 @@ export async function prepare(G, id = 'mustang') {
   return CTRL[id];
 }
 export async function toggle(G, id, btn) {
-  const c = await prepare(G, id); c.btn = btn; await c.audio?.resume();
+  const c = await prepare(G, id); c.btn = btn; c.speed = 1; await c.audio?.resume();
   if (c.state === 'car') return c.play(1); if (c.state === 'robot') return c.play(-1);
+}
+
+// send a robot back to its car from any state (used when another car is picked mid-transform); resolves once it is a car again
+export function revert(G, id, speed = 2.2) {
+  const c = CTRL[id]; if (!c || c.state === 'car') return Promise.resolve();
+  c.speed = speed;
+  if (c.state === 'robot') return c.play(-1);
+  if (c.state === 'reverse') { const prev = c.done; return new Promise(r => (c.done = () => { prev?.(); r(); })); }
+  // mid-transform: unblock whoever awaited the forward run, then play back from where it is
+  const prev = c.done; c.done = null; prev?.();
+  c.dir = -1; c.state = 'reverse'; c.runId = (c.runId || 0) + 1;
+  c.cues = [...c.def.C.CUES_REV, ...c.partCues(-1)].sort((a, b) => b.t - a.t);
+  c.setButton(); return new Promise(r => (c.done = r));
 }
 
 class Controller {

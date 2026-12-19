@@ -433,7 +433,7 @@ function slideTo(car, x, z, dur = 1700) { car.visible = true; const x0 = car.pos
   return tween(dur, t => { car.position.x = x0 + (x - x0) * t; car.position.z = z0 + (z - z0) * t; csDirty = true; }); }
 
 /* ---------- UI ---------- */
-const CARS = {}; let mode = null, inspect = false, lightsOn = false, hotEls = [], mechOn = false;
+const CARS = {}; let mode = null, inspect = false, lightsOn = false, hotEls = [], mechOn = false, mechStarting = false;
 const OFF = -16;
 const SLOTS = { mustang: { mustang: [0, 0], brz: [OFF, -1.6] }, brz: { brz: [0, 0], mustang: [OFF, 1.6] }, both: { mustang: [.1, 1.45], brz: [-.1, -1.45] } };
 const portrait = () => innerWidth / innerHeight < 1;
@@ -480,7 +480,9 @@ function openPart(id, p) {
 }
 $('#px').onclick = () => $('#panel').classList.remove('open');
 async function select(m) {
-  if (SCENE || mechOn) return; // scenes show one fixed lineup; no switching while transformed
+  if (SCENE) return; // scenes show one fixed lineup
+  if (mechStarting) return; // robot is still being built for the transform; ignore picks for that moment
+  if (mechOn) { if (mechCar !== m && mechMod) mechMod.revert(window.GBG, mechCar, 2.2).then(() => { if (!mechOn) select(m); }); return; } // return the robot to its car first, then switch
   const wasFocused = window.GBG && GBG.exitFocus ? GBG.exitFocus() : false;
   if (m === mode && !wasFocused) return; mode = m;
   document.querySelectorAll('#select button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
@@ -513,11 +515,11 @@ function mechButton() { const b = $('#mechBtn'); if (b) b.hidden = !!SCENE || !(
 async function mechToggle() {
   const b = $('#mechBtn'); if (!b || b.hidden || b.classList.contains('busy') || !window.GBG || tweens.length) return;
   b.classList.add('busy');
-  if (!mechOn) mechCar = mode;
+  if (!mechOn) { mechCar = mode; mechStarting = true; }
   try { mechMod = mechMod || await import('/assets/js/mech/mech-mode.js'); await mechMod.toggle(window.GBG, mechCar, b); }
-  catch (e) { console.error('[mech]', e); } finally { b.classList.remove('busy'); }
+  catch (e) { console.error('[mech]', e); } finally { b.classList.remove('busy'); mechStarting = false; }
 }
-$('#mechBtn').onclick = mechToggle;
+$('#mechBtn').onclick = () => mechToggle();
 $('#mechBtn').addEventListener('pointerenter', () => { if (!mechMod) import('/assets/js/mech/mech-mode.js').then(m => { mechMod = mechMod || m; }).catch(() => {}); }, { once: true });
 addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(e.target.tagName)) mechToggle(); });
 
@@ -557,7 +559,7 @@ addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !e.me
   setFov(); camTo(...cams().single, 3000); loop(); window.__cam = (p, t) => { controls.autoRotate = false; camera.position.set(...p); controls.target.set(...t); };
   // Sponsored product placements load after the cars, from a separate module and a JSON file.
   window.GBG = { THREE, scene, camera, controls, renderer, CARS, isMobile, select, cams, camTo, getMode: () => mode, inspect: () => inspect, busy: () => tweens.length > 0, onFrame: f => FRAME.push(f), focus: false,
-    shadows: () => { csDirty = true; }, bloom, setMech: v => { mechOn = v; } };
+    shadows: () => { csDirty = true; }, bloom, setMech: v => { mechOn = v; mechStarting = false; } };
   mechButton();
   import('/assets/js/garage-sponsors.js').then(m => m.init(window.GBG)).catch(e => console.warn('[sponsors]', e));
 })();
