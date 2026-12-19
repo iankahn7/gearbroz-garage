@@ -17,7 +17,8 @@ export class MechAudio {
   now(d = 0) { return this.ctx.currentTime + d; }
   noise(sec) { const b = this.ctx.createBuffer(1, this.ctx.sampleRate * sec, this.ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
   impulse(sec, decay) { const r = this.ctx.sampleRate, b = this.ctx.createBuffer(2, r * sec, r); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, decay); } return b; }
-  out(node, wet = .5) { const dry = this.ctx.createGain(); dry.gain.value = 1; node.connect(dry); dry.connect(this.master); if (wet) { const w = this.ctx.createGain(); w.gain.value = wet; node.connect(w); w.connect(this.verb); } }
+  out(node, wet = .5, pan = 0) { let n = node; if (pan && this.ctx.createStereoPanner) { const p = this.ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); node.connect(p); n = p; }
+    const dry = this.ctx.createGain(); dry.gain.value = 1; n.connect(dry); dry.connect(this.master); if (wet) { const w = this.ctx.createGain(); w.gain.value = wet; n.connect(w); w.connect(this.verb); } }
   env(g, t, a, peak, d, end = .0001) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(end, t + a + d); }
   src(t, dur) { const s = this.ctx.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true; s.start(t); s.stop(t + dur + .05); return s; }
 
@@ -58,4 +59,40 @@ export class MechAudio {
   step(delay = 0, gain = .5) { if (!this.ok) return; const c = this.ctx, t = this.now(delay), o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(35, t + .3); o.connect(g); this.env(g, t, .004, gain, .4); o.start(t); o.stop(t + .5); this.out(g, .4); this.clank(delay, gain * .3, .7); }
   vent(delay = 0, dur = .9, gain = .1) { if (!this.ok) return; const c = this.ctx, t = this.now(delay), s = this.src(t, dur), hp = c.createBiquadFilter(), g = c.createGain(); hp.type = 'highpass'; hp.frequency.value = 2500; s.connect(hp); hp.connect(g); this.env(g, t, .02, gain, dur); this.out(g, .2); }
   ui() { this.servo(0, .18, 900, .05); this.clank(.05, .12, 2.5); }
+
+  /* ---- sci-fi transformation layer (original designs) ---- */
+  // FM clang: inharmonic metal partials with a sharp transient, panned
+  clang(delay = 0, gain = .3, pitch = 1, pan = 0) { if (!this.ok) return; const c = this.ctx, t = this.now(delay);
+    for (const [ratio, idx, f, v, dec] of [[1.41, 2.2, 520, 1, .55], [2.76, 1.6, 1180, .55, .35], [3.9, 1.1, 2240, .3, .22]]) {
+      const car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), g = c.createGain();
+      car.frequency.value = f * pitch; mod.frequency.value = f * pitch * ratio; mg.gain.setValueAtTime(f * pitch * idx, t); mg.gain.exponentialRampToValueAtTime(f * pitch * .05, t + dec);
+      mod.connect(mg); mg.connect(car.frequency); car.connect(g); this.env(g, t, .002, gain * v, dec);
+      car.start(t); mod.start(t); car.stop(t + dec + .1); mod.stop(t + dec + .1); this.out(g, .45, pan); }
+    const s = this.src(t, .06), hp = c.createBiquadFilter(), ng = c.createGain(); hp.type = 'highpass'; hp.frequency.value = 3000; s.connect(hp); hp.connect(ng); this.env(ng, t, .001, gain * .5, .04); this.out(ng, .2, pan); }
+  // gear-shift chatter: a rapid run of tiny tuned clicks that climbs in pitch and sweeps across the stereo field
+  cascade(delay = 0, dur = .8, { gain = .22, from = 1.2, to = 3.2, rate = 34, pan = 0, spread = .8 } = {}) { if (!this.ok) return;
+    const n = Math.max(3, Math.round(dur * rate));
+    for (let i = 0; i < n; i++) { const u = i / (n - 1), jitter = (Math.random() - .5) * .35 / rate, p = from + (to - from) * u * u;
+      const pp = pan + spread * Math.sin(u * Math.PI * 2.3 + i * .7) * .5, step = i % 4 === 3;
+      this.tick(delay + u * dur + jitter, gain * 1.8 * (step ? 1.25 : .7) * (.75 + Math.random() * .5), p * (step ? .8 : 1) * (.94 + Math.random() * .12), pp); }
+  }
+  tick(delay, gain, pitch, pan) { const c = this.ctx, t = this.now(delay), s = this.src(t, .05);
+    for (const [f, q, v] of [[1800, 30, 1], [3700, 40, .5], [5200, 50, .3]]) { const bp = c.createBiquadFilter(), g = c.createGain(); bp.type = 'bandpass'; bp.frequency.value = f * pitch; bp.Q.value = q; s.connect(bp); bp.connect(g); this.env(g, t, .001, gain * v, .045); this.out(g, .15, pan); } }
+  // panel fly-by: band-swept noise moving across the stereo field, with a pitch-dropping body
+  whoosh(delay = 0, dur = .9, { gain = .16, pan = 0 } = {}) { if (!this.ok) return; const c = this.ctx, t = this.now(delay), s = this.src(t, dur), bp = c.createBiquadFilter(), g = c.createGain();
+    bp.type = 'bandpass'; bp.Q.value = 2.2; bp.frequency.setValueAtTime(380, t); bp.frequency.exponentialRampToValueAtTime(2600, t + dur * .55); bp.frequency.exponentialRampToValueAtTime(700, t + dur);
+    s.connect(bp); bp.connect(g); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + dur * .55); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    let n = g; if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.setValueAtTime(-pan, t); p.pan.linearRampToValueAtTime(pan, t + dur); g.connect(p); n = p; }
+    const dry = c.createGain(); n.connect(dry); dry.connect(this.master); const w = c.createGain(); w.gain.value = .3; n.connect(w); w.connect(this.verb);
+    this.servo(delay + dur * .2, dur * .6, 300 + Math.random() * 300, .035); }
+  // tension riser into a big lock: sub swell, rising filtered noise, tremolo
+  riser(delay = 0, dur = 1.4, gain = .2) { if (!this.ok) return; const c = this.ctx, t = this.now(delay);
+    const s = this.src(t, dur), bp = c.createBiquadFilter(), g = c.createGain(), trem = c.createOscillator(), tg = c.createGain();
+    bp.type = 'bandpass'; bp.Q.value = 6; bp.frequency.setValueAtTime(200, t); bp.frequency.exponentialRampToValueAtTime(4800, t + dur);
+    trem.frequency.setValueAtTime(6, t); trem.frequency.exponentialRampToValueAtTime(28, t + dur); tg.gain.value = .5; trem.connect(tg); tg.connect(g.gain);
+    s.connect(bp); bp.connect(g); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + dur); g.gain.linearRampToValueAtTime(.0001, t + dur + .05);
+    trem.start(t); trem.stop(t + dur + .1); this.out(g, .4);
+    const o = c.createOscillator(), og = c.createGain(); o.frequency.setValueAtTime(38, t); o.frequency.exponentialRampToValueAtTime(76, t + dur); o.connect(og); og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(gain * 1.6, t + dur); og.gain.linearRampToValueAtTime(.0001, t + dur + .08); o.start(t); o.stop(t + dur + .1); this.out(og, .1); }
+  // part locks home: clang + ratchet, panned to where it happens
+  dock(delay = 0, pan = 0, size = 1) { this.clang(delay, .32 * size, .8 + Math.random() * .5, pan); this.cascade(delay - .05, .16, { gain: .12, from: 2.4, to: 3.4, rate: 50, pan, spread: .2 }); }
 }

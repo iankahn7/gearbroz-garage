@@ -304,6 +304,7 @@ function dressBRZ(root) {
   };
   M.gb_lamp = light(new THREE.MeshPhysicalMaterial({ color: 0xd6dbe2, metalness: .9, roughness: .12, clearcoat: 1 }), 0xdde9ff, .05, 3);
   M.gb_taillight = light(new THREE.MeshPhysicalMaterial({ color: 0x5a0008, metalness: .2, roughness: .1, clearcoat: 1 }), 0xff0a12, .5, 5);
+  for (const [k, m] of Object.entries(M)) if (!m.name) m.name = k; // keep part identities (MECH MODE splits by material)
   root.traverse(o => { if (o.isMesh && M[o.material.name]) o.material = M[o.material.name]; });
 }
 
@@ -507,12 +508,13 @@ let idle; controls.addEventListener('start', () => { clearTimeout(idle); control
 controls.addEventListener('end', () => { clearTimeout(idle); idle = setTimeout(() => { if ($('#tSpin').classList.contains('on') && !(window.GBG && GBG.focus)) controls.autoRotate = true; }, 6000); });
 
 /* ---------- MECH MODE (module loads on first use) ---------- */
-let mechMod = null;
-function mechButton() { const b = $('#mechBtn'); if (b) b.hidden = !!SCENE || !(mechOn || mode === 'mustang'); }
+let mechMod = null, mechCar = null;
+function mechButton() { const b = $('#mechBtn'); if (b) b.hidden = !!SCENE || !(mechOn || mode === 'mustang' || mode === 'brz'); }
 async function mechToggle() {
   const b = $('#mechBtn'); if (!b || b.hidden || b.classList.contains('busy') || !window.GBG || tweens.length) return;
   b.classList.add('busy');
-  try { mechMod = mechMod || await import('/assets/js/mech/mech-mode.js'); await mechMod.toggle(window.GBG, 'mustang', b); }
+  if (!mechOn) mechCar = mode;
+  try { mechMod = mechMod || await import('/assets/js/mech/mech-mode.js'); await mechMod.toggle(window.GBG, mechCar, b); }
   catch (e) { console.error('[mech]', e); } finally { b.classList.remove('busy'); }
 }
 $('#mechBtn').onclick = mechToggle;

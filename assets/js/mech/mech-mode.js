@@ -6,6 +6,9 @@ import { VehicleRig } from './vehicle-rig.js';
 import { classifyMustang, MUSTANG_CUTS } from './abyss-parts.js';
 import { AbyssRig, abyssMaterials } from './abyss-rig.js';
 import * as ABYSS from './abyss-choreo.js';
+import { classifyBRZ, BRZ_CUTS } from './ronin-parts.js';
+import { RoninRig, roninMaterials } from './ronin-rig.js';
+import * as RONIN from './ronin-choreo.js';
 import { MechAudio } from './mech-audio.js';
 import { MechFX } from './mech-fx.js';
 
@@ -23,15 +26,24 @@ const win = (t, a, b, e = 'smooth') => EASE[e](clamp01((t - a) / (b - a)));
 
 const ROSTER = {
   mustang: { name: 'ABYSS', owner: "Ian's 2022 Mustang GT", classify: classifyMustang, cuts: MUSTANG_CUTS, Rig: AbyssRig, mats: abyssMaterials, C: ABYSS,
-    style: 'Heavyweight · American muscle', core: 'V8 energy core' }
+    style: 'Heavyweight · American muscle', core: 'V8 energy core', defaults: { core: 'Arc blue', eye: 'Ice white', frame: 'Black titanium' },
+    paints: { 'Grabber blue': 0x0b63e8, 'Abyss navy': 0x0a1f4a, 'Race red': 0xb3080f, 'Shadow black': 0x0b0c0e, 'Oxford white': 0xe8eaec, 'Cyber orange': 0xe65a12 } },
+  brz: { name: 'RONIN', owner: "Andre's 2023 Subaru BRZ", classify: classifyBRZ, cuts: BRZ_CUTS, Rig: RoninRig, mats: roninMaterials, C: RONIN,
+    style: 'Lightweight · Japanese performance', core: 'Boxer core', defaults: { core: 'Ember', eye: 'Crimson', frame: 'Carbon' },
+    paints: { 'Crystal white': 0xe9ebee, 'Ignition red': 0xb0121c, 'WR blue': 0x1d3fa8, 'Magnetite grey': 0x3c3f44, 'Crystal black': 0x0b0c0e, 'Neo yellow': 0xe2c41a } }
 };
 const COLORS = { core: { 'Arc blue': [.45, .75, 1], 'Ember': [1, .45, .12], 'Crimson': [1, .12, .16], 'Toxic': [.4, 1, .25], 'Violet': [.62, .35, 1] },
   eye: { 'Ice white': [.55, .82, 1], 'Ember': [1, .55, .2], 'Crimson': [1, .15, .15], 'Toxic': [.45, 1, .3] },
-  frame: { 'Black titanium': [0x15171b, .85, .36], 'Gunmetal': [0x3a3f47, .9, .28], 'Chrome': [0xcfd4da, 1, .1], 'Matte black': [0x0c0c0d, .2, .75] },
-  paint: { 'Grabber blue': 0x0b63e8, 'Abyss navy': 0x0a1f4a, 'Race red': 0xb3080f, 'Shadow black': 0x0b0c0e, 'Oxford white': 0xe8eaec, 'Cyber orange': 0xe65a12 } };
+  frame: { 'Black titanium': [0x15171b, .85, .36], 'Carbon': [0xffffff, .25, .32], 'Gunmetal': [0x3a3f47, .9, .28], 'Chrome': [0xcfd4da, 1, .1], 'Matte black': [0x0c0c0d, .2, .75] } };
 
-let C = null;
-export async function prepare(G, id = 'mustang') { if (!C) { C = new Controller(G, id); await C.warm(); } return C; }
+// one controller per car; sound and effects are shared
+const CTRL = {}; let FX = null, AUDIO = null, hooked = false;
+export async function prepare(G, id = 'mustang') {
+  if (!FX) { FX = new MechFX(G); AUDIO = new MechAudio(); if (!AUDIO.ok) AUDIO = null; }
+  if (!hooked) { hooked = true; G.onFrame((now, dt) => { const d = Math.min(dt, 50) / 1000; FX.step(d); for (const c of Object.values(CTRL)) c.frame(d); FX.applyShake(G.camera); }); }
+  if (!CTRL[id]) { CTRL[id] = new Controller(G, id); await CTRL[id].warm(); }
+  return CTRL[id];
+}
 export async function toggle(G, id, btn) {
   const c = await prepare(G, id); c.btn = btn; await c.audio?.resume();
   if (c.state === 'car') return c.play(1); if (c.state === 'robot') return c.play(-1);
@@ -49,12 +61,11 @@ class Controller {
     this.attach = {}; for (const [pid, d] of Object.entries(this.def.C.DOCKS)) if (this.vrig.part(pid) && d.p)
       this.attach[pid] = new THREE.Matrix4().compose(new THREE.Vector3(...d.p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...d.r)), new THREE.Vector3(1, 1, 1));
     this.headlights = []; for (const pid of ['fasciaL', 'fasciaR']) this.vrig.part(pid)?.traverse(o => { const m = o.material; if (o.isMesh && m?.emissive && m.emissive.getHex() && !this.headlights.some(h => h.m === m)) this.headlights.push({ m, base: m.emissiveIntensity }); });
-    this.fx = new MechFX(G); this.audio = new MechAudio(); if (!this.audio.ok) this.audio = null;
+    this.fx = FX; this.audio = AUDIO; this.paints = this.def.paints;
     this.custom = this.load(); this.applyCustom();
     this.coreBase = this.mats.core.color.clone(); this.eyeBase = this.mats.eye.color.clone();
     this.sides = new Map(); this.cueI = 0; this.frameN = 0; this.idleT = 0;
     this._m = new THREE.Matrix4(); this._inv = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._v = new THREE.Vector3();
-    G.onFrame((now, dt) => this.frame(Math.min(dt, 50) / 1000));
     this.evaluate(0);
   }
 
@@ -71,21 +82,19 @@ class Controller {
     this.camFrom = { p: G.camera.position.clone(), t: G.controls.target.clone(), fov: G.camera.fov };
     if (dir > 0) { this.home = { fov: G.camera.fov, spin: G.controls.autoRotate }; const h = G.cams().single; this.homeCam = { p: new THREE.Vector3(...h[0]), t: new THREE.Vector3(...h[1]) }; }
     G.controls.enabled = false; G.controls.autoRotate = false;
-    this.runId = (this.runId || 0) + 1; this.cues = (dir > 0 ? this.def.C.CUES : this.def.C.CUES_REV).slice().sort((a, b) => dir > 0 ? a.t - b.t : b.t - a.t);
+    this.runId = (this.runId || 0) + 1; this.cues = [...(dir > 0 ? this.def.C.CUES : this.def.C.CUES_REV), ...this.partCues(dir)].sort((a, b) => dir > 0 ? a.t - b.t : b.t - a.t);
     if (dir > 0) { this.t = 0; this.setDouble(true); this.vrig.setActive(true); this.rig.group.visible = false; this.closePanel(); }
     else { this.t = D; this.closePanel(); }
     this.audio?.ui(); this.setButton();
     return new Promise(r => (this.done = r));
   }
   frame(dt) {
-    this.fx.step(dt);
     if (this.state === 'forward' || this.state === 'reverse') {
       const D = this.def.C.DURATION, prev = this.t; this.t = Math.max(0, Math.min(D, this.t + dt * this.dir * this.speed));
       this.runCues(prev, this.t); this.evaluate(this.t); this.camera(this.t);
       if ((this.frameN++ & 1) === 0) this.G.shadows();
       if (this.dir > 0 && this.t >= D) this.finishForward(); else if (this.dir < 0 && this.t <= 0) this.finishReverse();
     } else if (this.state === 'robot') { this.idle(dt); if ((this.frameN++ % 6) === 0) this.G.shadows(); }
-    this.fx.applyShake(this.G.camera);
   }
   finishForward() {
     const G = this.G; this.state = 'robot'; this.idleT = 0;
@@ -100,11 +109,23 @@ class Controller {
     G.controls.enabled = true; G.controls.autoRotate = this.home.spin; G.setMech(false); G.shadows();
     this.setButton(); this.done?.();
   }
+  // every flying panel gets a whoosh when it launches and a panned clang + ratchet when it locks
+  partCues(dir) {
+    const out = [];
+    for (const [pid, d] of Object.entries(this.def.C.DOCKS)) { if (!d.travel || !this.vrig.part(pid)) continue;
+      const big = /cabin|trunk|door|hood/.test(pid) ? 1.3 : /wheel/.test(pid) ? 1.1 : .9, len = d.travel[1] - d.travel[0];
+      if (dir > 0) out.push({ t: d.travel[0] + .05, part: pid, a: 'whooshPart', o: [Math.min(1.1, len * .8), big] }, { t: d.travel[1] - .02, part: pid, a: 'dockPart', o: [big] });
+      else out.push({ t: d.travel[1] - .05, part: pid, a: 'whooshPart', o: [Math.min(1.1, len * .8), big] }, { t: d.travel[0] + .1, part: pid, a: 'dockPart', o: [big * .8] }); }
+    return out;
+  }
+  pan(pid) { const p = this.vrig.part(pid); if (!p) return 0; const v = p.getWorldPosition(new THREE.Vector3()).project(this.G.camera); return Math.max(-.9, Math.min(.9, v.x)); }
   runCues(a, b) {
     const lo = Math.min(a, b), hi = Math.max(a, b), A = this.audio;
     for (const c of this.cues) {
       const hit = this.dir > 0 ? c.t >= lo && c.t < hi : c.t <= hi && c.t > lo;
       if (!hit || c._run === this.runId) continue; c._run = this.runId;
+      if (c.a === 'whooshPart') { A?.whoosh(0, c.o[0], { gain: .2 * c.o[1], pan: this.pan(c.part) }); continue; }
+      if (c.a === 'dockPart') { A?.dock(0, this.pan(c.part), c.o[0]); if (this.dir > 0 && c.o[0] >= 1.1) { const p = this.vrig.part(c.part); if (p) this.fx.burst(p.getWorldPosition(new THREE.Vector3()), 14, 2.4); } continue; }
       if (c.a && A) { const o = c.o; if (Array.isArray(o)) A[c.a](0, ...o); else if (o) A[c.a](0, o.dur, o); else A[c.a](0); }
       if (c.fx) this.cueFX(c);
     }
@@ -123,6 +144,7 @@ class Controller {
     const w = {}; for (const [b, s] of Object.entries(C.BONES)) w[b] = seg(s, t);
     rig.pose(w); rig.curl('L', seg(C.CURL.L, t)); rig.curl('R', seg(C.CURL.R, t));
     rig.root.position.y += this.stomp(t);
+    if (C.SPIN) rig.root.quaternion.premultiply(this._q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), C.SPIN.turns * Math.PI * 2 * win(t, C.SPIN.t0, C.SPIN.t1, 'heavy')));
     rig.group.visible = t > .85; rig.update();
     const f = rig.footFloor(); if (f < 0) { rig.root.position.y -= f; rig.update(); }
     // car parts
@@ -218,10 +240,12 @@ class Controller {
   save() { try { const { paint, ...keep } = this.custom; localStorage.setItem('gb_mech_' + this.id, JSON.stringify(keep)); } catch (e) {} }
   applyCustom() {
     const c = this.custom, M = this.mats;
-    const core = COLORS.core[c.core] || COLORS.core['Arc blue']; M.core.color.setRGB(...core).multiplyScalar(1.5); this.coreBase = M.core.color.clone();
-    const eye = COLORS.eye[c.eye] || COLORS.eye['Ice white']; M.eye.color.setRGB(...eye).multiplyScalar(7); this.eyeBase = M.eye.color.clone();
-    const fr = COLORS.frame[c.frame] || COLORS.frame['Black titanium']; M.titan.color.setHex(fr[0]); M.titan.metalness = fr[1]; M.titan.roughness = fr[2];
-    if (c.paint && COLORS.paint[c.paint] != null) this.paint.color.setHex(COLORS.paint[c.paint]);
+    const D = this.def.defaults;
+    const core = COLORS.core[c.core] || COLORS.core[D.core]; M.core.color.setRGB(...core).multiplyScalar(1.5); this.coreBase = M.core.color.clone();
+    const eye = COLORS.eye[c.eye] || COLORS.eye[D.eye]; M.eye.color.setRGB(...eye).multiplyScalar(7); this.eyeBase = M.eye.color.clone();
+    const fname = c.frame || D.frame, fr = COLORS.frame[fname]; M.titan.color.setHex(fr[0]); M.titan.metalness = fr[1]; M.titan.roughness = fr[2];
+    if (M.titan.map) { if (!this.carbonMap) this.carbonMap = M.titan.map; M.titan.map = fname === 'Carbon' ? this.carbonMap : null; M.titan.needsUpdate = true; } else if (fname === 'Carbon') M.titan.color.setHex(0x1a1c20);
+    if (c.paint && this.paints[c.paint] != null) this.paint.color.setHex(this.paints[c.paint]);
   }
   openPanel() {
     if (!document.getElementById('mechCss')) { const st = document.createElement('style'); st.id = 'mechCss'; st.textContent = CSS; document.head.appendChild(st); }
@@ -231,10 +255,10 @@ class Controller {
     const css = a => `rgb(${a.map(v => Math.round(Math.min(1, v) * 255)).join(',')})`;
     const c = this.custom;
     p.innerHTML = `<div class="hud mg-k">Mech garage</div><h2 class="chrome">${this.def.name}</h2><div class="mg-sub">${this.def.owner} · ${this.def.style}</div>
-      ${sw('Armor paint', Object.keys(COLORS.paint), c.paint || '', n => '#' + COLORS.paint[n].toString(16).padStart(6, '0'))}
-      ${sw('Energy core', Object.keys(COLORS.core), c.core || 'Arc blue', n => css(COLORS.core[n]))}
-      ${sw('Eyes', Object.keys(COLORS.eye), c.eye || 'Ice white', n => css(COLORS.eye[n]))}
-      ${sw('Skeleton', Object.keys(COLORS.frame), c.frame || 'Black titanium', n => '#' + COLORS.frame[n][0].toString(16).padStart(6, '0'))}
+      ${sw('Armor paint', Object.keys(this.paints), c.paint || '', n => '#' + this.paints[n].toString(16).padStart(6, '0'))}
+      ${sw('Energy core', Object.keys(COLORS.core), c.core || this.def.defaults.core, n => css(COLORS.core[n]))}
+      ${sw('Eyes', Object.keys(COLORS.eye), c.eye || this.def.defaults.eye, n => css(COLORS.eye[n]))}
+      ${sw('Skeleton', Object.keys(COLORS.frame), c.frame || this.def.defaults.frame, n => n === 'Carbon' ? 'repeating-linear-gradient(45deg,#26292e 0 4px,#121316 4px 8px)' : '#' + COLORS.frame[n][0].toString(16).padStart(6, '0'))}
       <div class="mg-row"><div class="hud">Moves</div><div class="mg-moves">${['Power-up', 'Ground impact', 'Defensive stance', 'Mechanical roar'].map(m => `<button data-move="${m}">${m}</button>`).join('')}</div></div>
       <div class="mg-row mg-vol"><div class="hud">Sound</div><input type="range" min="0" max="1" step=".05" value="${this.audio ? this.audio.vol : 0}" ${this.audio ? '' : 'disabled'}><button class="mg-mute">${this.audio?.muted ? 'Unmute' : 'Mute'}</button></div>`;
     p.querySelectorAll('.mg-sw button').forEach(b => b.onclick = () => { const key = { 'Armor paint': 'paint', 'Energy core': 'core', 'Eyes': 'eye', 'Skeleton': 'frame' }[b.dataset.g];

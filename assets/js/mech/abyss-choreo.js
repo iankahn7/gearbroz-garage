@@ -87,7 +87,11 @@ export const CUES = [
   { t: 6.05, fx: 'eyes', a: 'charge', o: [.5, .16] }, { t: 6.2, a: 'lock', o: [.4], fx: 'sparks', at: 'fasciaL' }, { t: 6.25, fx: 'sparks', at: 'fasciaR' },
   { t: 6.4, a: 'hydraulic', o: [.4, .35] },
   { t: 6.92, a: 'impact', o: [1.0], fx: 'stomp' },
-  { t: 7.3, a: 'vent', o: [1.4, .14] }, { t: 7.55, a: 'lock', o: [.22] }, { t: 7.9, a: 'servo', o: [.5, 220] }
+  { t: 7.3, a: 'vent', o: [1.4, .14] }, { t: 7.55, a: 'lock', o: [.22] }, { t: 7.9, a: 'servo', o: [.5, 220] },
+  // sci-fi layer: gear-shift chatter through each phase and a riser into the stomp
+  { t: 0.9, a: 'cascade', o: [.55, { gain: .2, from: 1.4, to: 3 }] }, { t: 2.3, a: 'cascade', o: [1.6, { gain: .2, from: 1, to: 3.2, rate: 36, spread: 1 }] },
+  { t: 2.2, a: 'riser', o: [1.6, .13] }, { t: 4.2, a: 'cascade', o: [1.5, { gain: .22, from: 1.6, to: 3.6, rate: 40, spread: 1 }] },
+  { t: 5.4, a: 'riser', o: [1.45, .2] }, { t: 6.0, a: 'cascade', o: [.35, { gain: .2, from: 2.6, to: 3.4, rate: 50 }] }
 ];
 export const CUES_REV = [
   { t: 8.7, a: 'servo', o: [.7, 300] }, { t: 8.4, a: 'hydraulic', o: [.8, .3] }, { t: 7.6, a: 'vent', o: [1.0, .12] },
@@ -95,5 +99,7 @@ export const CUES_REV = [
   { t: 5.2, a: 'clank', o: [.3, 1.1] }, { t: 4.8, a: 'servo', o: [1.2, 360] }, { t: 4.3, a: 'step', o: [.5] }, { t: 4.0, a: 'hydraulic', o: [1.2, .3] },
   { t: 3.2, a: 'servo', o: [1.0, 260] }, { t: 2.6, a: 'hydraulic', o: [1.0, .25] }, { t: 2.0, a: 'clank', o: [.28, 1.3] },
   { t: 1.5, a: 'clank', o: [.3, 1.5] }, { t: 1.2, a: 'lock', o: [.3] }, { t: 1.0, a: 'clank', o: [.35, 1.0] },
-  { t: 0.6, a: 'engine', o: { dur: 1.6, low: 36, high: 150, gain: .6 }, fx: 'headlights' }, { t: 0.3, fx: 'undim' }
+  { t: 0.6, a: 'engine', o: { dur: 1.6, low: 36, high: 150, gain: .6 }, fx: 'headlights' }, { t: 0.3, fx: 'undim' },
+  { t: 8.2, a: 'cascade', o: [.6, { gain: .2, from: 3.2, to: 1.8 }] }, { t: 5.6, a: 'cascade', o: [1.6, { gain: .22, from: 3.6, to: 1.2, rate: 38, spread: 1 }] },
+  { t: 3.4, a: 'cascade', o: [1.2, { gain: .2, from: 3, to: 1.2 }] }, { t: 2.2, a: 'riser', o: [1.0, .12] }
 ];

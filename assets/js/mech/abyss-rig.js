@@ -47,9 +47,10 @@ export function abyssMaterials(paint) {
   };
 }
 
+export { boneTable, E, V };
 export class AbyssRig {
   constructor(parent, mats) {
-    this.mats = mats; this.T = boneTable(); this.bones = {}; this.root = null; this.pistons = []; this.fingers = { L: [], R: [] };
+    this.mats = mats; this.T = this.table(); this.bones = {}; this.root = null; this.pistons = []; this.fingers = { L: [], R: [] };
     this.group = new THREE.Group(); this.group.name = 'abyss'; parent.add(this.group);
     for (const [name, b] of Object.entries(this.T)) {
       const o = new THREE.Object3D(); o.name = name; this.bones[name] = o;
@@ -58,6 +59,7 @@ export class AbyssRig {
     this.root = this.bones.root;
     this.build(); this.pose({});
   }
+  table() { return boneTable(); }
   // w: per-bone blend 0 (folded) .. 1 (standing) .. 2 (hero). Missing bones use w.default (0).
   pose(w) {
     for (const [name, b] of Object.entries(this.T)) {
