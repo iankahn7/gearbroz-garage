@@ -429,5 +429,6 @@ body:has(.mbar) .site-footer{padding-bottom:110px}}
 .logo-row li:hover img{opacity:1}
 .logo-row .lg-traxion{height:50px}
 .logo-row .lg-paf{height:68px}
+.logo-row .lg-velossa{height:27px}
 .trusted-inline{border-bottom:0;padding:0 0 64px}
-@media (max-width:640px){.logo-row{gap:24px 40px}.logo-row .lg-traxion{height:36px}.logo-row .lg-paf{height:50px}}
+@media (max-width:640px){.logo-row{gap:24px 40px}.logo-row .lg-traxion{height:36px}.logo-row .lg-paf{height:50px}.logo-row .lg-velossa{height:20px}}
