@@ -65,6 +65,7 @@ const CSS = `
 .sp-draft{position:fixed;left:50%;transform:translateX(-50%);top:max(76px,calc(env(safe-area-inset-top) + 64px));z-index:6;font-family:var(--hud);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;background:#ffb547;color:#120c02}
 .sp-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:31;background:#fff;color:#05070c;font-family:var(--hud);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;padding:9px 14px;opacity:0;transition:opacity .25s;pointer-events:none}
 .sp-toast.on{opacity:1}
+#spec{transition:opacity .3s}.sp-focus #spec{opacity:0;pointer-events:none}
 @media (max-width:820px){.sp-pin span{display:none}.sp-disc{margin-right:40px}}
 `;
 
@@ -177,13 +178,38 @@ export async function init(G) {
     return it;
   }
 
+  /* ---------- floor display: a full-size 3D model on a lit plinth, for a partner whose product we have ----------
+     placement.floor = { model, at: [x, z], face: [x, z] (which way the display looks), front: [x, z] (the model's best side), w, h } */
+  function buildFloor(p) {
+    const f = p.floor, n = new THREE.Vector3(f.face[0], 0, f.face[1]).normalize(), grp = new THREE.Group(); grp.position.set(f.at[0], 0, f.at[1]); scene.add(grp);
+    const R = f.radius || 1.15, acc = new THREE.Color(p.accent || '#3f7dff');
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(R, R + .03, .09, 72), new THREE.MeshStandardMaterial({ color: 0x24272d, metalness: .55, roughness: .42, envMapIntensity: .5 })); disc.position.y = .045; grp.add(disc);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(R + .01, .012, 8, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .98, .95).multiplyScalar(1.7) })); ring.rotation.x = Math.PI / 2; ring.position.y = .088; grp.add(ring);
+    const flat = (size, color, op, y, add) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: glowTex, color, opacity: op, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending })); m.rotation.x = -Math.PI / 2; m.position.y = y; grp.add(m); return m; };
+    flat(R * 4.4, acc.clone().multiplyScalar(.3), 1, .008, true); flat(R * 1.9, 0xb8c4d8, .3, .0925, true);
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3.6), new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color(.13, .15, .19), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); halo.position.copy(n).multiplyScalar(-1.3).setY(1.0); halo.rotation.y = Math.atan2(n.x, n.z); grp.add(halo);
+    disc.userData.sp = p.id; pickables.push(disc);
+    const it = { p, kind: 'fixture', floor: true, grp, w: f.w || 1.9, h: f.h || 1.7, center: new THREE.Vector3(f.at[0], .85, f.at[1]), normal: n }; disc.userData.spItem = it;
+    setTimeout(async () => { try {
+      const g = await (await getLoader()).loadAsync(asset(f.model)), m = g.scene, bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(new THREE.Vector3());
+      m.position.set(-c.x, -bb.min.y, -c.z); const h = new THREE.Group(); h.add(m); h.position.y = .09; h.rotation.y = Math.atan2(n.x, n.z) - Math.atan2(f.front[0], f.front[1]);
+      m.traverse(o => { if (o.isMesh) { o.userData.sp = p.id; o.userData.spItem = it; o.material.envMapIntensity = 1.5; pickables.push(o); } }); grp.add(h); it.ready = true;
+    } catch (e) { console.warn('[sponsors] floor model', p.id, e); } }, 600);
+    return it;
+  }
+  // step out of the shot when the camera passes behind the display (zoomed-out orbits and robot cinematics)
+  const fA = new THREE.Vector3(), fB = new THREE.Vector3();
+  function floorClear(it) { if (focused) return true; fA.copy(it.center).sub(camera.position); fB.copy(controls.target).sub(camera.position); const d = fA.length(); return d > 2.2 && !(d < fB.length() && fA.angleTo(fB) < .5); }
+
   /* ---------- vehicle placements: hotspots on the real car models ---------- */
   const pinLayer = $('#hots');
-  for (const p of live) {
+  const entries = live.flatMap(p => p.floor && p.floor.model ? [{ p, floor: true }, { p, poster: true }] : [{ p }]);
+  for (const { p, floor, poster } of entries) {
     const s = p.slotDef; let it;
-    if (s.zone === 'garage' && s.fixture) it = buildFixture(p);
+    if (floor) it = buildFloor(p);
+    else if (s.zone === 'garage' && s.fixture) it = buildFixture(p);
     else if (s.car && CARS[s.car] && s.point) it = { p, kind: 'vehicle', car: s.car, point: new THREE.Vector3(...s.point), normal: new THREE.Vector3(...(s.normal || [0, 1, 0])).normalize() };
-    if (!it) continue;
+    if (!it) continue; if (poster) it.poster = true;
     const pin = document.createElement('button'); pin.className = 'sp-pin'; pin.setAttribute('aria-label', `${p.brand} ${p.product}`);
     pin.innerHTML = `<i></i><span>${p.demo ? '<em>Demo</em>' : ''}${esc(p.brand)}</span>`;
     pin.onclick = e => { e.stopPropagation(); track('product_hotspot_click', p, { method: 'pin' }); openProduct(it, 'pin'); };
@@ -194,10 +220,14 @@ export async function init(G) {
 
   /* ---------- 3D product models, only when a partner supplies a licensed one ---------- */
   let gltf;
+  async function getLoader() {
+    if (!gltf) { const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]); gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); }
+    return gltf;
+  }
   async function loadModel(it) {
     if (it.modelLoading || !it.p.model) return; it.modelLoading = true;
     try {
-      if (!gltf) { const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]); gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); }
+      await getLoader();
       const g = await gltf.loadAsync(asset(it.p.model)), m = g.scene, bb = new THREE.Box3().setFromObject(m), size = bb.getSize(new THREE.Vector3()), k = (it.p.modelSize || (it.kind === 'fixture' ? 1.1 : .3)) / Math.max(size.x, size.y, size.z);
       m.scale.setScalar(k); m.position.sub(bb.getCenter(new THREE.Vector3()).multiplyScalar(k));
       const holder = new THREE.Group(); holder.add(m); m.traverse(o => { if (o.isMesh) { o.userData.sp = it.p.id; pickables.push(o); } });
@@ -213,7 +243,7 @@ export async function init(G) {
     const hit = ray.intersectObjects(pickables, false)[0]; if (!hit) return null;
     if (precise) { const carHit = ray.intersectObjects(Object.values(CARS).filter(c => c.visible), true)[0]; if (carHit && carHit.distance < hit.distance) return null; }
     else for (const c of Object.values(CARS)) { if (!c.visible) continue; carBox.setFromObject(c); const b = ray.ray.intersectBox(carBox, hitV); if (b && b.distanceTo(ray.ray.origin) < hit.distance) return null; }
-    return items.find(i => i.p.id === hit.object.userData.sp) || null; };
+    return hit.object.userData.spItem || items.find(i => i.p.id === hit.object.userData.sp && !i.floor) || null; };
   renderer.domElement.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   renderer.domElement.addEventListener('pointerup', e => { if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t; down = null;
     if (moved > 7 || dt > 650) return; const it = pick(e, true); if (!it) return; track('product_hotspot_click', it.p, { method: '3d' }); openProduct(it, '3d'); });
@@ -224,12 +254,12 @@ export async function init(G) {
   /* ---------- focus camera on a product, and back ---------- */
   const back = $('#spBack'); let focused = null;
   const LIMITS = { min: controls.minDistance, max: controls.maxDistance };
-  function exitFocus() { if (!focused) return false; focused = null; G.focus = false; back.classList.remove('on');
+  function exitFocus() { if (!focused) return false; focused = null; document.body.classList.remove('sp-focus'); G.focus = false; back.classList.remove('on');
     controls.minDistance = LIMITS.min; controls.maxDistance = LIMITS.max; controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity; return true; }
   G.exitFocus = exitFocus;
   back.onclick = () => { exitFocus(); const C = G.cams(); G.camTo(...(G.getMode() === 'both' ? C.both : C.single), 1500); };
   async function focusOn(it) {
-    controls.autoRotate = false; G.focus = true; focused = it;
+    controls.autoRotate = false; G.focus = true; focused = it; document.body.classList.toggle('sp-focus', it.kind === 'fixture');
     if (it.kind === 'vehicle') {
       const mode = G.getMode(); if (!(mode === it.car || mode === 'both') || !CARS[it.car].visible) { await G.select(it.car); G.focus = true; focused = it; }
       const wp = CARS[it.car].localToWorld(it.point.clone()), wn = it.normal.clone().transformDirection(CARS[it.car].matrixWorld);
@@ -270,7 +300,7 @@ export async function init(G) {
       ${p.image ? `<div class="sp-photo" style="--a:${esc(acc)}"><img src="${esc(asset(p.image))}" alt="${esc(p.brand + ' ' + p.product)}">${p.demo ? '<span class="sp-tag">Demo product</span>' : ''}</div>` : ''}
       ${p.description ? `<p>${esc(p.description)}</p>` : ''}
       ${p.experience ? `<div class="sp-block"><span class="hud">Our experience</span><p>${esc(p.experience)}</p></div>` : ''}
-      ${p.compatibility ? `<div class="sp-row"><span class="hud">Fits</span><b>${esc(p.compatibility)}</b></div>` : ''}
+      ${p.compatibility ? `<div class="sp-row"><span class="hud">${esc(p.compatibilityLabel || 'Fits')}</span><b>${esc(p.compatibility)}</b></div>` : ''}
       ${p.discountCode ? `<div class="sp-code"><span class="hud">Code</span><b>${esc(p.discountCode)}</b><button type="button" id="spCopy">Copy</button></div>` : ''}
       <div class="btns">${primary ? `<a class="btn primary" id="spExplore" href="${esc(primary)}" ${linkAttrs(p)}>Explore product ↗</a>` : ''}
         ${video ? `<button type="button" class="btn" id="spWatch">Watch our review ▶</button>` : ''}</div>
@@ -322,14 +352,14 @@ export async function init(G) {
   let listMode = false;
   function openList() {
     closeTrack();
-    const order = items.slice().sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'vehicle' ? -1 : 1));
+    const order = items.filter(i => !i.poster).sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'vehicle' ? -1 : 1));
     pbody.innerHTML = `<div class="hud sp-k">Featured in the garage</div><h3 class="chrome">Products</h3>
       <p>Tap a product to fly to it. ${order.some(i => i.p.demo) ? 'Demo placements are labeled. They show how a real partner would appear.' : ''}</p>
       <div class="sp-list">${order.map((it, i) => `<button type="button" class="sp-item" data-i="${items.indexOf(it)}" style="--a:${esc(it.p.accent || '#3f7dff')}"><span class="th">${it.p.image ? `<img src="${esc(asset(it.p.image))}" alt="">` : ''}</span><div><span class="sp-tag ${it.p.demo ? '' : 'real'}">${esc(tag(it.p))}</span><b>${esc(it.p.brand)}</b><small>${esc(it.p.product)} · ${esc(it.kind === 'vehicle' ? (it.car === 'mustang' ? 'On the Mustang' : 'On the BRZ') : 'In the garage')}</small></div></button>`).join('')}</div>
       <a class="sp-pitch" href="${esc(inquiry)}" data-track="garage_inquiry_click"><b>Feature your product here.</b> See partnership options →</a>`;
     pbody.dataset.sp = 'list'; panel.classList.add('open', 'prod');
     pbody.querySelectorAll('.sp-item').forEach(b => b.onclick = () => openProduct(items[+b.dataset.i], 'list'));
-    track('products_list_open', null, { products_live: items.length });
+    track('products_list_open', null, { products_live: live.length });
   }
   btn.onclick = () => { listMode = !listMode; btn.classList.toggle('on', listMode); if (listMode) openList(); else if (pbody.dataset.sp === 'list') panel.classList.remove('open'); };
 
@@ -355,6 +385,7 @@ export async function init(G) {
   G.onFrame((now, dt) => {
     const busy = G.busy(), mode = G.getMode(), showPins = (listMode || G.inspect()) && !busy; camera.getWorldDirection(camDir);
     for (const it of items) {
+      if (it.floor) it.grp.visible = floorClear(it);
       if (it.spin) it.spin.rotation.y += dt * .0005;
       let p3;
       if (it.kind === 'vehicle') { const car = CARS[it.car]; if (!showPins || !car.visible || !(mode === it.car || mode === 'both')) { it.pin.style.display = 'none'; continue; }
@@ -366,6 +397,7 @@ export async function init(G) {
     acc += dt; if (acc < 250) return; const step = acc; acc = 0;
     if (!ready || document.hidden || $('#loader')) return;
     for (const it of items) {
+      if (it.poster || (it.floor && (!it.ready || !it.grp.visible))) continue; // one impression per product, counted on the floor display
       const st = IMP.get(it.p.id) || { t: 0, fired: false }; IMP.set(it.p.id, st); if (st.fired) continue;
       if (viewable(it)) { st.t += step; if (st.t >= 1000) { st.fired = true; track('product_impression', it.p, { view: it.kind === 'vehicle' ? 'hotspot' : '3d_display', rule: 'min 50% on screen, 40px tall, 1s continuous, once per visit' }); if (it.wantModel) loadModel(it); } }
       else st.t = 0;

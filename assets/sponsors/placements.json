@@ -1,7 +1,7 @@
 {
   "_readme": "GEAR BROZ garage sponsor placements. Edit with the sponsor manager (/garage-sponsors) or by hand, then upload this file to assets/sponsors/placements.json. The garage reads it on load, so no rebuild is needed. Rules: only confirmed partners (relationshipConfirmed: true) or demo placements appear; a placement shows only between its campaign start and end dates while active is true; one placement per slot; two different brands never share a product category; 'Official ... partner' titles appear only for confirmed paid or recurring partners. Links must be https.",
   "version": 1,
-  "updated": "2026-12-10",
+  "updated": "2026-12-25",
   "inquiryPath": "checkout?pkg=garage-partnership",
   "slots": [
     { "id": "mustang-exhaust", "label": "Mustang exhaust placement", "officialTitle": "Official Mustang exhaust partner", "zone": "vehicle", "category": "exhaust", "car": "mustang", "point": [-2.28, 0.33, 0.55], "normal": [-1, 0, 0.4], "note": "Ian's Roush exhaust is a verified part, not a sponsorship. Left open." },
@@ -21,6 +21,17 @@
     { "id": "garage-camera", "label": "Garage camera display", "officialTitle": "Official camera partner", "zone": "garage", "category": "camera", "fixture": { "type": "lightbox", "wall": "left", "at": -3.8 } }
   ],
   "placements": [
+    {
+      "id": "traxion-topside-creeper", "slot": "garage-workbench", "demo": false, "active": true, "relationshipConfirmed": true,
+      "brand": "Traxion Engineered Products", "brandLogo": "assets/img/clients/traxion.webp", "product": "Topside Creeper NXT Workstation", "category": "tools", "accent": "#e0162b",
+      "description": "Climb up and lean over the engine bay instead of hanging off the fender. The bundle pairs the Topside Creeper NXT with the Topside Tool Drawer and Knee Step. 3D model by GEAR BROZ, based on Traxion's product photos.",
+      "experience": "", "compatibilityLabel": "Specs", "compatibility": "Deck adjusts from 48 to 64 in. 400 lb capacity",
+      "image": "assets/sponsors/traxion/topside-creeper-nxt.webp", "model": "",
+      "floor": { "model": "assets/sponsors/traxion/topside-creeper-nxt.glb", "at": [-2.7, -9.1], "face": [0.48, 0.88], "front": [-0.5, 0.87] },
+      "url": "https://traxionproducts.com/products/nxt-workstation-collection?variant=45349982666934", "affiliateUrl": "", "discountCode": "",
+      "videoUrl": "", "relatedContent": [],
+      "partnershipType": "gifted", "package": "", "campaign": { "id": "traxion-gifted", "type": "evergreen", "start": "2026-12-25", "end": "" }, "priority": 10, "disclosure": ""
+    },
     {
       "id": "demo-dashcam", "slot": "mustang-dashcam", "demo": true, "active": true, "relationshipConfirmed": false,
       "brand": "Sample Dash Co.", "brandLogo": "", "product": "Front + rear 4K dashcam", "category": "dashcam", "accent": "#2dd4bf",
@@ -118,7 +129,7 @@
       "partnershipType": "paid", "package": "launch-pack", "campaign": { "id": "demo", "type": "temporary", "start": "2026-12-01", "end": "2027-02-28" }, "priority": 0, "disclosure": ""
     },
     {
-      "id": "demo-tools", "slot": "garage-workbench", "demo": true, "active": true, "relationshipConfirmed": false,
+      "id": "demo-tools", "slot": "garage-workbench", "demo": true, "active": false, "relationshipConfirmed": false,
       "brand": "Sample Tool Co.", "brandLogo": "", "product": "1/2 in. cordless impact wrench", "category": "tools", "accent": "#fb923c",
       "description": "Brushless 1/2 in. impact wrench for wheel swaps and suspension work.",
       "experience": "Example only. Real notes would come from Andre's wrenching sessions.",
