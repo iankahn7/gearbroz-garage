@@ -18,7 +18,7 @@ const LOOK = {
   plastic_black: { rough: .60, env: 1.7, n: 'plastic_n', ns: .55 },
   plastic_satin: { rough: .44, env: 1.7, n: 'plastic_n', ns: .22 },
   alu: { rough: .55, env: 1.05, n: 'brush_n', ns: .14, r: 'brush_r' },
-  satin: { rough: .27, env: 1.25 }, chrome: { rough: .14, env: .6 }, mirror: { rough: .03, env: 1.2 },
+  satin: { rough: .27, env: 1.25 }, chrome: { rough: .16, env: .36 }, mirror: { rough: .03, env: 1.2 },
   carpet: { rough: 1, env: 1.6, floor: .13, n: 'carpet_n', ns: 1, map: 'carpet_a' },
   mat_blue: { rough: .58, env: 1.9, floor: .42, n: 'quilt_n', ns: .9, map: 'quilt_a' },
   headliner: { rough: .96, env: 1.5, n: 'carpet_n', ns: .35 }, headliner_l: { rough: .92, env: 1.5, n: 'carpet_n', ns: .35 },

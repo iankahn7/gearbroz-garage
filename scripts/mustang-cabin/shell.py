@@ -100,7 +100,7 @@ def lining():
         if h[2] is None: return None,True
         # look past a trim frame that sits right over glass
         return V(x,h[0].z,-h[0].y),K[h[2]]
-    xs=np.concatenate([np.arange(-1.72,-1.0,.022),np.arange(-1.0,.66,.040)]); th=np.radians(np.arange(0,90.1,2.0)); nx,nt=len(xs),len(th); H=[[hit(x,t) for t in th] for x in xs]; keep=A([[not h[1] for h in r] for r in H]); pos=np.zeros((nx,nt,3)); off=np.full((nx,nt),.020)
+    xs=np.concatenate([np.arange(-1.72,-1.0,.022),np.arange(-1.0,0,.040),np.arange(0,.66,.022)]); th=np.radians(np.arange(0,90.1,2.0)); nx,nt=len(xs),len(th); H=[[hit(x,t) for t in th] for x in xs]; keep=A([[not h[1] for h in r] for r in H]); pos=np.zeros((nx,nt,3)); off=np.full((nx,nt),.020)
     for i in range(nx):
         for j in range(nt):
             if H[i][j][0] is not None: pos[i,j]=H[i][j][0]
@@ -108,10 +108,11 @@ def lining():
     for i in range(nx):
         for j in range(nt):
             if k0[i,j]:
-                if any(0<=i+a<nx and 0<=j+b<nt and not k0[i+a,j+b] for a,b in((1,0),(-1,0),(0,1),(0,-1))): off[i,j]=.009
+                if any(0<=i+a<nx and 0<=j+b<nt and not k0[i+a,j+b] for a,b in((1,0),(-1,0),(0,1),(0,-1))): off[i,j]=.021 if xs[i]>.03 else .009
                 continue
             best=None
-            for a,b in((0,1),(0,-1),(1,0),(-1,0)):
+            for a,b in((0,1),(0,-1),(1,0),(-1,0),(1,1),(1,-1),(-1,1),(-1,-1)):
+                if best is not None and a and b: break
                 p,q=i+a,j+b
                 if 0<=p<nx and 0<=q<nt and k0[p,q]:
                     lo,hi=0.,1.  # lo at the kept neighbour
@@ -121,7 +122,7 @@ def lining():
                         else: lo=m; bh=h[0]; 
                     h=hit(xs[p]+(xs[i]-xs[p])*lo,th[q]+(th[j]-th[q])*lo)
                     if best is None or lo<best[0]: best=(lo,h[0])
-            if best is not None: pos[i,j]=best[1]; keep[i,j]=True; off[i,j]=.0035
+            if best is not None: pos[i,j]=best[1]; keep[i,j]=True; off[i,j]=.0165 if xs[i]>.03 else .0035
     for sg in(-1,1):
         Vv=[]; 
         for i in range(nx):
@@ -175,6 +176,8 @@ def rear():
         q=spline([(-1.33,.945,sg*.50),(-1.26,.955,sg*.47),(-1.19,.88,sg*.44),(-1.10,.66,sg*.42),(-1.035,.515,sg*.40),(-1.03,.465,sg*.395)],18); ribbon('rbelt',q,A([V(.8,.6,0)]*18),.046,'webbing',lift=.006); 
         f=Fr((-1.0,.505,sg*.06+sg*.03),(0,0,1),(.5,.9,0)); box('rbk',f,.030,.052,.018,'plastic_black',.004,.005); box('rbr',f.at(0,.018,.018),.020,.014,.002,'buckle_red',.0008,.002)
     box('rs_mid',Fr((-.86,.46,0),(0,0,1),(1,0,0)),.14,.42,.034,'leather_black',.012,.02) if False else grid('rs_mid',A([[V(x,y,z) for z in np.linspace(-.075,.075,5)] for x,y in spline([(-1.26,.92),(-1.13,.70),(-1.05,.50),(-.80,.478),(-.64,.47),(-.61,.36)],20)]),'leather_black',rev=True,smooth=80)
+    # closed bulkhead behind the rear seat (no view into the boot)
+    grid('bulk',A([[V(x,y,z) for z in np.linspace(-.76,.76,14)] for x,y in((-1.125,.24),(-1.135,.48),(-1.21,.70),(-1.285,.90),(-1.30,.935))]),'carpet',smooth=80)
     # parcel shelf with speaker grilles
     xs=np.linspace(-1.24,-1.86,14); grid('shelf',A([[V(x,.925+.10*S1(-1.3,-1.86,x),z) for z in np.linspace(-.74,.74,22)] for x in xs]),'carpet',smooth=80,rev=False)
     for sg in(-1,1): f=Fr((-1.50,.962,sg*.40),(0,0,1),(1,-.17,0)); f=f if f.N[1]>0 else Fr(f.o,(0,0,-1),(1,-.17,0)); lathe('pspk',f,[(.075,-.004),(.074,.004),(.068,.007),(0,.009)],'grille',32)
