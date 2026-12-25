@@ -293,7 +293,7 @@ export async function init(G) {
     if (openId && openId !== it.p.id) closeTrack();
     const p = it.p, aff = safeUrl(p.affiliateUrl), site = safeUrl(p.url), primary = aff || site, video = p.videoUrl ? (safeUrl(p.videoUrl) || (/^assets\//.test(p.videoUrl) ? asset(p.videoUrl) : '')) : '';
     const off = isOfficial(p), acc = p.accent || '#3f7dff';
-    pbody.innerHTML = `<div class="sp-disc ${p.demo ? '' : 'real'}"><span class="sp-tag ${p.demo ? '' : 'real'}">${esc(tag(p))}</span><span>${esc(disclosure(p))}</span></div>
+    pbody.innerHTML = `${p.demo ? `<div class="sp-disc"><span class="sp-tag">${esc(tag(p))}</span><span>${esc(disclosure(p))}</span></div>` : ''}
       <div class="hud sp-k ${off ? 'off' : ''}">${esc(off ? p.slotDef.officialTitle : p.slotDef.label)}</div>
       <div class="sp-brand" style="--a:${esc(acc)}">${p.brandLogo ? `<img src="${esc(asset(p.brandLogo))}" alt="${esc(p.brand)} logo">` : `<span class="sp-mono">${esc(mono(p))}</span>`}<b>${esc(p.brand)}</b></div>
       <h3 class="chrome">${esc(p.product)}</h3>
@@ -326,7 +326,7 @@ export async function init(G) {
     if (openId && !isOpen) { track('product_panel_close', openP, { dwell_ms: Math.round(performance.now() - openT) }); openId = null; openP = null; }
     if ((!panel.classList.contains('open') || !pbody.dataset.sp) && panel.classList.contains('prod')) panel.classList.remove('prod');
   }).observe(panel, { attributes: true, attributeFilter: ['class'] });
-  new MutationObserver(() => { if (!pbody.querySelector('.sp-disc,.sp-list')) { delete pbody.dataset.sp; if (panel.classList.contains('prod')) panel.classList.remove('prod'); if (openId) { track('product_panel_close', openP, { dwell_ms: Math.round(performance.now() - openT) }); openId = null; } } }).observe(pbody, { childList: true });
+  new MutationObserver(() => { if (!pbody.querySelector('.sp-fine,.sp-list')) { delete pbody.dataset.sp; if (panel.classList.contains('prod')) panel.classList.remove('prod'); if (openId) { track('product_panel_close', openP, { dwell_ms: Math.round(performance.now() - openT) }); openId = null; } } }).observe(pbody, { childList: true });
   addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#spModal').classList.contains('on')) closeVideo(); else panel.classList.remove('open'); } });
 
   /* ---------- review video ---------- */
