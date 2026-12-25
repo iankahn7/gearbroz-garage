@@ -508,7 +508,8 @@ document.querySelectorAll('#select .arrow').forEach(a => a.onclick = () => selec
 addEventListener('keydown', e => { if (e.key === 'ArrowRight') select(ORDER[(ORDER.indexOf(mode) + 1) % 3]); if (e.key === 'ArrowLeft') select(ORDER[(ORDER.indexOf(mode) + 2) % 3]); });
 const beams = [];
 $('#tLights').onclick = e => { lightsOn = !lightsOn; e.currentTarget.classList.toggle('on', lightsOn);
-  LIGHTS.forEach(l => l.mat.emissiveIntensity = lightsOn ? l.on : l.base); beams.forEach(b => b.intensity = lightsOn ? 140 : 0); };
+  LIGHTS.forEach(l => l.mat.emissiveIntensity = lightsOn ? l.on : l.base); beams.forEach(b => b.intensity = lightsOn ? 140 : 0);
+  window.GBG?.cabin?.set({ power: lightsOn }); }; // lights on = car powered and parked
 $('#tInspect').onclick = e => { inspect = !inspect; e.currentTarget.classList.toggle('on', inspect); };
 $('#tSpin').onclick = e => { controls.autoRotate = !controls.autoRotate; e.currentTarget.classList.toggle('on', controls.autoRotate); };
 const fsOK = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen; if (!fsOK) $('#tFull').style.display = 'none';
@@ -566,8 +567,10 @@ addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !e.me
   setFov(); camTo(...cams().single, 3000); loop(); window.__cam = (p, t) => { controls.autoRotate = false; camera.position.set(...p); controls.target.set(...t); };
   // Sponsored product placements load after the cars, from a separate module and a JSON file.
   window.GBG = { THREE, scene, camera, controls, renderer, CARS, isMobile, select, cams, camTo, getMode: () => mode, inspect: () => inspect, busy: () => tweens.length > 0, onFrame: f => FRAME.push(f), focus: false,
-    shadows: () => { csDirty = true; }, bloom, setMech: v => { mechOn = v; mechStarting = false; } };
+    shadows: () => { csDirty = true; }, bloom, refl, setMech: v => { mechOn = v; mechStarting = false; } };
   mechButton();
+  // full Mustang interior: swaps in for the flat placeholder once it is ready
+  import('/assets/js/mustang-cabin.js').then(m => m.load(window.GBG)).then(c => { GBG.cabin = c; c.set({ power: lightsOn }); }).catch(e => console.warn('[cabin]', e));
   import('/assets/js/garage-sponsors.js').then(m => m.init(window.GBG)).catch(e => console.warn('[sponsors]', e));
 })();
 

@@ -6,6 +6,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
 
+const GHOST = new THREE.MeshBasicMaterial({ visible: false });
+
 export class VehicleRig {
   // car: the garage car group. classify(info) -> part id or null (null = stays hidden with the car)
   constructor(car, classify, planes = []) {
@@ -14,7 +16,8 @@ export class VehicleRig {
     const inv = new THREE.Matrix4().copy(car.matrixWorld).invert();
     const buckets = new Map(); // partId -> Map(material -> [geometry])
     car.traverse(o => {
-      if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
+      if (!o.isMesh || !o.visible || o.userData.cabin || !o.geometry?.attributes?.position) return;
+      const mat = o.userData.cabinPlaceholder ? GHOST : o.material; // the detailed cabin rides along instead of its placeholder
       const m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
       const g = toFloat(o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone());
       g.applyMatrix4(m);
@@ -31,7 +34,7 @@ export class VehicleRig {
       for (const [id, tris] of byPart) {
         const sub = pick(g, tris);
         if (!buckets.has(id)) buckets.set(id, new Map());
-        const bm = buckets.get(id); if (!bm.has(o.material)) bm.set(o.material, []); bm.get(o.material).push(sub);
+        const bm = buckets.get(id); if (!bm.has(mat)) bm.set(mat, []); bm.get(mat).push(sub);
       }
       g.dispose();
     });
@@ -53,6 +56,8 @@ export class VehicleRig {
   part(id) { return this.parts.get(id); }
   setActive(on) { // swap between the untouched car and its separable parts
     this.group.visible = on;
+    const cabin = this.car.userData.cabin, host = this.parts.get('cockpit');
+    if (cabin && host) { (on ? host : this.car).add(cabin); if (on) cabin.position.copy(host.userData.rest.position).negate(); else cabin.position.set(0, 0, 0); }
     for (const o of this.car.children) if (o !== this.group && !o.isLight) o.visible = !on;
   }
   dispose() { this.group.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); this.group.removeFromParent(); }

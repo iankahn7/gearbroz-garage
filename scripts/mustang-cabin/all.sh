@@ -1,0 +1,1 @@
+cd /home/claude/cabin; SPP=${1:-96} python3 build.py seats,dash,wheel,console,shell,export 2>&1 | grep -E "cabin light|Error|error|File|done"; node pack.mjs ${2:-.6} | grep -E "^in|^out"; ./sync.sh; ls -la /home/claude/gearbroz-garage/assets/mustang-cabin.glb
