@@ -239,7 +239,7 @@ export async function init(G) {
   /* ---------- picking ---------- */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
   const carBox = new THREE.Box3(), hitV = new THREE.Vector3();
-  const pick = (e, precise) => { const r = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera);
+  const pick = (e, precise) => { if (G.exploring?.()) return null; const r = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(pickables, false)[0]; if (!hit) return null;
     if (precise) { const carHit = ray.intersectObjects(Object.values(CARS).filter(c => c.visible), true)[0]; if (carHit && carHit.distance < hit.distance) return null; }
     else for (const c of Object.values(CARS)) { if (!c.visible) continue; carBox.setFromObject(c); const b = ray.ray.intersectBox(carBox, hitV); if (b && b.distanceTo(ray.ray.origin) < hit.distance) return null; }

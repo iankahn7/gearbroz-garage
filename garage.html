@@ -97,6 +97,7 @@ canvas{display:block;touch-action:none}
   .hot span{display:none}
 }
 @media (max-width:440px){.brand b{display:none}}
+@media (max-height:480px){.credits,.spec ul{display:none}.spec{bottom:96px;width:auto}.spec h2{font-size:2rem;margin-bottom:0}.brand b,.brand .hud{display:none}}
 
 /* MECH MODE: transform button (the mech module itself loads only on first press) */
 #mechBtn{position:fixed;right:26px;bottom:96px;z-index:5;pointer-events:auto;display:flex;align-items:center;gap:12px;padding:0 18px 0 12px;height:58px;cursor:pointer;color:#e8eef8;border:0;
@@ -155,7 +156,7 @@ canvas{display:block;touch-action:none}
 </div>
 <aside class="panel" id="panel"><button class="x" id="px">✕</button><div id="pbody"></div></aside>
 <button id="mechBtn" type="button" hidden aria-label="Transform"><svg class="mi" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 3l3 3.5 4.5-.8.8 4.5L28 13l-2.2 3 2.2 3-3.7 2.8-.8 4.5-4.5-.8L16 29l-3-3.5-4.5.8-.8-4.5L4 19l2.2-3L4 13l3.7-2.8.8-4.5 4.5.8z"/><path d="M11.5 12.5h9l-1.5 4h-6z"/><path d="M12.8 16.5l1.2 5h4l1.2-5"/><path d="M13.6 14.2h1.6M16.8 14.2h1.6" stroke-width="2.2"/></svg><span class="ml"><b>Transform</b><small>GB · Mech mode</small></span><kbd>T</kbd><i class="edge"></i></button>
-<div class="credits">3D models: <a href="https://sketchfab.com/3d-models/mustang-gt-2018-dd4365565b6b4e0ea6c06a1ca4113e3e" target="_blank" rel="noopener">“Mustang_GT 2018”</a> by Demonic Arts and <a href="https://sketchfab.com/3d-models/2023-subaru-brz-829ed5c8149e42819b26d71d69bf6e41" target="_blank" rel="noopener">“2023 Subaru BRZ”</a> by Nazh Design, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Modified by GEAR BROZ (paint, wheels, materials, interior, MECH MODE conversion). Lighting: <a href="https://polyhaven.com/a/studio_small_09" target="_blank" rel="noopener">Poly Haven</a> (CC0).</div>
+<div class="credits">3D models: <a href="https://sketchfab.com/3d-models/mustang-gt-2018-dd4365565b6b4e0ea6c06a1ca4113e3e" target="_blank" rel="noopener">“Mustang_GT 2018”</a> by Demonic Arts and <a href="https://sketchfab.com/3d-models/2023-subaru-brz-829ed5c8149e42819b26d71d69bf6e41" target="_blank" rel="noopener">“2023 Subaru BRZ”</a> by Nazh Design, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Modified by GEAR BROZ (paint, wheels, materials, interiors, opening doors, BRZ carbon parts and exhaust, MECH MODE conversion). Lighting: <a href="https://polyhaven.com/a/studio_small_09" target="_blank" rel="noopener">Poly Haven</a> (CC0).</div>
 
 <!--
   ===== GARAGE DATA =====  Edit this JSON to update the builds. No code changes needed.
@@ -185,14 +186,15 @@ canvas{display:block;touch-action:none}
     },
     "brz": {
       "name": "Subaru BRZ", "owner": "Andre's build",
-      "specs": [["Model", "2023 Subaru BRZ"], ["Engine", "2.4L flat-four boxer"], ["Mods", "Build in progress"], ["Look", "White, dark wheels"]],
+      "specs": [["Model", "2023 Subaru BRZ"], ["Engine", "2.4L flat-four boxer"], ["Mods", "Carbon aero, MBRP axle-back"], ["Look", "White, dark wheels"]],
       "parts": [
         {"id": "engine", "anchor": "engine", "label": "Engine", "verified": true, "title": "2.4L boxer", "details": "Factory 2.4L flat-four boxer engine from the 2023 BRZ.",
          "product": {"manufacturer": "", "name": "", "description": "", "affiliateUrl": "", "sponsorLogo": "", "installVideo": "", "sponsored": false}},
-        {"id": "exterior", "anchor": "exterior", "label": "Exterior", "verified": true, "title": "White, build in progress", "details": "White paint with dark 10-spoke wheels. Mods coming soon.",
+        {"id": "exterior", "anchor": "exterior", "label": "Exterior", "verified": true, "title": "White with carbon parts", "details": "White paint and dark 10-spoke wheels, with a carbon fiber splitter, side skirts, diffuser and duckbill.",
          "product": {"manufacturer": "", "name": "", "description": "", "affiliateUrl": "", "sponsorLogo": "", "installVideo": "", "sponsored": false}},
         {"id": "wheels", "anchor": "wheel", "label": "Wheels", "verified": false, "title": "Wheels", "details": "Add wheel details.", "product": {}},
-        {"id": "exhaust", "anchor": "exhaust", "label": "Exhaust", "verified": false, "title": "Exhaust", "details": "Add exhaust details.", "product": {}}
+        {"id": "exhaust", "anchor": "exhaust", "label": "Exhaust", "verified": true, "title": "MBRP axle-back", "details": "MBRP axle-back exhaust with burnt-blue stainless tips.",
+         "product": {"manufacturer": "", "name": "", "description": "", "affiliateUrl": "", "sponsorLogo": "", "installVideo": "", "sponsored": false}}
       ]
     }
   }
@@ -213,6 +215,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { dressBRZ as dressBRZ_ } from '/assets/js/explore/brz-materials.js';
 
 /* Optional scene: a private showroom page sets window.GB_SCENE before this script to load its own cars.
    Left unset (the public garage), everything below runs exactly as before. */
@@ -297,23 +300,7 @@ function dressMustang(root) {
     else if (n === 'Chrome' || n === 'Silver') { o.material.envMapIntensity = 1.2; }
   });
 }
-function dressBRZ(root) {
-  const M = {
-    gb_paint: paintMat(0xe9ebee, .12, .24),
-    gb_glass: glassMat(),
-    gb_tire: new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: .92, envMapIntensity: .5 }),
-    gb_rim: new THREE.MeshPhysicalMaterial({ color: 0x2f3237, metalness: .85, roughness: .28, clearcoat: .5 }),
-    gb_caliper: new THREE.MeshStandardMaterial({ color: 0x4a4d52, metalness: .6, roughness: .45 }),
-    gb_disc: new THREE.MeshStandardMaterial({ color: 0x8b8e93, metalness: .9, roughness: .4 }),
-    gb_trim: new THREE.MeshPhysicalMaterial({ color: 0x08090a, metalness: .1, roughness: .38, clearcoat: .4 }),
-    gb_light_grey: new THREE.MeshStandardMaterial({ color: 0x17181b, roughness: .75 }),
-    gb_metal: new THREE.MeshStandardMaterial({ color: 0xa8abb0, metalness: 1, roughness: .2 })
-  };
-  M.gb_lamp = light(new THREE.MeshPhysicalMaterial({ color: 0xd6dbe2, metalness: .9, roughness: .12, clearcoat: 1 }), 0xdde9ff, .05, 3);
-  M.gb_taillight = light(new THREE.MeshPhysicalMaterial({ color: 0x5a0008, metalness: .2, roughness: .1, clearcoat: 1 }), 0xff0a12, .5, 5);
-  for (const [k, m] of Object.entries(M)) if (!m.name) m.name = k; // keep part identities (MECH MODE splits by material)
-  root.traverse(o => { if (o.isMesh && M[o.material.name]) o.material = M[o.material.name]; });
-}
+const dressBRZ = root => { dressBRZ_(root, { paintMat, light }); };
 
 function dressScene(root, d) { // scene cars: restyle materials by name from the scene config
   const paint = d.paint ? paintMat(d.paint.hex, d.paint.metal ?? .45, d.paint.rough ?? .26) : null;
@@ -431,6 +418,7 @@ composer.addPass(new OutputPass());
 if (isMobile) gtao.enabled = false;
 
 /* ---------- tweens ---------- */
+const PRE_FRAME = []; // hooks that run before the picture is drawn (camera and moving parts)
 const FRAME = []; // per-frame hooks for add-ons such as sponsor placements
 const tweens = []; const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const tween = (dur, fn) => new Promise(r => tweens.push({ t0: performance.now(), dur, fn, r }));
@@ -492,6 +480,7 @@ async function select(m) {
   if (mechOn) { if (mechCar !== m && mechMod) mechMod.revert(window.GBG, mechCar, 2.2).then(() => { if (!mechOn) select(m); }); return; } // return the robot to its car first, then switch
   const wasFocused = window.GBG && GBG.exitFocus ? GBG.exitFocus() : false;
   if (m === mode && !wasFocused) return; mode = m;
+  if (window.GBG) { if (GBG.brz) GBG.brz.mode(m); else if (m !== 'mustang') brzReady(); }
   document.querySelectorAll('#select button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   $('#spec').classList.add('hide'); $('#panel').classList.remove('open');
   const C = cams(); const jobs = [camTo(...(m === 'both' ? C.both : C.single), 1900)];
@@ -502,6 +491,8 @@ async function select(m) {
   mechButton();
   await Promise.all(jobs);
 }
+// Andre's BRZ: doors, cabin and part close-ups load the first time his car is shown
+let brzP = null; const brzReady = () => brzP ??= import('/assets/js/explore/brz-explore.js').then(m => { GBG.brz = m.init(GBG); }).catch(e => { brzP = null; console.warn('[brz]', e); });
 const ORDER = ['mustang', 'brz', 'both'];
 document.querySelectorAll('#select button').forEach(b => b.onclick = () => select(b.dataset.mode));
 document.querySelectorAll('#select .arrow').forEach(a => a.onclick = () => select(ORDER[(ORDER.indexOf(mode) + 3 + +a.dataset.step) % 3]));
@@ -509,7 +500,7 @@ addEventListener('keydown', e => { if (e.key === 'ArrowRight') select(ORDER[(ORD
 const beams = [];
 $('#tLights').onclick = e => { lightsOn = !lightsOn; e.currentTarget.classList.toggle('on', lightsOn);
   LIGHTS.forEach(l => l.mat.emissiveIntensity = lightsOn ? l.on : l.base); beams.forEach(b => b.intensity = lightsOn ? 140 : 0);
-  window.GBG?.cabin?.set({ power: lightsOn }); }; // lights on = car powered and parked
+  window.GBG?.cabin?.set({ power: lightsOn }); dispatchEvent(new CustomEvent('gb:lights', { detail: lightsOn })); }; // lights on = car powered and parked
 $('#tInspect').onclick = e => { inspect = !inspect; e.currentTarget.classList.toggle('on', inspect); };
 $('#tSpin').onclick = e => { controls.autoRotate = !controls.autoRotate; e.currentTarget.classList.toggle('on', controls.autoRotate); };
 const fsOK = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen; if (!fsOK) $('#tFull').style.display = 'none';
@@ -523,7 +514,7 @@ function mechButton() { const b = $('#mechBtn'); if (b) b.hidden = !!SCENE || !(
 async function mechToggle() {
   const b = $('#mechBtn'); if (!b || b.hidden || b.classList.contains('busy') || !window.GBG || tweens.length) return;
   b.classList.add('busy');
-  if (!mechOn) { mechCar = mode; mechStarting = true; }
+  if (!mechOn) { mechCar = mode; mechStarting = true; GBG.brz?.suspend(true); } // doors shut before anything folds
   try { mechMod = mechMod || await import('/assets/js/mech/mech-mode.js'); await mechMod.toggle(window.GBG, mechCar, b); }
   catch (e) { console.error('[mech]', e); } finally { b.classList.remove('busy'); mechStarting = false; }
 }
@@ -567,7 +558,10 @@ addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !e.me
   setFov(); camTo(...cams().single, 3000); loop(); window.__cam = (p, t) => { controls.autoRotate = false; camera.position.set(...p); controls.target.set(...t); };
   // Sponsored product placements load after the cars, from a separate module and a JSON file.
   window.GBG = { THREE, scene, camera, controls, renderer, CARS, isMobile, select, cams, camTo, getMode: () => mode, inspect: () => inspect, busy: () => tweens.length > 0, onFrame: f => FRAME.push(f), focus: false,
-    shadows: () => { csDirty = true; }, bloom, refl, setMech: v => { mechOn = v; mechStarting = false; } };
+    shadows: () => { csDirty = true; }, bloom, refl, setMech: v => { mechOn = v; mechStarting = false; if (!v) GBG.brz?.suspend(false); },
+    onPre: f => PRE_FRAME.push(f), baseFov: () => { const a = innerWidth / innerHeight; return a < 1 ? 42 : a < 1.5 ? 32 : 28; }, lightsOn: () => lightsOn,
+    quality: { gtao, tier: () => tier, mirror: v => { refl.visible = v; floorOver.material.opacity = v ? floorOp : 1; } } };
+  const floorOp = floorOver.material.opacity;
   mechButton();
   // full Mustang interior: swaps in for the flat placeholder once it is ready
   import('/assets/js/mustang-cabin.js').then(m => m.load(window.GBG)).then(c => { GBG.cabin = c; c.set({ power: lightsOn }); }).catch(e => console.warn('[cabin]', e));
@@ -581,7 +575,8 @@ function loop() {
   requestAnimationFrame(loop);
   const now = performance.now(), dt = now - last; last = now;
   for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i], t = Math.min(1, (now - tw.t0) / tw.dur); tw.fn(ease(t)); if (t >= 1) { tweens.splice(i, 1); tw.r(); } }
-  controls.update();
+  for (const f of PRE_FRAME) f(now, dt);
+  if (!(window.GBG && GBG.camHold)) controls.update(); // the seated camera drives itself
   if (csDirty) { renderContactShadows(); csDirty = false; }
   if (tier < 3 && now - startT > 5000) { ft.push(dt); if (ft.length > 90) { const avg = ft.reduce((a, b) => a + b) / ft.length; ft = [];
     if (avg > 24) { tier++;
