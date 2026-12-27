@@ -5,6 +5,8 @@ def R(a,b):
     assert a in s,a[:50]; s=s.replace(a,b,1)
 R("  if (tier < 3 && now - startT > 5000) {","  if (false && tier < 3 && now - startT > 5000) {")
 R("function loop() {\n  requestAnimationFrame(loop);\n","function loop() {\n  requestAnimationFrame(loop);\n  if (window.__manual) return;\n")
+R("  if (isMobile && !SCENE) { if (paced","  if (isMobile && !SCENE) { if (false && paced")
+R("  if (!needsDraw(now)) {","  if (!needsDraw(now) && !window.__go) {")
 R("if (isMobile) gtao.enabled = false;","if (isMobile) gtao.enabled = false;\nwindow.__q = { get gtao() { return gtao; }, get bloom() { return bloom; }, get refl() { return refl; }, get composer() { return composer; }, renderer, scene };")
 open('/home/claude/gearbroz-garage/garage-capture.html','w').write(s)
 # deterministic stepping for tests: a virtual clock, frames on request, optional drawing

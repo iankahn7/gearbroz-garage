@@ -38,12 +38,12 @@
           field('garage_link', 'Product page link for the garage', 'text', false) + field('garage_code', 'Affiliate link or discount code (optional)', 'text', false) : '') +
         '<label class="check"><input type="checkbox" name="paid_usage"> We\'re interested in paid advertising usage (we\'ll quote it separately)</label>') +
       '<button class="btn btn-primary btn-block" style="margin-top:18px" type="submit">Send onboarding details</button><p class="small muted" style="margin-top:10px">This opens an email to ' + esc(C.email) + ' with your answers filled in.</p></form></div>' + summary() + '</div>';
-    document.getElementById('onb').addEventListener('submit', function (e) {
+    keep(); document.getElementById('onb').addEventListener('submit', function (e) {
       e.preventDefault(); var fd = new FormData(e.target), body = '';
       fd.forEach(function (v, k) { body += k + ': ' + (v === 'on' ? 'yes' : v) + '\n'; });
       body += 'package: ' + offer.name + '\nsession: ' + (q.get('session_id') || '') + '\n' + (addonWanted() ? 'garage add-on: requested a quote\n' : '');
       track('onboarding_submitted');
-      if (C.onboardingFormUrl) { window.open(C.onboardingFormUrl, '_blank'); } else { location.href = mail('Onboarding: ' + offer.name + ' (' + (fd.get('company') || '') + ')', body); }
+      if (C.onboardingFormUrl) { window.open(C.onboardingFormUrl, '_blank'); } else send(e.target, 'Onboarding: ' + offer.name + ' (' + (fd.get('company') || '') + ')', body);
     });
     return;
   }
@@ -56,10 +56,10 @@
       '<form id="prop" style="margin-top:16px">' + field('company', 'Company', 'text', true) + field('name', 'Your name and role', 'text', true) + field('email', 'Work email', 'email', true) +
       field('site', 'Website', 'text', false) + field('goals', 'What do you want this partnership to achieve?', 'textarea', true) + field('budget', 'Monthly budget range', 'text', false) +
       '<button class="btn btn-primary btn-block" style="margin-top:18px" type="submit">' + esc(offer.cta || 'Request a proposal') + '</button><p class="small muted" style="margin-top:10px">Opens an email to ' + esc(C.email) + ' with your details.</p></form></div>' + summary() + '</div>';
-    document.getElementById('prop').addEventListener('submit', function (e) {
+    keep(); document.getElementById('prop').addEventListener('submit', function (e) {
       e.preventDefault(); var fd = new FormData(e.target), body = ''; fd.forEach(function (v, k) { body += k + ': ' + v + '\n'; });
       var a = window.GB ? GB.attribution() : {}; body += 'source: ' + (a.source || '') + '\n';
-      track('proposal_requested'); location.href = mail('Proposal request: ' + offer.name + ' (' + (fd.get('company') || '') + ')', body);
+      track('proposal_requested'); send(e.target, 'Proposal request: ' + offer.name + ' (' + (fd.get('company') || '') + ')', body);
     });
     return;
   }
@@ -88,7 +88,7 @@
     '<p class="err" id="err">Please confirm each item above to continue.</p>' +
     '<button class="btn btn-primary btn-block" style="margin-top:20px" type="submit">Continue to secure checkout →</button>' +
     '<p class="small muted" style="margin-top:12px">Payment is handled on Stripe\'s secure checkout. No account needed. See our <a href="' + C.base + 'terms">service terms</a>.</p></form></div>' + summary() + '</div>';
-  var form = document.getElementById('scope');
+  keep(); var form = document.getElementById('scope');
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!form.checkValidity()) { document.getElementById('err').style.display = 'block'; form.reportValidity(); return; }
@@ -105,9 +105,21 @@
     }
   });
 
+  // These forms open the visitor's email app. Built-in browsers in social apps may not, so the answers can always be copied instead.
+  function send(form, subject, body) {
+    location.href = mail(subject, body);
+    var h = form.querySelector('.mail-help'); if (!h) { h = document.createElement('div'); h.className = 'mail-help'; h.setAttribute('role', 'status'); form.appendChild(h); }
+    h.innerHTML = '<b>Check your email app and press send.</b><p class="small" style="margin-top:6px">If nothing opened, copy your answers and email them to <b>' + esc(C.email) + '</b>.</p><div class="ctas"><button type="button" class="btn btn-ghost">Copy my answers</button></div>';
+    var b = h.querySelector('button'); b.onclick = function () { GB.copy('To: ' + C.email + '\nSubject: ' + subject + '\n\n' + body).then(function (ok) { b.textContent = ok ? 'Copied' : 'Copy blocked here'; }); };
+    h.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  // Keep what was typed if the visitor leaves for the garage or a terms page and comes back in the same tab.
+  function keep() { [].forEach.call(root.querySelectorAll('form'), function (f) { var k = 'gb_form_' + id + '_' + f.id, v = null; try { v = JSON.parse(sessionStorage.getItem(k)); } catch (e) {}
+    if (v) [].forEach.call(f.elements, function (el) { if (!el.name || !(el.name in v)) return; if (el.type === 'checkbox') el.checked = !!v[el.name]; else el.value = v[el.name]; });
+    f.addEventListener('input', function () { var o = {}; [].forEach.call(f.elements, function (el) { if (el.name) o[el.name] = el.type === 'checkbox' ? el.checked : el.value; }); try { sessionStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }); }); }
   function addonWanted() { try { return sessionStorage.getItem('gb_garage_addon') === '1'; } catch (e) { return false; } }
   function field(name, label, type, req) {
-    var input = type === 'textarea' ? '<textarea name="' + name + '" id="f-' + name + '"' + (req ? ' required' : '') + '></textarea>' : '<input name="' + name + '" id="f-' + name + '" type="' + type + '"' + (req ? ' required' : '') + (type === 'email' ? ' autocomplete="email"' : '') + '>';
+    var input = type === 'textarea' ? '<textarea name="' + name + '" id="f-' + name + '"' + (req ? ' required' : '') + '></textarea>' : '<input name="' + name + '" id="f-' + name + '" type="' + type + '"' + (req ? ' required' : '') + ({ email: ' autocomplete="email" autocapitalize="off"', company: ' autocomplete="organization"', name: ' autocomplete="name"', site: ' autocomplete="url" inputmode="url" autocapitalize="off"', garage_link: ' inputmode="url" autocapitalize="off"' }[name] || '') + '>';
     return '<div class="field"><label for="f-' + name + '">' + esc(label) + (req ? '' : ' <span class="muted">(optional)</span>') + '</label>' + input + '</div>';
   }
 })();
