@@ -35,7 +35,7 @@ function tipMaterial() {
 }
 
 // tinted glass: the outside mirrors the studio, the inside faces a dark cabin and mostly lets you look through
-const innerDark = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
+export const innerDark = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
   #ifdef FLIP_SIDED
     bool inner = true; // two-sided transparent parts are drawn in two passes, back faces first
   #else
@@ -45,7 +45,7 @@ const innerDark = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmen
   reflectedLight.indirectSpecular = min(reflectedLight.indirectSpecular, vec3(1.6)); clearcoatSpecularIndirect = min(clearcoatSpecularIndirect, vec3(1.6));`); }; m.customProgramCacheKey = () => 'gbglass'; return m; };
 
 // window panes: make every pane's front the outside of the car, so the shader can tell the two faces apart
-function faceOut(o) { const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, I = g.index, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), m = new THREE.Vector3(), out = new THREE.Vector3(); const nm = new THREE.Matrix3().getNormalMatrix(o.matrixWorld);
+export function faceOut(o) { const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, I = g.index, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), m = new THREE.Vector3(), out = new THREE.Vector3(); const nm = new THREE.Matrix3().getNormalMatrix(o.matrixWorld);
   const ix = new (I.array.constructor)(I.array), nn = new Float32Array(P.count * 3), flip = new Uint8Array(P.count); for (let i = 0; i < I.count; i += 3) { const [p, q, r] = [I.getX(i), I.getX(i + 1), I.getX(i + 2)]; a.fromBufferAttribute(P, p).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(P, q).applyMatrix4(o.matrixWorld); c.fromBufferAttribute(P, r).applyMatrix4(o.matrixWorld); m.copy(a).add(b).add(c).divideScalar(3); out.set(m.x - Math.min(.1, Math.max(-.9, m.x)), m.y - .82, m.z * .8); n.copy(b).sub(a).cross(c.clone().sub(a)); if (n.dot(out) < 0) { ix[i + 1] = r; ix[i + 2] = q; } for (const k of [p, q, r]) { m.fromBufferAttribute(N, k).applyMatrix3(nm); if (m.dot(out) < 0) flip[k] = 1; } }
   for (let k = 0; k < P.count; k++) { const s = flip[k] ? -1 : 1; nn[k * 3] = N.getX(k) * s; nn[k * 3 + 1] = N.getY(k) * s; nn[k * 3 + 2] = N.getZ(k) * s; } g.setIndex(new THREE.BufferAttribute(ix, 1)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); }
 

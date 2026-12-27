@@ -1,0 +1,7 @@
+# find.py id xmin,xmax,ymin,ymax,zmin,zmax fov [pre-js] : random search for the pose showing most of a control's front
+import sys,json; from q import ask
+i,b,f=sys.argv[1:4]; pre=sys.argv[4] if len(sys.argv)>4 else '1'
+ask(dict(ev=[['js',pre+';1'],['step',50,60]]))
+r=ask(dict(js="""(()=>{const G=GBG,T=G.THREE,X=G.mus.explorer,B=[%s],id='%s',cam=new T.PerspectiveCamera(%s,1.5,.02,20);X.sync();const f=X.frame_(id),c=new T.Vector3().setFromMatrixPosition(f.m).addScaledVector(new T.Vector3(0,0,1).transformDirection(f.m),f.d*.5),N=new T.Vector3(0,0,1).transformDirection(f.m);let R=[];let s=7;const rnd=()=>(s=(s*16807)%%2147483647)/2147483647;
+for(let k=0;k<500;k++){const p=new T.Vector3(B[0]+(B[1]-B[0])*rnd(),B[2]+(B[3]-B[2])*rnd(),B[4]+(B[5]-B[4])*rnd()),d=p.clone().sub(c),L=d.length();if(L<.13)continue;const fc=d.normalize().dot(N);cam.position.copy(p);cam.lookAt(c);cam.updateMatrixWorld();cam.updateProjectionMatrix();const h=X.picker.census(cam,72,48,{mode:'seat'}).hits[id];if(!h)continue;const ex=f.w*f.h*Math.max(.05,fc)*(f.disc?.785:1)/(L*L*Math.pow(2*Math.tan(%s*Math.PI/360),2)*1.5)*3456;R.push([+(Math.min(1,h.px/Math.max(1,ex))*1.5+fc*.5+Math.min(h.px,120)/120).toFixed(2),+(h.px/ex).toFixed(2),h.px,p.toArray().map(v=>+v.toFixed(3)),c.toArray().map(v=>+v.toFixed(3))])}
+R.sort((a,b)=>b[0]-a[0]);return [f.w,f.h,N.toArray().map(v=>+v.toFixed(2)),R.length,...R.slice(0,3)]})()"""%(b,i,f,f)),600); print(i,json.dumps(r.get('r') or r))

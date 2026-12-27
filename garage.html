@@ -216,6 +216,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { dressBRZ as dressBRZ_ } from '/assets/js/explore/brz-materials.js';
+import { dressDoors } from '/assets/js/explore/mus-materials.js';
 
 /* Optional scene: a private showroom page sets window.GB_SCENE before this script to load its own cars.
    Left unset (the public garage), everything below runs exactly as before. */
@@ -225,7 +226,7 @@ const LOGO = (document.getElementById('logoimg') || {}).src;
 const $ = s => document.querySelector(s);
 const setLoad = (p, t) => { $('#loadbar').style.width = p + '%'; if (t) $('#loadtxt').textContent = t; };
 const frame = () => new Promise(r => requestAnimationFrame(() => r()));
-const ASSET = { 'asset-mustang': '/assets/mustang.glb', 'asset-brz': '/assets/brz.glb', 'asset-hdr': '/assets/studio_1k.hdr' };
+const ASSET = { 'asset-mustang': '/assets/mustang.glb?v=2', 'asset-brz': '/assets/brz.glb', 'asset-hdr': '/assets/studio_1k.hdr' };
 if (SCENE) for (const [id, c] of Object.entries(SCENE.cars)) ASSET['asset-' + id] = c.url;
 const getBytes = async id => { const el = document.getElementById(id); if (el && el.textContent.trim().length > 10) return bytes(id); const r = await fetch(ASSET[id]); if (!r.ok) throw new Error('asset ' + id);
   const total = +r.headers.get('content-length') || 0; if (!r.body || !total) return r.arrayBuffer();
@@ -299,6 +300,7 @@ function dressMustang(root) {
     else if (n === 'Material.006') o.material = light(o.material, 0xff6a00, .2, 2);
     else if (n === 'Chrome' || n === 'Silver') { o.material.envMapIntensity = 1.2; }
   });
+  dressDoors(root, { paintMat, light });
 }
 const dressBRZ = root => { dressBRZ_(root, { paintMat, light }); };
 
@@ -480,7 +482,7 @@ async function select(m) {
   if (mechOn) { if (mechCar !== m && mechMod) mechMod.revert(window.GBG, mechCar, 2.2).then(() => { if (!mechOn) select(m); }); return; } // return the robot to its car first, then switch
   const wasFocused = window.GBG && GBG.exitFocus ? GBG.exitFocus() : false;
   if (m === mode && !wasFocused) return; mode = m;
-  if (window.GBG) { if (GBG.brz) GBG.brz.mode(m); else if (m !== 'mustang') brzReady(); }
+  if (window.GBG) { if (m === 'mustang') { GBG.brz?.mode(m); GBG.mus?.mode(m); } else { GBG.mus?.mode(m); if (GBG.brz) GBG.brz.mode(m); else brzReady(); }   /* the car being left lets go first */ }
   document.querySelectorAll('#select button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   $('#spec').classList.add('hide'); $('#panel').classList.remove('open');
   const C = cams(); const jobs = [camTo(...(m === 'both' ? C.both : C.single), 1900)];
@@ -500,7 +502,7 @@ addEventListener('keydown', e => { if (e.key === 'ArrowRight') select(ORDER[(ORD
 const beams = [];
 $('#tLights').onclick = e => { lightsOn = !lightsOn; e.currentTarget.classList.toggle('on', lightsOn);
   LIGHTS.forEach(l => l.mat.emissiveIntensity = lightsOn ? l.on : l.base); beams.forEach(b => b.intensity = lightsOn ? 140 : 0);
-  window.GBG?.cabin?.set({ power: lightsOn }); dispatchEvent(new CustomEvent('gb:lights', { detail: lightsOn })); }; // lights on = car powered and parked
+  dispatchEvent(new CustomEvent('gb:lights', { detail: lightsOn })); }; // lights on = car powered and parked
 $('#tInspect').onclick = e => { inspect = !inspect; e.currentTarget.classList.toggle('on', inspect); };
 $('#tSpin').onclick = e => { controls.autoRotate = !controls.autoRotate; e.currentTarget.classList.toggle('on', controls.autoRotate); };
 const fsOK = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen; if (!fsOK) $('#tFull').style.display = 'none';
@@ -514,7 +516,7 @@ function mechButton() { const b = $('#mechBtn'); if (b) b.hidden = !!SCENE || !(
 async function mechToggle() {
   const b = $('#mechBtn'); if (!b || b.hidden || b.classList.contains('busy') || !window.GBG || tweens.length) return;
   b.classList.add('busy');
-  if (!mechOn) { mechCar = mode; mechStarting = true; GBG.brz?.suspend(true); } // doors shut before anything folds
+  if (!mechOn) { mechCar = mode; mechStarting = true; GBG.brz?.suspend(true); GBG.mus?.suspend(true); } // doors shut before anything folds
   try { mechMod = mechMod || await import('/assets/js/mech/mech-mode.js'); await mechMod.toggle(window.GBG, mechCar, b); }
   catch (e) { console.error('[mech]', e); } finally { b.classList.remove('busy'); mechStarting = false; }
 }
@@ -558,13 +560,13 @@ addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !e.me
   setFov(); camTo(...cams().single, 3000); loop(); window.__cam = (p, t) => { controls.autoRotate = false; camera.position.set(...p); controls.target.set(...t); };
   // Sponsored product placements load after the cars, from a separate module and a JSON file.
   window.GBG = { THREE, scene, camera, controls, renderer, CARS, isMobile, select, cams, camTo, getMode: () => mode, inspect: () => inspect, busy: () => tweens.length > 0, onFrame: f => FRAME.push(f), focus: false,
-    shadows: () => { csDirty = true; }, bloom, refl, setMech: v => { mechOn = v; mechStarting = false; if (!v) GBG.brz?.suspend(false); },
+    shadows: () => { csDirty = true; }, bloom, refl, setMech: v => { mechOn = v; mechStarting = false; if (!v) { GBG.brz?.suspend(false); GBG.mus?.suspend(false); } }, floorOver, exploring: () => !!(GBG.brz?.exploring?.() || GBG.mus?.exploring()),
     onPre: f => PRE_FRAME.push(f), baseFov: () => { const a = innerWidth / innerHeight; return a < 1 ? 42 : a < 1.5 ? 32 : 28; }, lightsOn: () => lightsOn,
     quality: { gtao, tier: () => tier, mirror: v => { refl.visible = v; floorOver.material.opacity = v ? floorOp : 1; } } };
   const floorOp = floorOver.material.opacity;
   mechButton();
-  // full Mustang interior: swaps in for the flat placeholder once it is ready
-  import('/assets/js/mustang-cabin.js').then(m => m.load(window.GBG)).then(c => { GBG.cabin = c; c.set({ power: lightsOn }); }).catch(e => console.warn('[cabin]', e));
+  // Ian's Mustang: opening doors, the full cabin and its controls, once the first view is up
+  import('/assets/js/explore/mus-explore.js').then(m => m.init(window.GBG)).then(a => { GBG.mus = a; a.mode(mode); a.car.lights(lightsOn); if (mechOn || mechStarting) a.suspend(true); }).catch(e => console.warn('[mustang]', e));
   import('/assets/js/garage-sponsors.js').then(m => m.init(window.GBG)).catch(e => console.warn('[sponsors]', e));
 })();
 

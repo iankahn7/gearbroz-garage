@@ -7,4 +7,4 @@ Python + Blender (`bpy`) generators. Units are metres in car space: x forward, y
 - `all.sh 220` runs everything. `bench.py` is the needle test (local only).
 - Paths inside the scripts point at the original working folder `/home/claude/cabin`; `car.glb` there is an uncompressed copy of `assets/mustang.glb`.
 
-Runtime: `assets/js/mustang-cabin.js`. Set instruments with `GBG.cabin.set({ power, rpm, mph, coolant, fuel, gear, odometer })`.
+Runtime: `(replaced by assets/js/explore/mus-*.js, see scripts/mustang)`. Set instruments with `GBG.cabin.set({ power, rpm, mph, coolant, fuel, gear, odometer })`.

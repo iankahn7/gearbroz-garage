@@ -67,6 +67,6 @@ export function init(G) {
     // everything shut and still, for MECH MODE
     suspend(v) { if (v) { X?.leave(); car.settle(); } else if (G.getMode() === 'brz' && X && !X.live) X.arrive(); } };
   G.track = (e, p) => window.GB?.track?.(e, p);
-  G.exploring = () => !!X?.live && (X.mode !== 'orbit' || !!X.hover || performance.now() - (G.tapTaken || 0) < 60);
+  api.exploring = () => !!X?.live && (X.mode !== 'orbit' || !!X.hover || performance.now() - (G.tapTaken || 0) < 60);
   if (G.getMode() !== 'mustang') api.mode(G.getMode()); return api;
 }
