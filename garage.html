@@ -217,6 +217,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { dressBRZ as dressBRZ_ } from '/assets/js/explore/brz-materials.js';
 import { dressDoors } from '/assets/js/explore/mus-materials.js';
+import { ceilingFill } from '/assets/js/explore/ceiling.js';
 
 /* Optional scene: a private showroom page sets window.GB_SCENE before this script to load its own cars.
    Left unset (the public garage), everything below runs exactly as before. */
@@ -226,7 +227,7 @@ const LOGO = (document.getElementById('logoimg') || {}).src;
 const $ = s => document.querySelector(s);
 const setLoad = (p, t) => { $('#loadbar').style.width = p + '%'; if (t) $('#loadtxt').textContent = t; };
 const frame = () => new Promise(r => requestAnimationFrame(() => r()));
-const ASSET = { 'asset-mustang': '/assets/mustang.glb?v=2', 'asset-brz': '/assets/brz.glb', 'asset-hdr': '/assets/studio_1k.hdr' };
+const ASSET = { 'asset-mustang': '/assets/mustang.glb?v=3', 'asset-brz': '/assets/brz.glb?v=2', 'asset-hdr': '/assets/studio_1k.hdr' };
 if (SCENE) for (const [id, c] of Object.entries(SCENE.cars)) ASSET['asset-' + id] = c.url;
 const getBytes = async id => { const el = document.getElementById(id); if (el && el.textContent.trim().length > 10) return bytes(id); const r = await fetch(ASSET[id]); if (!r.ok) throw new Error('asset ' + id);
   const total = +r.headers.get('content-length') || 0; if (!r.body || !total) return r.arrayBuffer();
@@ -261,6 +262,7 @@ controls.maxPolarAngle = Math.PI / 2 - .06; controls.target.set(0, .6, 0); contr
 const LIGHTS = []; // {mat, base, on}
 function stripes(mat) { // Ian's dual black stripes, painted in the shader in car space
   mat.onBeforeCompile = sh => {
+    ceilingFill(mat, sh);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vON = normal;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;')

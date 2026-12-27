@@ -5,6 +5,7 @@ import { createCar } from '/assets/js/explore/brz-car.js';
 import { createSounds } from '/assets/js/explore/sounds.js';
 import { createExplorer } from '/assets/js/explore/explore.js';
 import { Mirrors } from '/assets/js/explore/mirrors.js';
+import { BAY } from '/assets/js/explore/brz-bay.js';
 import { CL, CLUSTER_AREAS, starAreas } from '/assets/js/explore/brz-displays.js';
 
 const V = (...a) => new THREE.Vector3(...a), EYE = [-.30, 1.068, -.366];
@@ -22,9 +23,10 @@ const quick = [
   { name: 'Seat adjustments', p: [.27, .62, -.44], t: [-.20, .36, -.60], f: 62 }, { name: 'Roof', p: [-.20, .98, -.10], t: [.03, 1.22, 0], f: 58 }, { name: 'Passenger area', p: [-.30, 1.06, .366], t: [.45, .80, .36], f: 60 }, { name: 'Rear seats', p: [-.16, 1.06, 0], t: [-1.0, .62, 0], f: 60 } ];
 
 export const cfg = {
-  car: 'brz', data: DATA, areas: AREAS, guide: GUIDE, eye: EYE, pitch0: -.17, driverZ: -1, polar: Math.PI / 2 - .06, placeholder: 'gb_light_grey', sitLabel: 'Sit in driver’s seat', outsideHint: 'Tap a carbon part, an exhaust tip or a door handle to look closer',
+  car: 'brz', data: DATA, areas: AREAS, guide: GUIDE, eye: EYE, pitch0: -.17, driverZ: -1, polar: Math.PI / 2 - .06, placeholder: 'gb_light_grey', sitLabel: 'Sit in driver’s seat', outsideHint: 'Tap the hood, a carbon part, an exhaust tip or a door handle',
+  bay: BAY, tools: [{ id: 'hood', where: 'o', label: () => cfg.hoodApi?.wanted ? 'Close hood' : 'Open hood', icon: () => 'hood', aria: () => cfg.hoodApi?.wanted ? 'Close the hood' : 'Open the hood and look at the engine', run: (car, x) => x.hoodToggle() }],
   order: Object.keys(DATA), views: quick, region,
-  ext: { splitter: 'ext.splitter', skirt_L: 'ext.skirtL', skirt_R: 'ext.skirtR', diffuser: 'ext.diffuser', spoiler: 'ext.duckbill', tip_L: 'ext.tipL', tip_R: 'ext.tipR', exhaust: 'ext.tipL', handle_L: 'ext.handleL', handle_R: 'ext.handleR' },
+  ext: { hood: 'ext.hood', splitter: 'ext.splitter', skirt_L: 'ext.skirtL', skirt_R: 'ext.skirtR', diffuser: 'ext.diffuser', spoiler: 'ext.duckbill', tip_L: 'ext.tipL', tip_R: 'ext.tipR', exhaust: 'ext.tipL', handle_L: 'ext.handleL', handle_R: 'ext.handleR' },
   regionAt(screen, x, y, S, grow) { if (screen === 'star') { const s = 1024 / this.S.star.w, px = x * s + 512, py = 307 - y * s; let best = null, bd = 1e9; for (const a of starAreas(S)) { const dx = Math.max(a.x - px, 0, px - a.x - a.w), dy = Math.max(a.y - py, 0, py - a.y - a.h), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = a; } } return S.ign === 'off' || S.star.off ? 'st.screen' : bd < 14 * grow ? best.id : null; }
     const s = CL.w / this.S.cluster.w, px = x * s + CL.w / 2 + CL.x, py = CL.h / 2 - y * s + CL.y; let best = null, ba = 1e9; for (const a of CLUSTER_AREAS) { if (a.if && !a.if(S)) continue; if (a.lamp && !this.lampOn(a.lamp)) continue; const dx = Math.abs(px - a.x), dy = Math.abs(py - a.y), g = a.lamp ? 1.15 * grow : 1; if (a.r ? Math.hypot(dx, dy) < a.r : dx < a.w / 2 * g && dy < a.h / 2 * g) { const area = a.r ? a.r * a.r * 4 : a.w * a.h; if (area < ba) { ba = area; best = a.id; } } } return best; },
   extras(cab, body) { this.S = cab.meta.screens; const X = V(0, 0, 1), out = []; for (const [q, s] of [['L', -1], ['R', 1]]) out.push({ id: 'rear.' + q, node: cab.group, o: V(-1.02, .60, s * .30), X, Y: V(-.35, .94, 0).normalize(), w: .40, h: .46, d: .10, b: .10, shape: 'box' });
@@ -54,18 +56,18 @@ export function init(G) {
   // inside mirror, vanity mirrors and both door mirrors show the garage behind the car while someone is sitting in it
   function makeMirrors() { mirrors = new Mirrors(G); const inner = []; cab.group.traverse(o => { if (o.isMesh && o.material.name === 'cabin_mirror') inner.push(o); }); mirrors.add(inner, cab.group, V(.10, 1.10, 0), { fov: 74, size: G.isMobile ? 420 : 840 }); for (const q of ['L', 'R']) mirrors.add([bsd[q].glass], body, V(.18, .96, q === 'L' ? -.96 : .96), { fov: 58, size: G.isMobile ? 320 : 640, yaw: q === 'L' ? -.20 : .20 }); }
   function mirrorAim() { for (const q of ['L', 'R']) { const b = bsd[q], m = car.S.mir[q], k = m.join(); if (b.k === k) continue; b.k = k; const T = (v, s) => new THREE.Matrix4().makeTranslation(v.x * s, v.y * s, v.z * s); b.glass.matrixAutoUpdate = false; b.glass.matrix.copy(b.up).multiply(T(b.c, 1)).multiply(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -m[0] * .035, m[1] * .030)).multiply(b.aim))).multiply(T(b.c, -1)).multiply(b.base); b.glass.matrixWorldNeedsUpdate = true; } }
-  function show() { gone = 0; awaySince = 0; if (!X) { X = createExplorer(G, cfg, car, snd); api.explorer = X; } if (cab && X.cab !== cab) X.attach(cab); X.arrive(); ensure(); }
+  function show() { gone = 0; awaySince = 0; if (!X) { X = createExplorer(G, cfg, car, snd); api.explorer = X; setTimeout(() => (window.requestIdleCallback || (f => f()))(() => X.live && X.hood?.load()), G.isMobile ? 6000 : 3000); } if (cab && X.cab !== cab) X.attach(cab); X.arrive(); ensure(); }
   function hide() { if (X) X.leave(); awaySince = performance.now(); }
   function unload() { if (!cab) return; mirrors?.dispose(); mirrors = null; X?.detach(); car.detach(); cab.dispose(); cab = null; }
-  G.onPre((now, dt) => { if (X?.live && G.getMode() === 'brz') { X.frame(now, dt); if (mirrors) { const seated = X.inCar, S = car.S; mirrors.set(seated); if (seated) { const k = [S.trunk, S.door.L, S.door.R, S.lights, S.hazard, car.blink, S.dome, S.map.L, S.map.R, S.seat.L.fold, S.seat.R.fold, G.lightsOn()].join(); mirrors.step(now, k !== sceneKey); sceneKey = k; } } } else if (root.visible) car.tick(now, Math.min(dt, 100) / 1000);
+  G.onPre((now, dt) => { if (X?.live && G.getMode() === 'brz') { X.frame(now, dt); if (mirrors) { const seated = X.inCar, S = car.S; mirrors.set(seated); if (seated) { const k = [S.trunk, S.door.L, S.door.R, S.lights, S.hazard, car.blink, S.dome, S.map.L, S.map.R, S.seat.L.fold, S.seat.R.fold, G.lightsOn()].join(); mirrors.step(now, k !== sceneKey); sceneKey = k; } } } else { X?.hood?.step(Math.min(dt, 100) / 1000); if (root.visible) car.tick(now, Math.min(dt, 100) / 1000); }
     // a minute after the visitor has moved on, the cabin gives its memory back
-    if (awaySince && now - awaySince > 2600 && !root.visible) { if (X) X.setLive(false); if (now - awaySince > 60000) { awaySince = 0; unload(); } else if (!hide.done) { hide.done = true; car.settle(); } } if (!awaySince) hide.done = false; });
+    if (awaySince && now - awaySince > 2600 && !root.visible) { if (X) X.setLive(false); if (now - awaySince > 60000) { awaySince = 0; unload(); X?.hood?.snap(0); X?.bayDrop(); X?.hood?.unload(); } else if (!hide.done) { hide.done = true; car.settle(); X?.hood?.snap(0); } } if (!awaySince) hide.done = false; });
   addEventListener('gb:lights', e => { car.lights(e.detail); });
   mirrorAim(); const api = { car, cfg, explorer: null, get cab() { return cab; }, ensure, unload, snd, bsd, get mirrors() { return mirrors; },
     // called by the garage when the picked car changes, before the camera starts to move
     mode(m) { if (m === 'brz') show(); else if (X?.live && awaySince === 0) hide(); if (m === 'both') { ensure(); } },
     // everything shut and still, for MECH MODE
-    suspend(v) { if (v) { X?.leave(); car.settle(); } else if (G.getMode() === 'brz' && X && !X.live) X.arrive(); } };
+    suspend(v) { if (v) { X?.leave(); X?.hood?.snap(0); car.settle(); } else if (G.getMode() === 'brz' && X && !X.live) X.arrive(); } };
   G.track = (e, p) => window.GB?.track?.(e, p);
   api.exploring = () => !!X?.live && (X.mode !== 'orbit' || !!X.hover || performance.now() - (G.tapTaken || 0) < 60);
   if (G.getMode() !== 'mustang') api.mode(G.getMode()); return api;

@@ -7,6 +7,7 @@ import { createEngine } from '/assets/js/explore/mus-engine.js';
 import { createExplorer } from '/assets/js/explore/explore.js';
 import { Mirrors } from '/assets/js/explore/mirrors.js';
 import { load as loadCabin } from '/assets/js/explore/mus-cabin.js';
+import { BAY } from '/assets/js/explore/mus-bay.js';
 import { INFO, STRIP, LAMPS, DIAL, SY, syncAreas, node, pathTo } from '/assets/js/explore/mus-displays.js';
 
 const V = (...a) => new THREE.Vector3(...a), EYE = [-.265, 1.140, -.385];
@@ -27,10 +28,10 @@ const lensIds = Object.keys(LAMPS).filter(k => LAMPS[k][0] !== 'S');
 
 export const cfg = {
   car: 'mustang', data: DATA, areas: AREAS, guide: GUIDE, cite, eye: EYE, pitch0: -.17, driverZ: -1, polar: Math.PI / 2 - .06, ghost: o => /^(Cube002|Cube003|Cube004|Circle)_/.test(o.name), clear: /decal|stitch|lens|tell|sill|halo/, plainScreens: ['dialL', 'dialR'], mid: [-.12, 1.04], clearX: 3.2, clearZ: 1.95, clearR: 3.5,
-  sitLabel: 'Sit in driver’s seat', outsideHint: 'Tap a door handle to open it, a mirror for the pony light, or the exhaust', tryText: 'cool my seats', handsOn: true,
-  tools: [{ id: 'night', label: S => S.night ? 'Day' : 'Night', icon: S => S.night ? 'day' : 'night', aria: S => S.night ? 'Switch the garage to day' : 'Switch the garage to night', run: car => car.do('night') }],
+  sitLabel: 'Sit in driver’s seat', outsideHint: 'Tap the hood, a door handle, a mirror for the pony light, or the exhaust', tryText: 'cool my seats', handsOn: true,
+  bay: BAY, tools: [{ id: 'hood', where: 'o', label: () => cfg.hoodApi?.wanted ? 'Close hood' : 'Open hood', icon: () => 'hood', aria: () => cfg.hoodApi?.wanted ? 'Close the hood' : 'Open the hood and look at the engine', run: (car, x) => x.hoodToggle() }, { id: 'night', label: S => S.night ? 'Day' : 'Night', icon: S => S.night ? 'day' : 'night', aria: S => S.night ? 'Switch the garage to day' : 'Switch the garage to night', run: car => car.do('night') }],
   order: Object.keys(DATA), views, region, isRegion: id => /^(sy|gd)\./.test(id),
-  ext: { handle_L: 'ext.handleL', handle_R: 'ext.handleR', mirror_L: 'ext.ponyL', mirror_R: 'ext.ponyR', Coloured002_Silver_0: 'ext.exhaust' },
+  ext: { hood: 'ext.hood', handle_L: 'ext.handleL', handle_R: 'ext.handleR', mirror_L: 'ext.ponyL', mirror_R: 'ext.ponyR', Coloured002_Silver_0: 'ext.exhaust' },
   tapOutside(id, X) { if (id === 'ext.handleL' || id === 'ext.handleR') { const q = id.slice(-1), c = this.carRef; c.do('door', q); if (c.S.door[q] && q === 'L') X.ui.showHint('Tap the white driver’s seat to get in.'); return true; } return false; },
   quick: { 'lights.knob': () => ['lights'], 'tg.tcoff': () => ['tcShort'], 'tg.steer': () => ['steer'], 'tg.mode': () => ['drive'], 'wheel.up': () => ['nav', -1], 'wheel.down': () => ['nav', 1], start: S => S.ign === 'run' ? ['stop'] : ['startSeq'], 'shifter.knob': () => ['gears'] },
   regionAt(screen, x, y, S, grow) { const m = this.S[screen]; if (screen === 'sync') { if (S.ign === 'off' || S.sync.off) return 'sy.screen'; const s = SY.w / m.w, px = x * s + SY.w / 2, py = SY.h / 2 - y * s; let best = null, bd = 1e9; for (const a of syncAreas(S)) { const d = Math.hypot(Math.max(a.x - px, 0, px - a.x - a.w), Math.max(a.y - py, 0, py - a.y - a.h)); if (d < bd) { bd = d; best = a; } } return bd < 14 * grow ? best.id : null; }
@@ -75,13 +76,13 @@ export async function init(G) {
   function makeMirrors() { mirrors = new Mirrors(G); const inner = []; cab.group.traverse(o => { if (o.isMesh && o.material.name === 'cabin_mirror') inner.push(o); }); mirrors.add(inner, cab.group, V(.10, 1.19, 0), { fov: 74, size: G.isMobile ? 420 : 840 }); for (const q of ['L', 'R']) mirrors.add([glass[q].mesh], body, V(.18, 1.01, q === 'L' ? -1.10 : 1.10), { fov: 58, size: G.isMobile ? 320 : 640, yaw: q === 'L' ? -.20 : .20 }); } makeMirrors();
   // night: the showroom lighting comes down so the dash, the ambient colour and the pony take over
   const strips = []; G.scene.traverse(o => { if (o.isMesh && !o.userData.car && o.material?.isMeshBasicMaterial && !o.material.map) strips.push([o.material, o.material.color.clone()]); }); const env0 = G.scene.environmentIntensity; let nightWas = 0; const applyNight = k => { if (k === nightWas) return; nightWas = k; G.scene.environmentIntensity = env0 * (1 - .80 * k); for (const [m, c] of strips) m.color.copy(c).multiplyScalar(1 - .76 * k); };
-  function show() { awaySince = 0; if (!X) { X = createExplorer(G, cfg, car, snd); api.explorer = X; X.attach(cab); } X.arrive(); }
+  function show() { awaySince = 0; if (!X) { X = createExplorer(G, cfg, car, snd); api.explorer = X; X.attach(cab); setTimeout(() => (window.requestIdleCallback || (f => f()))(() => X.live && X.hood?.load()), G.isMobile ? 6000 : 3000); } X.arrive(); }
   function hide() { if (X) X.leave(); car.S.night = false; awaySince = performance.now(); }
-  G.onPre((now, dt) => { if (X?.live && G.getMode() === 'mustang') { X.frame(now, dt); const seated = X.inCar, S = car.S; mirrors.set(seated); if (seated) { const k = [S.door.L, S.door.R, S.lights, S.hazard, car.blink, S.map.L, S.map.R, S.seat.L.recline, S.seat.R.recline, S.night, Math.round(nightWas * 4), G.lightsOn()].join(); mirrors.step(now, k !== sceneKey); sceneKey = k; } } else { mirrors.set(false); if (root.visible) car.tick(now, Math.min(dt, 100) / 1000); else car.nightK = Math.max(0, (car.nightK || 0) - dt / 900); }
-    const k = root.visible && !api.held ? car.pony : 0; pony.set(k); if (k > 0) pony.update(); applyNight(car.nightK || 0); if (awaySince && now - awaySince > 2600 && !root.visible && !hide.done) { hide.done = true; X?.setLive(false); car.settle(); } if (!awaySince) hide.done = false; });
+  G.onPre((now, dt) => { if (X?.live && G.getMode() === 'mustang') { X.frame(now, dt); const seated = X.inCar, S = car.S; mirrors.set(seated); if (seated) { const k = [S.door.L, S.door.R, S.lights, S.hazard, car.blink, S.map.L, S.map.R, S.seat.L.recline, S.seat.R.recline, S.night, Math.round(nightWas * 4), G.lightsOn()].join(); mirrors.step(now, k !== sceneKey); sceneKey = k; } } else { mirrors.set(false); if (X) X.hood?.step(Math.min(dt, 100) / 1000); if (root.visible) car.tick(now, Math.min(dt, 100) / 1000); else car.nightK = Math.max(0, (car.nightK || 0) - dt / 900); }
+    const k = root.visible && !api.held ? car.pony : 0; pony.set(k); if (k > 0) pony.update(); applyNight(car.nightK || 0); if (awaySince && now - awaySince > 2600 && !root.visible && !hide.done) { hide.done = true; X?.setLive(false); car.settle(); X?.hood?.snap(0); } if (!awaySince) hide.done = false; });
   addEventListener('gb:lights', e => { car.lights(e.detail); });
   const api = { car, cfg, explorer: null, get cab() { return cab; }, snd, engine, pony, glass, get mirrors() { return mirrors; }, held: false,
-    mode(m) { if (m === 'mustang') show(); else if (X?.live && awaySince === 0) hide(); }, suspend(v) { api.held = v; if (v) { X?.leave(); car.settle(); } else if (G.getMode() === 'mustang' && X && !X.live) X.arrive(); },
+    mode(m) { if (m === 'mustang') show(); else if (X?.live && awaySince === 0) hide(); }, suspend(v) { api.held = v; if (v) { X?.leave(); X?.hood?.snap(0); car.settle(); } else if (G.getMode() === 'mustang' && X && !X.live) X.arrive(); },
     exploring: () => !!X?.live && (X.mode !== 'orbit' || !!X.hover || performance.now() - (G.tapTaken || 0) < 60) };
   G.track ??= (e, p) => window.GB?.track?.(e, p);
   return api;

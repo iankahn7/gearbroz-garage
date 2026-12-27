@@ -1,5 +1,6 @@
 // Andre's BRZ: exterior materials. Kept apart from the Mustang's so neither car can restyle the other.
 import * as THREE from 'three';
+import { ceilingFill } from '/assets/js/explore/ceiling.js';
 
 const DIR = '/assets/cabin-brz/';
 let shared = null;
@@ -19,7 +20,7 @@ const FLOOR = `#include <aomap_fragment>
 const overFloor = (m, k = 1) => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', FLOOR + `\n  reflectedLight.indirectSpecular *= ${k.toFixed(3)};\n  #ifdef USE_CLEARCOAT\n    clearcoatSpecularIndirect *= ${k.toFixed(3)};\n  #endif`); }; m.customProgramCacheKey = () => 'overfloor' + k; return m; };
 
 // white paint next to a dark floor: keep it bright, but stop the sills and lower doors from glowing
-const overPaint = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
+const overPaint = m => { m.onBeforeCompile = s => { ceilingFill(m, s); s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
   { vec3 fN = inverseTransformDirection(geometryNormal, viewMatrix), fR = reflect(-geometryViewDir, geometryNormal); fR = inverseTransformDirection(fR, viewMatrix); float dn = smoothstep(-.55, .25, fN.y), dr = smoothstep(-.35, .12, fR.y);
     reflectedLight.indirectDiffuse *= mix(.42, 1., dn); reflectedLight.indirectSpecular *= mix(.18, 1., dr); clearcoatSpecularIndirect *= mix(.18, 1., dr); }`); }; m.customProgramCacheKey = () => 'gbpaint'; return m; };
 
