@@ -20,7 +20,7 @@ function region(id, S, cab) { if (!cab) return null; const sc = cab.meta.screens
   if (id.startsWith('lamp.')) { const l = LAMPS[id.slice(5)]; return l?.[0] === 'S' ? px('prnds', STRIP.w, STRIP.h, l[1] - 30, l[2] - 26, 60, 52) : null; } return null; }
 
 const views = [
-  { name: 'Gauges', p: [.13, 1.045, -.385], pt: [-.08, 1.09, -.385], t: [.588, .895, -.385], f: 40 }, { name: 'Steering wheel', p: [-.17, 1.03, -.385], t: [.35, .865, -.385], f: 52 }, { name: 'Center stack', p: [-.06, 1.02, -.05], t: [.52, .745, 0], f: 47, pt: [-.16, 1.05, -.04] }, { name: 'Silver toggles', p: [.10, .86, -.02], t: [.60, .565, -.005], f: 34 },
+  { name: 'Gauges', p: [.13, 1.045, -.385], pt: [-.08, 1.09, -.385], t: [.588, .895, -.385], f: 40 }, { name: 'Steering wheel', p: [-.17, 1.03, -.385], t: [.35, .865, -.385], f: 52 }, { name: 'Center stack', p: [-.06, 1.02, -.05], t: [.52, .745, 0], f: 47, pt: [-.16, 1.05, -.04] }, { name: 'Silver toggles', p: [.31, .74, 0], t: [.405, .605, -.005], f: 50 },
   { name: 'Center console', p: [-.25, 1.10, -.10], t: [.12, .56, 0], f: 58 }, { name: 'Driver’s door', p: [-.12, 1.04, -.36], t: [.14, .74, -.76], f: 60 }, { name: 'Passenger seat', p: [-.02, 1.13, -.12], t: [-.20, .66, .42], f: 62 }, { name: 'Footwell', p: [.02, .78, -.36], t: [.64, .40, -.36], f: 62 },
   { name: 'Lower dash', p: [.06, .92, -.56], t: [.52, .77, -.62], f: 50 }, { name: 'Overhead', p: [-.36, 1.10, -.10], t: [-.05, 1.35, 0], f: 58 }, { name: 'Seat controls', p: [.33, .72, -.50], t: [.02, .38, -.64], f: 56, }, { name: 'Rear seats', p: [-.16, 1.13, 0], t: [-1.05, .70, 0], f: 62 } ];
 const lensIds = Object.keys(LAMPS).filter(k => LAMPS[k][0] !== 'S');

@@ -580,7 +580,7 @@ function loop() {
   for (const f of PRE_FRAME) f(now, dt);
   if (!(window.GBG && GBG.camHold)) controls.update(); // the seated camera drives itself
   if (csDirty) { renderContactShadows(); csDirty = false; }
-  if (tier < 3 && now - startT > 5000) { ft.push(dt); if (ft.length > 90) { const avg = ft.reduce((a, b) => a + b) / ft.length; ft = [];
+  if (tier < 3 && now - startT > 5000) { ft.push(dt); if (ft.length > 90) { const avg = ft.sort((a, b) => a - b)[45]; ft = [];   // the typical frame: one loading hitch or a hidden tab must not lower the quality for good
     if (avg > 24) { tier++;
       if (tier === 1) gtao.enabled = false;
       if (tier === 2) { PR = 1; renderer.setPixelRatio(1); composer.setPixelRatio(1); bloom.enabled = false; }
