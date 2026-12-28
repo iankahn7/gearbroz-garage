@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>THE GEAR BROZ GARAGE</title>
-<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/fonts.css?v=1ff046cb">
 <meta name="description" content="Explore GEAR BROZ's Mustang GT and Subaru BRZ in 3D.">
 <meta property="og:title" content="THE GEAR BROZ GARAGE">
 <meta property="og:description" content="Spin our Mustang GT and Subaru BRZ in 3D.">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <script>window.GB_CONFIG={"posthogKey":"","posthogHost":"https://us.i.posthog.com"}</script>
-<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/site.js?v=276bd3d3" defer></script>
 <link rel="icon" href="/assets/img/gb-logo.png">
 <style>
 :root{--blue:#1d64ff;--cyan:#3fd2ff;--white:#eef2f8;--muted:#8b96ab;--line:rgba(160,180,220,.16);
@@ -33,6 +33,7 @@ canvas{display:block;touch-action:none}
 .bar{width:min(300px,70vw);height:2px;background:rgba(255,255,255,.08);overflow:hidden}
 .bar i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .3s}
 .poster,.ldsub{display:none}
+.failed .bar{display:none}#loader.failed #loadtxt{max-width:440px;font:500 1rem/1.45 var(--body);letter-spacing:0;text-transform:none;color:#e8eef8;text-align:center}.ldgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative}.ldgo a{display:flex;align-items:center;min-height:46px;padding:0 18px;border:1px solid var(--line);background:rgba(10,13,20,.8);color:#fff;text-decoration:none;font:600 .78rem var(--hud);letter-spacing:.06em}.ldgo a:first-child{background:var(--blue);border-color:var(--blue)}@media (max-width:820px){#loader.failed #loadtxt{text-align:left}}
 #loadtxt{color:var(--muted)}
 .vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(0,0,0,.55) 100%)}
 .top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;padding:max(20px,env(safe-area-inset-top)) 26px 0;pointer-events:none}
@@ -130,18 +131,113 @@ canvas{display:block;touch-action:none}
 #mechBtn:not(.robot):not(.busy):focus-visible{opacity:1}#mechBtn:not(.robot):not(.busy):focus-visible .ml{max-width:140px;opacity:1;margin-left:9px}
 @media (hover:hover){#mechBtn:not(.robot):not(.busy):hover{opacity:1}#mechBtn:not(.robot):not(.busy):hover .ml{max-width:140px;opacity:1;margin-left:9px}}
 </style>
-<link rel="stylesheet" href="/assets/css/garage-phone.css">
+<link rel="stylesheet" href="/assets/css/garage-phone.css?v=8ab165a3">
 <!-- three.js r170 (MIT) served from this site: the core, plus one file with the add-ons the garage uses (built by scripts/vendor/build.sh) -->
-<script type="importmap">{"imports":{"three":"/assets/vendor/three-0.170.0.min.js",
-"three/addons/controls/OrbitControls.js":"/assets/vendor/three-addons-0.170.0.min.js","three/addons/loaders/GLTFLoader.js":"/assets/vendor/three-addons-0.170.0.min.js","three/addons/loaders/RGBELoader.js":"/assets/vendor/three-addons-0.170.0.min.js",
-"three/addons/libs/meshopt_decoder.module.js":"/assets/vendor/three-addons-0.170.0.min.js","three/addons/objects/Reflector.js":"/assets/vendor/three-addons-0.170.0.min.js","three/addons/shaders/HorizontalBlurShader.js":"/assets/vendor/three-addons-0.170.0.min.js",
-"three/addons/shaders/VerticalBlurShader.js":"/assets/vendor/three-addons-0.170.0.min.js","three/addons/postprocessing/EffectComposer.js":"/assets/vendor/three-addons-0.170.0.min.js","three/addons/postprocessing/Pass.js":"/assets/vendor/three-addons-0.170.0.min.js","three/addons/postprocessing/RenderPass.js":"/assets/vendor/three-addons-0.170.0.min.js",
-"three/addons/postprocessing/GTAOPass.js":"/assets/vendor/three-addons-0.170.0.min.js","three/addons/postprocessing/UnrealBloomPass.js":"/assets/vendor/three-addons-0.170.0.min.js","three/addons/postprocessing/OutputPass.js":"/assets/vendor/three-addons-0.170.0.min.js",
-"three/addons/utils/BufferGeometryUtils.js":"/assets/vendor/three-addons-0.170.0.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="modulepreload" href="/assets/vendor/three-0.170.0.min.js">
-<link rel="modulepreload" href="/assets/vendor/three-addons-0.170.0.min.js">
-<link rel="modulepreload" href="/assets/js/explore/brz-materials.js">
-<link rel="modulepreload" href="/assets/js/explore/mus-materials.js">
+<script type="importmap">{"imports":{
+"three":"/assets/vendor/three-0.170.0.min.js?v=08fd7545",
+"three/addons/controls/OrbitControls.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/loaders/GLTFLoader.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/loaders/RGBELoader.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/libs/meshopt_decoder.module.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/objects/Reflector.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/shaders/HorizontalBlurShader.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/shaders/VerticalBlurShader.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/postprocessing/EffectComposer.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/postprocessing/Pass.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/postprocessing/RenderPass.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/postprocessing/GTAOPass.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/postprocessing/UnrealBloomPass.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/postprocessing/OutputPass.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/utils/BufferGeometryUtils.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+"/assets/js/checkout.js":"/assets/js/checkout.js?v=fda3ca6f",
+"/assets/js/explore/bay-ui.js":"/assets/js/explore/bay-ui.js?v=0faf61d1",
+"/assets/js/explore/brz-bay.js":"/assets/js/explore/brz-bay.js?v=0360bed9",
+"/assets/js/explore/brz-cabin.js":"/assets/js/explore/brz-cabin.js?v=66a97301",
+"/assets/js/explore/brz-car.js":"/assets/js/explore/brz-car.js?v=b74645a2",
+"/assets/js/explore/brz-data.js":"/assets/js/explore/brz-data.js?v=de1ea0dd",
+"/assets/js/explore/brz-displays.js":"/assets/js/explore/brz-displays.js?v=73cfcc05",
+"/assets/js/explore/brz-explore.js":"/assets/js/explore/brz-explore.js?v=75c7ae33",
+"/assets/js/explore/brz-materials.js":"/assets/js/explore/brz-materials.js?v=aeaad768",
+"/assets/js/explore/ceiling.js":"/assets/js/explore/ceiling.js?v=85863a1d",
+"/assets/js/explore/explore.js":"/assets/js/explore/explore.js?v=649722be",
+"/assets/js/explore/hood.js":"/assets/js/explore/hood.js?v=80d1a1cf",
+"/assets/js/explore/mirrors.js":"/assets/js/explore/mirrors.js?v=dee13952",
+"/assets/js/explore/mus-bay.js":"/assets/js/explore/mus-bay.js?v=1e66a304",
+"/assets/js/explore/mus-cabin.js":"/assets/js/explore/mus-cabin.js?v=39aa3cc7",
+"/assets/js/explore/mus-car.js":"/assets/js/explore/mus-car.js?v=a1e04037",
+"/assets/js/explore/mus-data.js":"/assets/js/explore/mus-data.js?v=6b7e50ec",
+"/assets/js/explore/mus-displays.js":"/assets/js/explore/mus-displays.js?v=f35f8d19",
+"/assets/js/explore/mus-engine.js":"/assets/js/explore/mus-engine.js?v=36b6839e",
+"/assets/js/explore/mus-explore.js":"/assets/js/explore/mus-explore.js?v=ccd3270e",
+"/assets/js/explore/mus-materials.js":"/assets/js/explore/mus-materials.js?v=24dbb6b7",
+"/assets/js/explore/picker.js":"/assets/js/explore/picker.js?v=2becbb67",
+"/assets/js/explore/sounds.js":"/assets/js/explore/sounds.js?v=282a945f",
+"/assets/js/explore/ui.js":"/assets/js/explore/ui.js?v=714507bf",
+"/assets/js/garage-media.js":"/assets/js/garage-media.js?v=b1bebed7",
+"/assets/js/garage-phone.js":"/assets/js/garage-phone.js?v=0f0d6f18",
+"/assets/js/garage-sponsors.js":"/assets/js/garage-sponsors.js?v=636d4c0e",
+"/assets/js/ignition/audio.js":"/assets/js/ignition/audio.js?v=5f96e17a",
+"/assets/js/ignition/battle.js":"/assets/js/ignition/battle.js?v=d339ce90",
+"/assets/js/ignition/cars.js":"/assets/js/ignition/cars.js?v=366a5bea",
+"/assets/js/ignition/drips.js":"/assets/js/ignition/drips.js?v=8ab5b24a",
+"/assets/js/ignition/index.js":"/assets/js/ignition/index.js?v=8e3f68dc",
+"/assets/js/ignition/shake.js":"/assets/js/ignition/shake.js?v=4e6cffda",
+"/assets/js/ignition/sim.js":"/assets/js/ignition/sim.js?v=97e0336e",
+"/assets/js/ignition/ui.js":"/assets/js/ignition/ui.js?v=3902a390",
+"/assets/js/ignition/vapor.js":"/assets/js/ignition/vapor.js?v=70b306c9",
+"/assets/js/mech/abyss-choreo.js":"/assets/js/mech/abyss-choreo.js?v=7dde2ed4",
+"/assets/js/mech/abyss-parts.js":"/assets/js/mech/abyss-parts.js?v=91b50f23",
+"/assets/js/mech/abyss-rig.js":"/assets/js/mech/abyss-rig.js?v=522f0933",
+"/assets/js/mech/mech-audio.js":"/assets/js/mech/mech-audio.js?v=7ca10b5f",
+"/assets/js/mech/mech-fx.js":"/assets/js/mech/mech-fx.js?v=5d6fd7d9",
+"/assets/js/mech/mech-geo.js":"/assets/js/mech/mech-geo.js?v=ea7ecfa7",
+"/assets/js/mech/mech-mode.js":"/assets/js/mech/mech-mode.js?v=9d4ec86d",
+"/assets/js/mech/ronin-blade-choreo.js":"/assets/js/mech/ronin-blade-choreo.js?v=0f191350",
+"/assets/js/mech/ronin-blades.js":"/assets/js/mech/ronin-blades.js?v=6179b7c6",
+"/assets/js/mech/ronin-choreo.js":"/assets/js/mech/ronin-choreo.js?v=6a821b79",
+"/assets/js/mech/ronin-parts.js":"/assets/js/mech/ronin-parts.js?v=811a168a",
+"/assets/js/mech/ronin-rig.js":"/assets/js/mech/ronin-rig.js?v=77993e03",
+"/assets/js/mech/vehicle-rig.js":"/assets/js/mech/vehicle-rig.js?v=9102d8da",
+"/assets/js/mechanic/accuracy.js":"/assets/js/mechanic/accuracy.js?v=e824c9eb",
+"/assets/js/mechanic/app.js":"/assets/js/mechanic/app.js?v=a674d089",
+"/assets/js/mechanic/car3d.js":"/assets/js/mechanic/car3d.js?v=a9095ebf",
+"/assets/js/mechanic/engine3d.js":"/assets/js/mechanic/engine3d.js?v=820e917f",
+"/assets/js/mechanic/entry.js":"/assets/js/mechanic/entry.js?v=b0bbd924",
+"/assets/js/mechanic/flow.js":"/assets/js/mechanic/flow.js?v=035830fd",
+"/assets/js/mechanic/lessons.js":"/assets/js/mechanic/lessons.js?v=6605b792",
+"/assets/js/mechanic/materials.js":"/assets/js/mechanic/materials.js?v=654c1438",
+"/assets/js/mechanic/parts-data.js":"/assets/js/mechanic/parts-data.js?v=cb510e8d",
+"/assets/js/mechanic/quiz.js":"/assets/js/mechanic/quiz.js?v=e5f3f782",
+"/assets/js/mechanic/sim.js":"/assets/js/mechanic/sim.js?v=467a9426",
+"/assets/js/mechanic/sound.js":"/assets/js/mechanic/sound.js?v=84a3fa85",
+"/assets/js/mechanic/stage.js":"/assets/js/mechanic/stage.js?v=b8cae754",
+"/assets/js/mechanic/style.js":"/assets/js/mechanic/style.js?v=66911b4e",
+"/assets/js/site.js":"/assets/js/site.js?v=276bd3d3",
+"/assets/js/sponsor-core.js":"/assets/js/sponsor-core.js?v=6dffb9e7",
+"/assets/js/sponsor-manager.js":"/assets/js/sponsor-manager.js?v=365a368a",
+"/assets/js/xr/align/landmarks.js":"/assets/js/xr/align/landmarks.js?v=53884dfc",
+"/assets/js/xr/align/solver.js":"/assets/js/xr/align/solver.js?v=c547bcf8",
+"/assets/js/xr/align/track.js":"/assets/js/xr/align/track.js?v=c314b4ec",
+"/assets/js/xr/app.js":"/assets/js/xr/app.js?v=e79242cf",
+"/assets/js/xr/ar.js":"/assets/js/xr/ar.js?v=1c2c74c5",
+"/assets/js/xr/bench.js":"/assets/js/xr/bench.js?v=aaa70fdf",
+"/assets/js/xr/cars.js":"/assets/js/xr/cars.js?v=87c5ece5",
+"/assets/js/xr/diag.js":"/assets/js/xr/diag.js?v=94c2636a",
+"/assets/js/xr/entry.js":"/assets/js/xr/entry.js?v=fd487e1f",
+"/assets/js/xr/garage.js":"/assets/js/xr/garage.js?v=37c87a92",
+"/assets/js/xr/input.js":"/assets/js/xr/input.js?v=5f267336",
+"/assets/js/xr/lib/meshopt_simplifier.js":"/assets/js/xr/lib/meshopt_simplifier.js?v=c3098ee4",
+"/assets/js/xr/move.js":"/assets/js/xr/move.js?v=da7efd9e",
+"/assets/js/xr/puffs.js":"/assets/js/xr/puffs.js?v=3768ab59",
+"/assets/js/xr/quality.js":"/assets/js/xr/quality.js?v=57d8e371",
+"/assets/js/xr/replica.js":"/assets/js/xr/replica.js?v=8dc802a7",
+"/assets/js/xr/room.js":"/assets/js/xr/room.js?v=4d208e01",
+"/assets/js/xr/ui3.js":"/assets/js/xr/ui3.js?v=bea321b4"}}</script>
+<link rel="modulepreload" href="/assets/vendor/three-0.170.0.min.js?v=08fd7545">
+<link rel="modulepreload" href="/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6">
+<link rel="modulepreload" href="/assets/js/explore/brz-materials.js?v=aeaad768">
+<link rel="modulepreload" href="/assets/js/explore/mus-materials.js?v=24dbb6b7">
 </head>
 <body>
 <script>/* Runs before anything else: which car to open with, and start its download while the code is still arriving.
@@ -157,6 +253,13 @@ canvas{display:block;touch-action:none}
 })();</script>
 <div id="loader"><picture class="poster"><source media="(min-width:821px) and (min-height:481px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><source media="(orientation:landscape)" srcset="/assets/img/garage-poster-wide.webp"><img src="/assets/img/garage-poster-tall.webp" alt="" fetchpriority="high"></picture>
 <img class="lg" src="/assets/img/gb-logo.png" alt=""><h1 class="chrome">The Gear Broz Garage</h1><p class="ldsub">Two brothers. Two builds. Both yours to explore.</p><div class="bar"><i id="loadbar"></i></div><div id="loadtxt" class="hud" role="status">Opening the garage</div></div>
+<script>/* No 3D in this browser, or a download that failed: say so and offer a way on, instead of a loading bar that never ends. */
+(function () { var L = document.getElementById('loader'), T = document.getElementById('loadtxt'), done = false;
+  function fail(msg, retry) { if (done || !document.getElementById('loader')) return; done = true; L.classList.add('failed'); T.textContent = msg; var d = document.createElement('div'); d.className = 'ldgo'; d.innerHTML = (retry ? '<a href="' + location.pathname + location.search + '">Try again</a>' : '') + '<a href="/portfolio">See our work</a><a href="/">Homepage</a>'; L.appendChild(d); }
+  try { var g = document.createElement('canvas').getContext('webgl2'); if (!g) fail('This browser can’t show the 3D garage. Open this page in Safari or Chrome, or update the one you have.'); else { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } } catch (e) {}
+  addEventListener('unhandledrejection', function (e) { if (/asset |fetch|network|load/i.test(String(e.reason && e.reason.message || e.reason))) fail('The garage didn’t finish downloading. Check your connection.', true); });
+  addEventListener('error', function (e) { if (e.message) setTimeout(function () { fail('The garage couldn’t open here.', true); }, 1500); });
+})();</script>
 <script>if (window.GB_START && GB_START.car === 'brz') document.querySelectorAll('.poster source[srcset$="wide.webp"],.poster img').forEach(function (e) { var k = e.tagName === 'IMG' ? 'src' : 'srcset'; e.setAttribute(k, e.getAttribute(k).replace('poster-', 'poster-brz-')); });</script>
 <div class="vignette"></div>
 <div class="top">

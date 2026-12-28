@@ -90,7 +90,7 @@
 
   // From the homepage, fetch the garage's code and opening picture once the page is idle, so the garage opens fast. Skipped on slow or metered connections.
   if (location.pathname === '/' && 'connection' in navigator ? !navigator.connection.saveData && navigator.connection.effectiveType === '4g' : location.pathname === '/') addEventListener('load', function () { setTimeout(function () {
-    ['/assets/vendor/three-0.170.0.min.js', '/assets/vendor/three-addons-0.170.0.min.js', '/assets/img/garage-poster-tall.webp'].forEach(function (u) { if (/poster/.test(u) && innerWidth > 820) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; if (/\.js$/.test(u)) l.as = 'script'; l.crossOrigin = /\.js$/.test(u) ? 'anonymous' : null; if (!/\.js$/.test(u)) l.removeAttribute('crossorigin'); document.head.appendChild(l); });
+    ['/assets/vendor/three-0.170.0.min.js?v=08fd7545', '/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6', '/assets/img/garage-poster-tall.webp'].forEach(function (u) { if (/poster/.test(u) && innerWidth > 820) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; if (/\.js/.test(u)) l.as = 'script'; l.crossOrigin = /\.js/.test(u) ? 'anonymous' : null; if (!/\.js/.test(u)) l.removeAttribute('crossorigin'); document.head.appendChild(l); });
   }, 2500); });
 
   window.GB = { track: track, attribution: attribution, store: store, copy: copy };
