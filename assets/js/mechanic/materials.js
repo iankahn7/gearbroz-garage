@@ -14,9 +14,10 @@ export const KINDS = {
   finmat: [0x7f858b, .8, .55, 0, 0xb0b5ba, 0xb0b5ba], caliper: [0x3b3e43, .55, .45, .3, 0x9a9da2, 0x9a9da2], glass: [0x20262c, .1, .08, 0, 0x7fa6b8, 0x7fa6b8], water: [0x1fb9d6, 0, .18, 0, 0x27c9e6, 0x27c9e6], oilfill: [0xd99a17, 0, .2, 0, 0xf0b428, 0xf0b428],
 };
 
-const VARY = /* glsl */`centroid varying vec3 vE; varying vec3 vL; varying float vI;`;
+const VARY = /* glsl */`centroid varying vec3 vE; varying vec3 vL; varying float vI; flat varying vec3 vCamE;`;   // vCamE: the eye that is drawing, in engine space. Two eyes in a headset each need their own
 const CUT = /* glsl */`
-uniform vec4 uPl0, uPl1; uniform float uNP; uniform vec3 uCamE; uniform float uPaint, uGhostK; uniform float uCut, uGhost, uSel, uGrain; uniform vec3 uHi, uCapA, uCapB; uniform mat3 uE2W;
+#define uCamE vCamE
+uniform vec4 uPl0, uPl1; uniform float uNP; uniform float uPaint, uGhostK; uniform float uCut, uGhost, uSel, uGrain; uniform vec3 uHi, uCapA, uCapB; uniform mat3 uE2W;
 bool gCap; vec3 gCapP, gCapN; float gCov, gBehind;
 void sectionCut() { gCap = false; gCov = 1.; gBehind = 0.; if (uCut < .5 || uNP < .5) return;
   float d0 = dot(uPl0.xyz, vE) + uPl0.w, d1 = uNP > 1.5 ? dot(uPl1.xyz, vE) + uPl1.w : 1e4, d = min(d0, d1); float w = max(fwidth(d), 1e-4); gCov = clamp(.5 - d / w, 0., 1.); if (gCov < .02) discard; gBehind = -d;
@@ -34,7 +35,7 @@ function patch(sh) {
     #ifdef USE_INSTANCING
       wE = instanceMatrix * wE; vI = float(gl_InstanceID);
     #endif
-    vE = (uW2E * modelMatrix * wE).xyz; vL = position;`);
+    vE = (uW2E * modelMatrix * wE).xyz; vL = position; vCamE = (uW2E * vec4(cameraPosition, 1.)).xyz;`);
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${VARY}\n${CUT}\n${NOISE}`)
     .replace('#include <clipping_planes_fragment>', `sectionCut();`)
     .replace('#include <color_fragment>', `#include <color_fragment>
@@ -60,14 +61,16 @@ function patch(sh) {
 export function makeMaterial(kind, shared, { mobile = false } = {}) {
   const k = KINDS[kind] || KINDS.steel, m = new THREE.MeshStandardMaterial({ color: k[0], metalness: k[1], roughness: k[2], side: THREE.FrontSide, envMapIntensity: 1 }); m.forceSinglePass = true;
   m.userData.u = { ...shared, uCut: { value: 1 }, uGhost: { value: 0 }, uSel: { value: -1 }, uGrain: { value: mobile ? 0 : k[3] }, uHi: { value: new THREE.Color(0, 0, 0) }, uCapA: { value: new THREE.Color(k[4]) }, uCapB: { value: new THREE.Color(k[5]) } };
-  m.alphaToCoverage = true; m.onBeforeCompile = patch; m.customProgramCacheKey = () => 'gb-mechanic-1'; if (kind === 'water' || kind === 'oilfill') { m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -2; } return m;
+  m.alphaToCoverage = true; m.onBeforeCompile = patch; m.customProgramCacheKey = () => 'gb-mechanic-2'; if (kind === 'water' || kind === 'oilfill') { m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -2; } return m;
 }
 
 // Burning, compressed and fresh gas. Same closed-solid trick, so a section shows the charge filling the cylinder up to the cut
 export function gasMaterial(shared) {
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...shared, uGasCut: { value: 1 }, uTime: { value: 0 }, uAll: { value: 1 } },
-    vertexShader: `attribute vec4 iCol; attribute vec3 iPlug; attribute vec3 iFl; varying vec4 vC; varying vec3 vP, vF, vN, vV; centroid varying vec3 vE; uniform mat4 uW2E; void main() { vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.); vE = (uW2E * w).xyz; vC = iCol; vP = iPlug; vF = iFl; vec4 mv = viewMatrix * w; vV = -mv.xyz; vN = normalize((viewMatrix * vec4(mat3(modelMatrix) * (mat3(instanceMatrix) * normal), 0.)).xyz); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying vec4 vC; varying vec3 vP, vF, vN, vV; centroid varying vec3 vE; uniform vec4 uPl0, uPl1; uniform float uNP, uTime, uAll; uniform vec3 uCamE; ${NOISE}
+    vertexShader: `attribute vec4 iCol; attribute vec3 iPlug; attribute vec3 iFl; varying vec4 vC; varying vec3 vP, vF, vN, vV; centroid varying vec3 vE; flat varying vec3 vCamE; uniform mat4 uW2E; void main() { vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.); vE = (uW2E * w).xyz; vCamE = (uW2E * vec4(cameraPosition, 1.)).xyz; vC = iCol; vP = iPlug; vF = iFl; vec4 mv = viewMatrix * w; vV = -mv.xyz; vN = normalize((viewMatrix * vec4(mat3(modelMatrix) * (mat3(instanceMatrix) * normal), 0.)).xyz); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec4 vC; varying vec3 vP, vF, vN, vV; centroid varying vec3 vE; flat varying vec3 vCamE; uniform vec4 uPl0, uPl1; uniform float uNP, uTime, uAll;
+#define uCamE vCamE
+${NOISE}
       vec4 burn(vec3 p) { float r = distance(p, vP), e = vF.x, n = vn(p * .11 + vec3(0., uTime * .6, 0.)) - .5, edge = e + n * e * .22, k = 1. - smoothstep(edge - 7., edge + 2., r); vec3 hot = mix(vec3(1., .20, .02), vec3(1., .56, .10), clamp(1. - r / max(e, 1.), 0., 1.)); vec3 c = mix(vC.rgb, hot * (.62 + vF.y * .75), k * step(.5, e)); float rim = step(.5, e) * exp(-pow((r - edge) / 3.2, 2.)) * vF.z; return vec4(c + vec3(1., .50, .12) * rim * 1.1, mix(vC.a, max(vC.a, .55 + .40 * vF.y), k * step(.5, e))); }
       void main() { float d0 = dot(uPl0.xyz, vE) + uPl0.w, d1 = uNP > 1.5 ? dot(uPl1.xyz, vE) + uPl1.w : 1e4; bool cut = uNP > .5; if (cut && min(d0, d1) > 0.) discard; vec3 p = vE; float a; 
         if (!gl_FrontFacing) { if (!cut) discard; float c0 = dot(uPl0.xyz, uCamE) + uPl0.w, c1 = uNP > 1.5 ? dot(uPl1.xyz, uCamE) + uPl1.w : 1e4, t = 2.; if (d0 < 0. && c0 > 0.) t = c0 / (c0 - d0); if (uNP > 1.5 && d1 < 0. && c1 > 0.) t = min(t, c1 / (c1 - d1)); if (t >= 1.) discard; p = mix(uCamE, vE, t); a = 1.; }

@@ -12,8 +12,11 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b)
 const SLOT = { mustang: 2.35, brz: -2.35 }, HOME = [5.35, 0], wait = (f, ms) => new Promise(r => { const t0 = performance.now(), k = setInterval(() => { if (f() || performance.now() - t0 > ms) { clearInterval(k); r(!!f()); } }, 60); });
 
 // loads whatever part of the two cars the page had not needed yet, then builds their headset versions. Shared with AR
-export async function readyCar(X, id, step = () => {}) {
-  const G = X.G; if (id === 'brz') { if (!G.brz) await G.xr.brz(); if (!G.brz) throw new Error('The BRZ did not load'); if (!G.brz.explorer) { G.brz.mode('brz'); G.brz.suspend(true); } await G.brz.ensure(); }
+export async function readyCar(X, id, step = () => {}, { shell = false } = {}) {
+  const G = X.G; if (id === 'brz') { if (!G.brz) await G.xr.brz(); if (!G.brz) throw new Error('The BRZ did not load'); }
+  // mixed reality needs the outer shell only: the real car brings its own cabin
+  if (shell) { const A = G[id === 'brz' ? 'brz' : 'mus'], root = G.CARS[id], s = await slim(id, root, null, { only: ['shut'], onStep: step }); return { id, A, car: A.car, cfg: A.cfg, root, body: root.children[0], slim: s, spec: SPEC[id] }; }
+  if (id === 'brz') { if (!G.brz.explorer) { G.brz.mode('brz'); G.brz.suspend(true); } await G.brz.ensure(); }
   const A = G[id === 'brz' ? 'brz' : 'mus'], hood = A.explorer?.hood; step(.15); if (hood && !hood.ready) await Promise.race([hood.load(), new Promise(r => setTimeout(r, 25000))]); step(.4); try { G.ign?.SH[id].prepare(); } catch (e) {}
   if (A.explorer && !A.explorer.cab && A.cab) A.explorer.attach?.(A.cab); if (!A.cab.group.parent) A.car.attach(A.cab);
   const root = G.CARS[id]; root.visible = true; hood?.snap(0); const s = await slim(id, root, A.cab, { hide: A.cfg.bay?.hide, bay: hood?.bay, onStep: k => step(.4 + .6 * k) }); return { id, A, car: A.car, cfg: A.cfg, cab: A.cab, hood, root, body: root.children[0], slim: s, spec: SPEC[id] }; }
@@ -107,14 +110,17 @@ export async function create(X) {
   function palm(dt) { const h = I.H[set.left ? 'right' : 'left']; let want = false; if (h.tracked && h.kind === 'hand' && h.jointsOk) { tmp.copy(head.p).sub(h.wrist.p).normalize(); want = tmp.dot(h.palmN) > (wrist.shown ? .45 : .68) && !h.sel && !h.hold; } palmK = clamp(palmK + (want ? dt : -dt * 1.6), 0, .25); if (palmK > .16 && !wrist.shown) wrist.show(true); if (palmK <= .02 && wrist.shown) wrist.show(false); if (wrist.shown) { tmp.set(set.left ? -.11 : .11, .02, -.03).applyQuaternion(h.wrist.q).add(h.wrist.p); wrist.place(tmp); } }
 
   /* ================= mechanic mode ================= */
-  A.mechanic = async id => { if (mech) return; const c = cars[id]; if (M.seat) { stepOut(); await new Promise(r => setTimeout(r, 420)); } menuP.show(false); A.shutCard(); intro.show(false); mech = { id, loading: true }; const { createBench } = await import('/assets/js/xr/bench.js'); if (gone) return; try { mech = await createBench(X, { id, c, at: 'vr', z: SLOT[id], onClose: () => { mech = null; for (const k in cars) cars[k].root.visible = true; dirtyShadow = true; } }); if (gone) mech.dispose(); } catch (e) { X.note('mechanic', e); mech = null; } }; A.mechOut = () => mech?.close?.();
+  A.mechanic = async id => { if (mech) return; const c = cars[id]; if (E(id).alive) G.ign.stop(id); if (M.seat) { stepOut(); await new Promise(r => setTimeout(r, 420)); } menuP.show(false); A.shutCard(); intro.show(false); c.hood?.snap(0); for (const q of ['L', 'R']) c.car.setDoor(q, false); mech = { id, loading: true }; const z = SLOT[id], x = c.root.position.x, veh = new THREE.Group(); let rep = null;
+    try { const [{ createBench }, { createReplica }] = await Promise.all([import('/assets/js/xr/bench.js'), import('/assets/js/xr/replica.js')]); if (gone) return; veh.position.set(x, 0, z); X.world.add(veh); rep = createReplica(c, { lines: false }); veh.add(rep.group); rep.U.uA.value = 0; const spot = { p: V(x + 3.55, .52, z), yaw: 0 };
+      const done = () => { rep.dispose(); veh.removeFromParent(); mech = null; c.root.visible = true; X.blocks = X.blocks.filter(b => !b.bench); dirtyShadow = true; near(); }; const b = await createBench(X, { id, veh, replica: rep, spot, start: 'bench', onClose: done }); if (gone) { b.dispose(); return; } mech = b; c.root.visible = false; X.blocks.push({ x: spot.p.x, z, hx: .62, hz: .62, bench: true }); M.dip(() => { M.stand(spot.p.x + 1.35, z, Math.PI / 2); b.arrange(); }); G.track?.('xr_mechanic', { car: id }); }
+    catch (e) { X.note('mechanic', e); rep?.dispose(); veh.removeFromParent(); mech = null; c.root.visible = true; } }; A.mechOut = () => mech?.close?.();
 
   /* ================= every frame ================= */
   const box = b => { const dx = Math.max(0, Math.abs(head.p.x - b.x) - b.hx), dz = Math.max(0, Math.abs(head.p.z - b.z) - b.hz); return Math.hypot(dx, dz); }; let lodT = 0, shT = 0, bayKey = '';
   function update(dt, now) { if (gone) return; const off = I.H[set.left ? 'right' : 'left'], main = I.H[set.left ? 'left' : 'right']; if (prog >= 1 && (off.aDown || main.bDown)) A.menu(); M.update(dt); palm(dt); if (prog < 1) { return; }
     rev = clamp(rev + (revHold ? dt * 1.6 : -dt * 3), 0, .62); for (const id in cars) X.pedals[id] = Math.max(id === cur && revHold | rev > 0 ? rev : 0, M.seat?.id === id && M.seat.q === 'L' && E(id).fired ? X.pedal : 0);
     G.camera.position.copy(head.p); G.camera.quaternion.copy(head.q); G.camera.updateMatrixWorld();
-    if (!mech?.sound) G.ign.headset(now, dt * 1000, { p: head.p, f: head.f, u: UP, pedal: X.pedals, seat: X.seat, still: false });
+    G.ign.headset(now, dt * 1000, { p: head.p, f: head.f, u: UP, pedal: X.pedals, seat: X.seat, still: !!mech, dry: !!mech });
     for (const id in cars) { const c = cars[id]; c.car.tick(now, dt); c.hood?.step(dt); const w = c.swing; if (w) { const D = c.car.D[w.q]; D.ang = w.a; D.v = 0; D.node.quaternion.setFromAxisAngle(UP, D.sg * w.a); } const j = c.body.userData.jamb; if (j?.uJi) { c.root.updateWorldMatrix(true, false); j.uJi.value.copy(c.root.matrixWorld).invert(); } }
     G.mus.applyNight(G.mus.car.nightK || 0); room.tick(); puffs.light(clamp(room.U.uK.value, .25, 1)); puffs.tick(G.ign.V.puffs);
     for (const t of live) if (!t.when || t.hot || t.when(main) || t.when(off)) t.sync();
