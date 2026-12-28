@@ -569,6 +569,7 @@ addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !e.me
   // Ian's Mustang: opening doors, the full cabin and its controls, once the first view is up
   import('/assets/js/explore/mus-explore.js').then(m => m.init(window.GBG)).then(a => { GBG.mus = a; a.mode(mode); a.car.lights(lightsOn); if (mechOn || mechStarting) a.suspend(true); }).catch(e => console.warn('[mustang]', e));
   import('/assets/js/mechanic/entry.js').then(m => m.init(window.GBG)).catch(e => console.warn('[mechanic]', e));
+  import('/assets/js/garage-media.js').then(m => { GBG.media = m.init(window.GBG); }).catch(e => console.warn('[media]', e));
   import('/assets/js/garage-sponsors.js').then(m => m.init(window.GBG)).catch(e => console.warn('[sponsors]', e));
 })();
 
