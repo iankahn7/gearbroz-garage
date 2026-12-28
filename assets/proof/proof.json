@@ -1,0 +1,4 @@
+{
+  "about": "Analytics screenshots for the portfolio page. Add an item for each approved image and it appears under the growth section. Example item: { \"image\": \"/assets/proof/followers-2026.webp\", \"alt\": \"Instagram follower count, February to December 2026\", \"caption\": \"Instagram Insights, Dec 2026\" }",
+  "items": []
+}

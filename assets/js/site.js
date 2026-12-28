@@ -62,7 +62,7 @@
 
   // Carry ?source= through internal sales links so direct Muse links keep attribution in the URL too.
   var src = q.get('source');
-  if (src) document.querySelectorAll('a[href*="/partners"],a[href*="/checkout"],a[href*="/consulting"]').forEach(function (a) {
+  if (src) document.querySelectorAll('a[href*="/partners"],a[href*="/checkout"],a[href*="/consulting"],a[href*="/portfolio"]').forEach(function (a) {
     try { var u = new URL(a.href, location.href); if (u.origin === location.origin && !u.searchParams.has('source')) { u.searchParams.set('source', src); a.href = u.toString(); } } catch (e) {}
   });
 
