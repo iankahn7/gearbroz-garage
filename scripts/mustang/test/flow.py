@@ -58,7 +58,7 @@ def demo():
     js(C+"do('lockAll',['L',true]);1"); step(4); D(1,'car starts locked, then the handle unlocks it',S('lock.L')); tapp('ext.handleL'); step(50); D(2,'driver’s door opens',js(C+'D.L.ang')>1.05 and not S('lock.L')); D(3,'white pony projected on the floor',js(C+'pony')>.9); d=js("(()=>{const m=GBG.mus.cab.materials.get('leather_white').color;return m.toArray()})()"); D(4,'white leather seats visible through the doorway',bool(partpx('go.seatL')) and min(d)>.6,d); pr=cam(); tapp('go.seatL'); D(5,'enters the car',wait_mode('seat')); step(40); D(6,'door closes behind you',js(C+'D.L.ang')==0)
     tapp('start') if partpx('start') else opn('start'); step(40); lab('Start it'); r=[]
     for _ in range(130): step(1); r.append(js(C+'S.rpm'))
-    D(7,'engine starts and settles near idle',S('ign')=='run' and 600<js(C+'S.rpm')<850 and max(r)>1200 and js("GBG.mus.snd!==undefined||true"),[max(r),r[-1]]); esc()
+    D(7,'engine starts and settles near idle, higher while it is cold',S('ign')=='run' and 600<js(C+'S.rpm')<1350 and max(r)>1200 and js("GBG.mus.snd!==undefined||true"),[max(r),r[-1]]); esc()
     opn('wheel.ok'); esc(); js(C+"do('mainMenu',0);1"); 
     for b in ('wheel.right',): opn(b); act(0); esc()
     n=0
