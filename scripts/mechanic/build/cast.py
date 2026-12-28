@@ -26,7 +26,7 @@ def block(s):
     else:
         solid+= [cbox((X0,-88,-76),(X1,94,76),9),cbox((X0,-98,-92),(X1,-84,92),2)]+[box((x-3,-86,-80),(x+3,92,80)) for x in(-85,-28,28,85)]
         R=74.; hw=20.4
-        for p in S['pins']: x=p['x']; cut.append(cyl((x-hw,0,0),(x+hw,0,0),R,None,64)); cut.append(box((x-hw,-101,-56),(x+hw,-40,56))); cut.append(cyl((x-12.5,0,0),(x+12.5,0,0),86.5,None,64))
+        for p in S['pins']: x=p['x']; cut.append(cyl((x-hw,0,0),(x+hw,0,0),R,None,64)); cut.append(box((x-hw,-101,-56),(x+hw,-40,56))); cut.append(cyl((x-12.5,0,0),(x+12.5,0,0),88.6,None,72))
         for m in ms: cut+=[cyl((m-14,0,0),(m+14,0,0),Rm,None,56)]
         s.gal=[(78.,50.),(78.,-50.)]
         for y,z in s.gal: cut.append(cyl((X0-1,y,z),(X1+1,y,z),5.5,None,18)); cut+=[cyl((m,y,z),V(m,0,0)+nrm(V(0,y,z))*(Rm-2),2.8,None,12) for m in ms]

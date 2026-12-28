@@ -46,7 +46,7 @@ class Eng:
         big=cyl((-h,0,0),(h,0,0),OB,None,56)+U([cbox((-h+1.5,sg*(ro+1)-(0 if sg>0 else 12),-20),(h-1.5,sg*(ro+1)+(12 if sg>0 else 0),20),2) for sg in(-1,1)]); wr=S['wristDia']/2; small=cyl((-h+1,0,L),(h-1,0,L),wr+6.,None,44); bt=8.6 if v8 else 8.
         beam=M.hull(cbox((-bt/1.,-17,24),(bt/1.,17,30),1)+cbox((-bt*.86,-11.5,L-14),(bt*.86,11.5,L-8),1)); pk=M.hull(cbox((0,-9.5,46),(9,9.5,50),1)+cbox((0,-6,L-26),(8,6,L-22),1)); beam=beam-pk.translate((2.4,0,0))-pk.mirror((1,0,0)).translate((-2.4,0,0))
         r=U(big,small,beam)-cyl((-h-1,0,0),(h+1,0,0),ro,None,56)-cyl((-h-1,0,L),(h+1,0,L),wr+1.3,None,36)-cyl((0,0,L+wr),(0,0,L+30),1.8,None,10); tilt=0 if v8 else 45   # FA: the big end is split on the diagonal
-        n=V(0,sin(rad(tilt)),cos(rad(tilt))); up=r.trim_by_plane(tuple(n),.05); dn=r.trim_by_plane(tuple(-n),.05); q=V(0,cos(rad(tilt)),-sin(rad(tilt))); B=[bolt(q*sg*(ro+6.2)-n*(20 if v8 else 19),-n,4.2,34 if v8 else 30,6.2,6) for sg in(-1,1)]
+        n=V(0,sin(rad(tilt)),cos(rad(tilt))); up=r.trim_by_plane(tuple(n),.05); dn=r.trim_by_plane(tuple(-n),.05); q=V(0,cos(rad(tilt)),-sin(rad(tilt))); B=[bolt(q*sg*(ro+6.2)-n*(20 if v8 else 16.2),-n,4.2,34 if v8 else 27,6.2,6 if v8 else 4.6) for sg in(-1,1)]
         s.add('rod',up,'forgedlight',inst='rod'); s.add('rodcap',dn-U(B),'forgedlight',inst='rod'); s.add('rodbolts',U(B),'steel',inst='rod'); s.add('rodbearing',ring((-h+1,0,0),(h-1,0,0),ro-.05,rb+.3,48),'bearing',inst='rod'); s.add('rodbush',ring((-h+1,0,L),(h-1,0,L),wr+1.25,wr+.08,36),'bronze',inst='rod')
     def piston(s):
         S=s.spec; v8=s.v8; R=S['bore']/2-.35; ch=s.ch; wr=S['wristDia']/2; sk=20.; top=ch
