@@ -17,7 +17,7 @@ export function createShake(G, id, E, { calm = false } = {}) {
   const spring = (s, hz, z, drive, dt) => { const w = 6.2832 * hz, n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; for (let i = 0; i < n; i++) { s.v += (-w * w * s.x - 2 * z * w * s.v + w * w * drive) * h; s.x += s.v * h; } };
   const V = new THREE.Vector3(), out = { engine: 0, body: 0, tip: 0, lift: 0 };
   function rest() { if (!on) return; on = false; root.rotation.x = 0; for (const s of still) { s.o.matrix.copy(s.m); s.o.matrixAutoUpdate = s.auto; s.o.matrixWorldNeedsUpdate = true; } for (const t of tips) t.o.position.copy(t.p); const h = hoodN; if (h) { h.node.rotation.z = h.angle * D2R; const U = h.mats?.U; if (U?.uShk) U.uShk.value.set(0, 0); } B.x = B.v = N.x = N.v = 0; }
-  return { out, rest, get active() { return on; },
+  return { out, rest, prepare: () => { if (!made && !calm) make(); }, get active() { return on; },
     step(dt, hood) { hoodN = hood || null; if (calm) return; const live = E.turning, moving = Math.abs(B.x) + Math.abs(N.x) > .0004 || Math.abs(B.v) + Math.abs(N.v) > .004; if (!live && !moving) return rest(); if (!made) make(); on = true; dt = Math.min(dt, .05); const r = Math.max(E.rpm, 1), th = E.th * D2R, cr = E.state === 'crank' || E.state === 'stopping' || r < 420;
       // torque reaction, in shares of a full-throttle stab. Turning the starter, each compression rocks it
       const tq = clamp(E.accel / 9000, -1, 1.25), kick = cr && live ? .34 * M.crank * Math.sin(th * (id === 'brz' ? 1 : 2)) * clamp(r / 160, 0, 1) : 0, near = Math.pow(clamp(E.spec.idle / r, 0, 1.3), 1.5) * (E.fired ? 1 : 0) * (1 + .5 * E.coldness);

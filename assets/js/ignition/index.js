@@ -23,7 +23,7 @@ export function init(G) {
 
   /* ================= the button ================= */
   // everything that can be ready before the first press is: the sounds that open a start, the noise and the shader
-  let primed = {}; function prime(id) { if (primed[id]) return; primed[id] = true; const go = () => { V.prepare(); A.load(id, 0).catch(() => { primed[id] = false; }); }; (window.requestIdleCallback || (f => setTimeout(f, 200)))(go, { timeout: 4000 }); }
+  let primed = {}; function prime(id) { if (primed[id]) return; primed[id] = true; const go = () => { V.prepare(); if (G.CARS[id].visible) SH[id].prepare(); A.load(id, 0).catch(() => { primed[id] = false; }); }; (window.requestIdleCallback || (f => setTimeout(f, 200)))(go, { timeout: 4000 }); }
   function press(id) { A.unlock(); prime(id); A.press(id); navigator.vibrate?.(9); }
   async function start(id, opt = {}) { const e = E[id]; if (e.fired || e.state === 'key' || e.state === 'crank') return false; A.unlock(); V.prepare(); if (!A.ready(id)) { const k = ++arm; busy = id; await Promise.race([A.load(id, 0).catch(() => {}), new Promise(r => setTimeout(r, 4500))]); if (k !== arm) return false; busy = ''; } if (!opt.any && G.getMode() !== id && G.getMode() !== 'both') return false; A.load(id, 1).catch(() => {}); return e.start(opt); }
   const stop = id => { arm++; busy = ''; E[id].stop(); if (E[id].kind) track('engine_stop', { car: id }); };
