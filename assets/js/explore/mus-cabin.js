@@ -93,6 +93,10 @@ export async function load(G, { quality = 1 } = {}) {
   const pick = [];
   cabin.traverse(o => { if (!o.isMesh) return; const g = o.geometry; if (g.attributes.color) { g.setAttribute('cabinLight', g.attributes.color); g.deleteAttribute('color'); }
     o.material = material(o.material); o.userData.car = o.userData.cabin = true; o.castShadow = o.receiveShadow = false; o.layers.set(CABIN_LAYER); o.updateMatrix(); o.matrixAutoUpdate = false; if (o.material.transparent) o.renderOrder = o.material === own.lens || o.material.name === 'cabin_lens' ? -1 : o.material.name === 'cabin_tell' ? -1.5 : -2; pick.push(o); });
+  // the front corners of the footwell carpet reached past the bulkhead: tuck them back under it, out of sight from the seats and from the engine bay
+  { const v = new THREE.Vector3(), i = new THREE.Matrix4(); cabin.updateMatrixWorld(true);
+    cabin.traverse(o => { if (!o.isMesh || !/carpet/.test(o.material.name)) return; const P = o.geometry.attributes.position; i.copy(o.matrixWorld).invert();
+      for (let k = 0; k < P.count; k++) { v.fromBufferAttribute(P, k).applyMatrix4(o.matrixWorld); if (v.x > .79 && v.y > .78 && Math.abs(v.z) > .55) { v.y = .78; v.applyMatrix4(i); P.setXYZ(k, v.x, v.y, v.z); P.needsUpdate = true; } } }); }
   for (const [n, d] of Object.entries(meta.nodes)) if (N[n]) N[n].userData.axis = d.axis && new THREE.Vector3().fromArray(d.axis).normalize();
 
   /* ---- belts across the seats, shown while buckled: a strap laid along points measured on the seat surface ---- */

@@ -18,7 +18,7 @@ export const BAY = {
     { id: 'boxer', name: 'Boxer detail', p: [1.60, 1.12, -.12], t: [1.16, .76, .0], f: 34, tall: { p: [1.68, 1.22, -.12], f: 48 } },
     { id: 'under', name: 'Hood underside', p: [2.62, .92, -.40], t: [1.20, 1.26, 0], f: 46, tall: { p: [3.05, .92, -.40], f: 60 } } ],
   parts: {
-    engine: { name: '2.4L FA24D boxer', kind: 'Factory engine', type: 'stock', at: [1.150, .815, .0], n: [.3, 1, 0], view: { p: [1.60, 1.12, -.12], t: [1.16, .76, .0], f: 34 },
+    engine: { name: '2.4L FA24D boxer', kind: 'Factory engine', type: 'stock', at: [1.258, .792, .0], n: [.3, 1, 0], view: { p: [1.60, 1.12, -.12], t: [1.16, .76, .0], f: 34 },
       text: 'A flat-four: two cylinders lie on each side and punch outward, away from each other. That keeps the engine low and the weight close to the road.', more: 'It has no turbo. D-4S on the cover means it can inject fuel both into the intake ports and straight into the cylinders.', rows: [['Displacement', '2.4 liters (2,387 cc)'], ['Factory rating', '228 hp, 184 lb-ft'], ['Compression', '12.5 to 1']], mod: mod() },
     manifold: { name: 'Intake manifold', kind: 'Factory part', type: 'stock', at: [1.150, .790, .205], n: [.1, 1, .3], view: { p: [1.62, 1.20, .62], t: [1.16, .73, .12], f: 36 },
       text: 'Four curved runners, one per cylinder. They carry air from the center chamber out and down to the cylinder heads on each side.', more: 'The matching pairs left and right show the boxer layout better than anything else in the bay.', rows: [['Runners', 'Four, two each side']], mod: mod() },

@@ -1,6 +1,6 @@
 // Engine bay inspection: camera presets, component markers and the information card. No car knowledge in here.
 const CSS = `
-.gb-bay{display:none}.gb-bay.on{display:block}
+.gb-bay{display:none}.gb-bay.on{display:block}.gb-bay.lv .ttl,.gb-bay.lv .pr,.gb-bay.lv [data-a=out],.gb-bay.lv .gb-mk{display:none}
 .gx-bay .brand,.gx-bay .select,.gx-bay .spec,.gx-bay .credits,.gx-bay #mechBtn,.gx-bay #hots,.gx-bay .gx-bar,.gx-bay .sp-back,.gx-bay .gx-top{opacity:0!important;pointer-events:none!important;visibility:hidden}
 .gb-bay .tb{position:fixed;top:0;left:0;z-index:7;display:flex;gap:6px;padding:max(16px,env(safe-area-inset-top)) 0 0 max(18px,env(safe-area-inset-left))}
 .gb-bay .ttl{position:fixed;left:max(20px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 58px);z-index:5;pointer-events:none;text-shadow:0 2px 14px #000}.gb-bay .ttl small{display:block;font-family:var(--hud);font-weight:600;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:#9fb0c8}.gb-bay .ttl b{font-family:var(--display);font-style:italic;font-weight:800;font-size:2.1rem;line-height:.95;text-transform:uppercase;color:#fff}
@@ -36,7 +36,9 @@ export function createBayUI(def, H) {
     sel = id; back = from || null; card.classList.add('on'); for (const k in marks) marks[k].el.classList.toggle('sel', k === id); if (from?.matches?.(':focus-visible')) card.focus({ preventScroll: true }); }
   function close() { if (!sel) return false; marks[sel].el.classList.remove('sel'); sel = null; card.classList.remove('on'); if (card.contains(document.activeElement)) (back && document.contains(back) ? back.focus({ preventScroll: true }) : document.activeElement.blur()); back = null; return true; }
   return { root, card, marks, open, close, get sel() { return sel; },
-    show(v) { root.classList.toggle('on', v); document.body.classList.toggle('gx-bay', v); if (!v) close(); },
+    show(v) { root.classList.toggle('on', v); document.body.classList.toggle('gx-bay', v); if (root.classList.contains('lv')) this.leave(false); if (!v) close(); },
+    // the hood is on its way down and the camera is on its way out: only one button stays, and it opens the hood again
+    leave(v) { root.classList.toggle('lv', v); $('[data-a=shut] span').textContent = v ? 'Open hood' : 'Close hood'; if (v) close(); }, get leaving() { return root.classList.contains('lv'); },
     view(id) { root.querySelectorAll('.pr button').forEach(b => { const v = b.dataset.v === id; b.setAttribute('aria-pressed', v); if (v && innerWidth <= 820) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }); },
     // keep labels on screen and off each other
     place(list, vis) { const used = []; for (const q of list) { const m = marks[q.id], e = m.el, ok = vis && q.ok; e.classList.toggle('in', ok); e.classList.toggle('dim', !ok); e.tabIndex = ok ? 0 : -1; if (!ok) continue; const w = m.w ||= e.lastChild.offsetWidth + 22, left = q.x + w > innerWidth - 14 || (m.l && q.x + w > innerWidth - 60); if (left !== m.l) { m.l = left; e.classList.toggle('l', left); } let y = q.y; const x0 = left ? q.x - w : q.x - 13, x1 = left ? q.x + 13 : q.x + w; for (const u of used) if (x0 < u[1] && x1 > u[0] && Math.abs(y - u[2]) < 28) y = u[2] + (y >= u[2] ? 28 : -28); used.push([x0, x1, y]); e.style.transform = `translate(${(left ? q.x : q.x).toFixed(1)}px,${y.toFixed(1)}px)${left ? ' translateX(-100%)' : ''}`; } },

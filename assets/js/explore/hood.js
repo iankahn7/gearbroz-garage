@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), D2R = Math.PI / 180, io = t => t * t * (3 - 2 * t), soft = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out = t => 1 - (1 - t) * (1 - t);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), D2R = Math.PI / 180, io = t => t * t * (3 - 2 * t), soft = t => t * t * t * (t * (6 * t - 15) + 10), out = t => 1 - (1 - t) * (1 - t);
 const LAYER = 1;   // seen by the visitor's camera, skipped by the floor mirror
 const S = { pop: .075, up: .70, rod0: .66, rod1: .885 };   // where along the movement each stage begins and ends
 
@@ -23,17 +23,17 @@ export function bayMaterials(G, meta, tex, paint) {
     vec3 bN = inverseTransformDirection(geometryNormal, viewMatrix), bR = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix); float bNV = saturate(dot(geometryNormal, geometryViewDir)), bRo = material.roughness;
     float bAo = clamp(occ * 1.25, 0., 1.), so = saturate(pow(bNV + bAo, exp2(-16. * bRo - 1.)) - 1. + bAo);
     // polished parts mirror the dark liner of the raised hood, the light frame on the ceiling and a dark floor, not an open studio
-    vec3 bp = vWp - uAt; float bs = .03 + bRo * .55; vec3 hn = vec3(uHinge.z, -uHinge.w, 0.); float hd = dot(hn, bR), ht = -dot(bp - vec3(uHinge.xy, 0.), hn) / (hd > 0. ? max(hd, 1e-3) : min(hd, -1e-3)); vec3 hp = bp + bR * ht - vec3(uHinge.xy, 0.); float hu = dot(hp.xy, vec2(uHinge.w, uHinge.z)), hs = bs * max(ht, .1);
+    vec3 bp = vWp - uAt; float bs = .03 + bRo * (.55 + .75 * bRo); vec3 hn = vec3(uHinge.z, -uHinge.w, 0.); float hd = dot(hn, bR), ht = -dot(bp - vec3(uHinge.xy, 0.), hn) / (hd > 0. ? max(hd, 1e-3) : min(hd, -1e-3)); vec3 hp = bp + bR * ht - vec3(uHinge.xy, 0.); float hu = dot(hp.xy, vec2(uHinge.w, uHinge.z)), hs = bs * max(ht, .1);
     float hood = step(1e-3, ht) * smoothstep(-hs, hs, hu + .02) * (1. - smoothstep(uSpan.x - hs, uSpan.x + hs, hu)) * (1. - smoothstep(uSpan.y - hs, uSpan.y + hs, abs(hp.z)));
     float fl = smoothstep(-.12 - bs, .14 + bs, bR.y); vec3 spec = reflectedLight.indirectSpecular * so * mix(.10, 1., fl) * (1. - .90 * hood) * .80;
     float ct = (5.4 - vWp.y) / max(bR.y, .02); vec2 cq = vWp.xz + bR.xz * ct; float cw = .10 + bs * 5., cb = cq.y - clamp(floor(cq.y / 1.25 + .5), -3., 3.) * 1.25, ce = .3 + bs * min(ct, 12.);
     float up = smoothstep(.02, .25, bR.y), pane = smoothstep(6.3 + ce, 6.3 - ce, abs(cq.x)) * smoothstep(4. + ce, 4. - ce, abs(cq.y)) * up, bars = mix(exp(-cb * cb / (cw * cw)), 1.4 * cw, smoothstep(.35, .75, cw)) * (.16 / (.06 + cw)) * smoothstep(6.6, 5.4, abs(cq.x)) * up;
-    vec3 bF = EnvironmentBRDF(geometryNormal, geometryViewDir, material.specularColor, material.specularF90, bRo); spec += bF * uSky * (bars * 3.0 * so * (1. - hood) + bE * mix(.35, 1., fl) * (1.0 + 3.6 * pane * (1. - .85 * hood)));
+    vec3 bF = EnvironmentBRDF(geometryNormal, geometryViewDir, material.specularColor, material.specularF90, bRo); spec += bF * uSky * (bars * 3.0 * so * (1. - hood) + bE * mix(.35, 1., fl) * (1.0 + mix(3.9, 2.6, smoothstep(.25, .6, bRo)) * pane * (1. - .85 * hood)));
     reflectedLight.indirectSpecular = spec;
     #ifdef USE_CLEARCOAT
       vec3 cR = inverseTransformDirection(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix); clearcoatSpecularIndirect *= so * mix(.08, 1., smoothstep(-.15, .15, cR.y)) * (1. - .92 * hood) * .85; clearcoatSpecularIndirect += vec3((.045 * bars + .022 * pane) * so * (1. - .9 * hood) * uSky);
     #endif
-    if (uHk > 0. && abs(vPid - uHi) < .5) { float f = 1. - bNV; totalEmissiveRadiance += vec3(.05, .26, .60) * uHk * (.045 + .42 * f * f); }`;
+    if (uHk > 0. && abs(vPid - uHi) < .5) { float f = 1. - bNV; totalEmissiveRadiance += vec3(.07, .25, .50) * uHk * (.022 + .34 * f * f); }`;
   const FS = 'varying vec3 vE; varying vec3 vWp; varying float vPid; uniform float uOpen, uSky, uHi, uHk, uLamp; uniform vec4 uHinge, uSpan; uniform vec3 uAt;';
   function wire(m, key, { pal = false, extra = '', post = '' } = {}) {
     m.onBeforeCompile = s => { Object.assign(s.uniforms, U);

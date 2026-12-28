@@ -93,6 +93,10 @@ export async function load(G, { quality = 1 } = {}) {
   const pick = [];
   cabin.traverse(o => { if (!o.isMesh) return; const g = o.geometry; if (g.attributes.color) { g.setAttribute('cabinLight', g.attributes.color); g.deleteAttribute('color'); }
     o.material = material(o.material); o.userData.car = o.userData.cabin = true; o.castShadow = o.receiveShadow = false; o.layers.set(CABIN_LAYER); o.updateMatrix(); o.matrixAutoUpdate = false; if (o.material.transparent) o.renderOrder = -2; pick.push(o); });
+  // the front corners of the footwell reached up to the hood: tuck them under the bulkhead, out of sight from the seats and from the engine bay
+  { const v = new THREE.Vector3(), i = new THREE.Matrix4(); cabin.updateMatrixWorld(true);
+    cabin.traverse(o => { if (!o.isMesh || !/carpet|plastic_black/.test(o.material.name)) return; const P = o.geometry.attributes.position; i.copy(o.matrixWorld).invert();
+      for (let k = 0; k < P.count; k++) { v.fromBufferAttribute(P, k).applyMatrix4(o.matrixWorld); if (v.x > .69 && v.y > .735 && Math.abs(v.z) > .58) { v.y = .735; v.applyMatrix4(i); P.setXYZ(k, v.x, v.y, v.z); P.needsUpdate = true; } } }); }
   for (const [n, d] of Object.entries(meta.nodes)) if (N[n]) N[n].userData.axis = d.axis && new THREE.Vector3().fromArray(d.axis).normalize();
 
   /* ---- small state lamps: indicator lights beside the switches ---- */
