@@ -12,8 +12,9 @@ finite="let b=0;for(const E of A.st.engines){for(const n in E.parts){const q=E.p
 v8=car=='mustang'; n=8 if v8 else 4
 # where a part can be tapped: sample the picture through the page's own picker
 find="const want=new Set(%s);for(let k=0;k<900;k++){const x=%d+Math.random()*%d,y=%d+Math.random()*%d,h=await A.st.pick(x,y,p=>p.ghost>.5||(p.car&&p.caseing)||!p.o.visible);if(h){const c=A.codes[h.code];if(c&&want.has(c.p.name))return [x,y,c.p.name,h.i]}}return null"
-area=(10,370,70,250) if phone else (190,860,90,520)
-def spot(names): return J(find%((json.dumps(names),)+area))
+def spot(names):
+    # only the part of the picture that no panel covers
+    y0,y1=J("const s=document.querySelector('.gm-say'),q=document.querySelector('.gm-panel'),r=document.querySelector('.gm-run');const ph=innerWidth<=820;let a=ph?64:90,b=ph?Math.min(q.getBoundingClientRect().top,r.offsetHeight?r.getBoundingClientRect().top:9999):630;if(s.classList.contains('on')){if(ph)a=s.getBoundingClientRect().bottom+4;else b=s.getBoundingClientRect().top-4}return [a,b]"); x0,w=(10,370) if phone else (190,860); return J(find%(json.dumps(names),x0,w,int(y0),int(y1-y0)))
 mode('inspect'); T('opens on Inspect',J("return A.S.mode")=='inspect'); T('no broken positions',J(finite)==0)
 P=json.loads(J("const m=await import('/assets/js/mechanic/parts-data.js');return JSON.stringify(Object.values(m.partsFor('%s')).map(p=>[p.id,p.name,p.meshes,!!p.car]))"%car))
 # 1 identification

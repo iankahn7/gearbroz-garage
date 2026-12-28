@@ -37,7 +37,9 @@ export function createStage(G, surface, mobile) {
   function adapt(dt) { if (dt > .25 || (warm += dt) < 3 || tier > 2) return; ft.push(dt); if (ft.length < 80) return; const m = ft.sort((a, b) => a - b)[40]; ft = []; if (m > .024) { tier++; if (tier === 1) { bloom.enabled = false; } else { PR = Math.max(1, PR * .72); comp.setPixelRatio(PR); if (tier === 3) { PR = Math.max(.8, PR * .8); comp.setPixelRatio(PR); } } } }
   const api = { shift: [0, 0], THREE, scene, cam, oc, floor, frame, engines, bloom, comp, pick, pickable, go, get flying() { return !!fly; }, get tier() { return tier; }, setLock(v) { lock = v; oc.enabled = !v && !fly; },
     place(p, t) { fly = null; cam.position.copy(p); oc.target.copy(t); cam.lookAt(t); oc.update(); oc.enabled = !lock; },
-    draw(dt) { moveCam(dt); cam.updateMatrixWorld(); for (const e of engines) if (e.group.visible) e.camera(cam); const ex = R.toneMappingExposure, tm = R.toneMapping; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.18; comp.render(); R.toneMappingExposure = ex; R.toneMapping = tm; adapt(dt); },
+    draw(dt) { moveCam(dt); cam.updateMatrixWorld(); for (const e of engines) if (e.group.visible) { e.camera(cam); e.order(); } const ex = R.toneMappingExposure, tm = R.toneMapping; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.18; comp.render(); R.toneMappingExposure = ex; R.toneMapping = tm; adapt(dt); },
+    // build every shader and send the geometry over while a still picture is on screen, so the first moving frame is a smooth one
+    async warm() { const old = R.getRenderTarget(); try { R.setRenderTarget(rt); const p = R.compileAsync(scene, cam); R.setRenderTarget(old); await p; } catch (e) { R.setRenderTarget(old); } this.draw(0); },
     resize() { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp.setSize(innerWidth, innerHeight); },
     dispose() { oc.dispose(); env.dispose(); scene.background.dispose(); rt.dispose(); comp.dispose(); prt.dispose(); pm.dispose(); floor.geometry.dispose(); floorM.dispose(); bloom.dispose(); } }; return api;
 }

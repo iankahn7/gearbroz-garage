@@ -22,7 +22,7 @@ void sectionCut() { gCap = false; gCov = 1.; gBehind = 0.; if (uCut < .5 || uNP 
   float d0 = dot(uPl0.xyz, vE) + uPl0.w, d1 = uNP > 1.5 ? dot(uPl1.xyz, vE) + uPl1.w : 1e4, d = min(d0, d1); float w = max(fwidth(d), 1e-4); gCov = clamp(.5 - d / w, 0., 1.); if (gCov < .02) discard; gBehind = -d;
   if (!gl_FrontFacing) { float c0 = dot(uPl0.xyz, uCamE) + uPl0.w, c1 = uNP > 1.5 ? dot(uPl1.xyz, uCamE) + uPl1.w : 1e4, t = 2.; vec3 n = uPl0.xyz; // where the sight line leaves the removed part
     if (d0 < 0. && c0 > 0.) t = c0 / (c0 - d0); if (uNP > 1.5 && d1 < 0. && c1 > 0.) { float t1 = c1 / (c1 - d1); if (t1 < t) { t = t1; n = uPl1.xyz; } }
-    if (t < 1.) { gCap = true; gCapP = mix(uCamE, vE, t); gCapN = n; } } }`;
+    if (t < 1.) { gCap = true; gCapP = mix(uCamE, vE, t); gCapN = n; } else if (d < 0.) discard; } }`; // the back of a solid that no cut opened can never be seen
 const NOISE = /* glsl */`
 float h31(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float vn(vec3 p) { vec3 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
@@ -58,7 +58,7 @@ function patch(sh) {
 }
 
 export function makeMaterial(kind, shared, { mobile = false } = {}) {
-  const k = KINDS[kind] || KINDS.steel, m = new THREE.MeshStandardMaterial({ color: k[0], metalness: k[1], roughness: k[2], side: THREE.DoubleSide, envMapIntensity: 1 });
+  const k = KINDS[kind] || KINDS.steel, m = new THREE.MeshStandardMaterial({ color: k[0], metalness: k[1], roughness: k[2], side: THREE.FrontSide, envMapIntensity: 1 }); m.forceSinglePass = true;
   m.userData.u = { ...shared, uCut: { value: 1 }, uGhost: { value: 0 }, uSel: { value: -1 }, uGrain: { value: mobile ? 0 : k[3] }, uHi: { value: new THREE.Color(0, 0, 0) }, uCapA: { value: new THREE.Color(k[4]) }, uCapB: { value: new THREE.Color(k[5]) } };
   m.alphaToCoverage = true; m.onBeforeCompile = patch; m.customProgramCacheKey = () => 'gb-mechanic-1'; if (kind === 'water' || kind === 'oilfill') { m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -2; } return m;
 }
