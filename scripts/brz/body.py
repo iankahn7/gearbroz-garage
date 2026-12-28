@@ -110,7 +110,7 @@ def ring_sweep(name,L,n,prof,mat,sg,sel=None,rev=False,smooth=35):
     return grid(name,P,mat,cv=True,rev=rev,smooth=smooth)
 for sg,S in((1,'R'),(-1,'L')):
     L,n=side_loop(S,sg); nd='door_'+S; top=n[:,1]>.80; S1=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(x,float)-a)/(b-a),0,1))
-    front=S1(.45,.85,n[:,0])*S1(.905,.85,L[:,1]); low=~(top&(L[:,1]>.86))
+    front=S1(.45,.85,n[:,0])*S1(.845,.775,L[:,1]); low=~(top&(L[:,1]>.86))
     zin=np.maximum(np.abs(L[:,2]),.0)   # skin z per point
     d2=lambda z:np.maximum(.012,zin-z)
     # door shell edge: hem, step, edge wall, inner flange up to the trim panel
@@ -197,6 +197,8 @@ for o in [o for o in OBJ if o.name.startswith('gb_amber') or OWN.get(o)=='body']
     pass
 print('tail lamp pieces'); 
 SKIP=0; KEEPGREY=[]
+# the hood opens on its real hinge line at the rear corners (engine bay: /home/claude/eng)
+node('hood',(.700,.866,0)); src(take(near((1.4,.86,0),['gb_paint'])),'gb_paint','hood')
 for k in range(nl):      # arch liners that cut into the tyre shoulder in the source are eased back to clear it
     if used[k] or CM[k] not in('gb_trim','gb_light_grey'): continue
     for ax in(1.3125,-1.2625):
@@ -353,6 +355,14 @@ n0=len(OBJ); grid('tray',A([[V(x,y,z) for z in np.linspace(-w,w,8)] for x,y,w in
 tube('xm',[V(-1.40,.30,-.55),V(-1.40,.30,.55)],.030,'gb_under',10); lathe('diffh',Fr(V(-1.2625,.300,-.075),V(1,0,0),V(0,1,0)),[(0,0),(.05,.004),(.085,.03),(.090,.075),(.085,.12),(.05,.146),(0,.15)],'gb_metal' if False else 'gb_caliper',20)
 for sg in(-1,1): tube('shaft',[V(-1.2625,.300,sg*.07),V(-1.2625,.3145,sg*.66)],.017,'gb_caliper',10); tube('arm',[V(-1.40,.27,sg*.30),V(-1.30,.22,sg*.66)],.016,'gb_under',8)
 own(n0,'body')
+# ------------------------------------------------------------------ carbon rear-window louvers (rear screen only)
+import os
+import louvers as LV
+n0=len(OBJ); (node('louvers') if __import__('os').environ.get('LOUVERS') else None)
+LV_G=LV.load_glass(); LV_C,LV_ERR=LV.fit(LV_G); print('louver surface fit max mm',round(float(LV_ERR.max())*1000,2))
+if os.environ.get('LOUVERS'):   # not released yet: only built on request
+    for LV_h,LV_rows in LV.slats(LV_C,LV_G): carbon_loft('louver',LV_rows,smooth=40)
+own(n0,'louvers')
 # ------------------------------------------------------------------ write
 from collections import defaultdict
 grp=defaultdict(list); dg=bpy.context.evaluated_depsgraph_get()

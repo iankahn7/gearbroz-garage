@@ -7,7 +7,7 @@ import fs from 'node:fs';
 await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder,'meshopt.decoder':MeshoptDecoder});
 const d=await io.read('mustang_src.glb'), R=d.getRoot(), scene=R.listScenes()[0], buf=R.listBuffers()[0];
-const PIV={door_L:[.598,.5,-.888],door_R:[.598,.5,.888],glass_L:[-.18,1.0,-.80],glass_R:[-.18,1.0,.80],handle_L:[-.395,.823,-.985],handle_R:[-.395,.823,.985],mirror_L:[.33,.99,-.90],mirror_R:[.33,.99,.90],mglass_L:[.235,1.02,-1.03],mglass_R:[.235,1.02,1.03]}, PAR={glass_L:'door_L',glass_R:'door_R',handle_L:'door_L',handle_R:'door_R',mirror_L:'door_L',mirror_R:'door_R',mglass_L:'mirror_L',mglass_R:'mirror_R'}, N={};
+const PIV={hood:[.630,.985,0],door_L:[.598,.5,-.888],door_R:[.598,.5,.888],glass_L:[-.18,1.0,-.80],glass_R:[-.18,1.0,.80],handle_L:[-.395,.823,-.985],handle_R:[-.395,.823,.985],mirror_L:[.33,.99,-.90],mirror_R:[.33,.99,.90],mglass_L:[.235,1.02,-1.03],mglass_R:[.235,1.02,1.03]}, PAR={glass_L:'door_L',glass_R:'door_R',handle_L:'door_L',handle_R:'door_R',mirror_L:'door_L',mirror_R:'door_R',mglass_L:'mirror_L',mglass_R:'mirror_R'}, N={};
 for(const n in PIV){const p=PIV[n],q=PAR[n]?PIV[PAR[n]]:[0,0,0];N[n]=d.createNode(n).setTranslation(p.map((v,i)=>v-q[i]));(PAR[n]?N[PAR[n]]:scene).addChild(N[n]);}
 function comps(node,prim){const m=node.getMatrix(),P=prim.getAttribute('POSITION'),I=prim.getIndices().getArray(),n=P.getCount(),e=[],W=new Float32Array(n*3),key=new Map(),rep=new Uint32Array(n);for(let i=0;i<n;i++){P.getElement(i,e);for(let k=0;k<3;k++)W[i*3+k]=m[k]*e[0]+m[4+k]*e[1]+m[8+k]*e[2]+m[12+k];const s=`${Math.round(W[i*3]*5e3)},${Math.round(W[i*3+1]*5e3)},${Math.round(W[i*3+2]*5e3)}`;if(!key.has(s))key.set(s,i);rep[i]=key.get(s);}
  const par=Uint32Array.from({length:n},(_,i)=>i),f=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x];}return x;};for(let i=0;i<n;i++)par[f(i)]=f(rep[i]);for(let t=0;t<I.length;t+=3){par[f(I[t])]=f(I[t+1]);par[f(I[t+1])]=f(I[t+2]);}
@@ -22,6 +22,10 @@ split('rUMPF.003_CarPaint2_0',null,c=>(c.hi[1]-c.lo[1]<.08?'handle_':'door_')+S(
 split('rUMPF.001_WindowGlass_0',null,c=>Math.abs(zc(c))>.6&&c.hi[0]>.3?'glass_'+S(zc(c)):null);
 split('rUMPF.009_Plastik_0',null,c=>c.hi[0]>.3?(p=>p[1]<(p[0]<.40?1.012:1.0)&&p[0]>-.70?'door_'+S(p[2]):null):null);
 split('rUMPF.004_CarPaint2_0',/gb_paint/,c=>c.lo[0]>.15&&c.hi[0]<.5&&Math.abs(zc(c))>.9?'mirror_'+S(zc(c)):null);
+// the hood: its own triangles, taken out of the paint mesh along the car's existing shut lines
+{const H=JSON.parse(fs.readFileSync('hoodtri.json')),K=new Map(),k=(x,y,z)=>`${x},${y},${z}`,q=.002; for(const p of H){const c=p.map(v=>Math.round(v/q));const s=k(...c);(K.get(s)||K.set(s,[]).get(s)).push(p);} let hit=0;
+ const isHood=p=>{const c=p.map(v=>Math.round(v/q));for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let e=-1;e<2;e++){const L=K.get(k(c[0]+a,c[1]+b,c[2]+e));if(L)for(const h of L)if(Math.abs(h[0]-p[0])+Math.abs(h[1]-p[1])+Math.abs(h[2]-p[2])<6e-5){hit++;return 'hood';}}return null;};
+ split('rUMPF.004_CarPaint2_0',/gb_paint/,c=>isHood); console.log('hood triangles',hit,'of',H.length);}
 split('Plane.007_Plastik_0',null,c=>'mirror_'+S(zc(c)));
 split('Plane.009_Chrome_0',null,c=>'mglass_'+S(zc(c)));
 // tail bars light one after another, so each bar gets its own material; front markers per side

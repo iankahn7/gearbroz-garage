@@ -1,0 +1,6 @@
+"""same camera as the reference photo, side by side: refcmp.py m|b out.jpg"""
+import sys,json,os; sys.path.insert(0,'/home/claude/mus'); from q import ask
+import cv2,numpy as np
+c=sys.argv[1]; o=sys.argv[2]; car='mus' if c=='m' else 'brz'; v=np.load(f"/home/claude/eng/cam_{'ian' if c=='m' else 'verus'}.npy"); W,H=(709,945) if c=='m' else (1024,1024); R=cv2.Rodrigues(v[3:6])[0]; e=v[:3]; t=e+R[2]; u=-R[1]; f=float(np.degrees(2*np.arctan(H/2/v[6])))
+r=ask(dict(ev=[['js',f"(async()=>{{const X=GBG.{car}.explorer; await X.hood.load(); X.hood.s=1; X.ceil=1; const c=GBG.camera,o=GBG.CARS[X.cfg.car].position;GBG.controls.enabled=false;GBG.camHold=true;c.near=.03;c.up.set({u[0]},{u[1]},{u[2]});c.position.set({e[0]}+o.x,{e[1]},{e[2]}+o.z);c.fov={f};c.updateProjectionMatrix();c.lookAt({t[0]}+o.x,{t[1]},{t[2]}+o.z);c.updateMatrixWorld();return X.hood.s}})()"],['wait',100],['shot','/tmp/rc.png','gl'],['js','GBG.camera.up.set(0,1,0);GBG.camHold=false;GBG.controls.enabled=true;1']]),900); print(r.get('error','')[:500])
+a=cv2.imread('/tmp/rc.png'); h,w=a.shape[:2]; k=int(h*W/H); a=a[:,(w-k)//2:(w-k)//2+k]; p=cv2.imread(f"/home/claude/eng/ref/{'ian' if c=='m' else 'verus'}.png"); a=cv2.resize(a,(W,H),interpolation=cv2.INTER_CUBIC); cv2.imwrite(o,np.hstack([p,a]),[1,92])
