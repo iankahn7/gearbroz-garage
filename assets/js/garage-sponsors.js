@@ -173,7 +173,7 @@ export async function init(G) {
     }
     grp.add(face); face.userData.sp = p.id; pickables.push(face);
     const it = { p, kind: 'fixture', grp, face, tex, w, h, banner, center, normal: W.n.clone(), cw, ch, box: new THREE.Box3().setFromObject(grp) };
-    loadImg(p.image).then(img => { if (!img) return; try { const cv = banner ? drawBanner(p, img, cw, ch) : drawCard(p, img, cw, ch); tex.image = cv; tex.needsUpdate = true; } catch (e) { console.warn('[sponsors] image', p.id, e); } });
+    loadImg(p.image).then(img => { if (!img) return; try { const cv = banner ? drawBanner(p, img, cw, ch) : drawCard(p, img, cw, ch); tex.image = cv; tex.needsUpdate = true; G.wake?.(400); } catch (e) { console.warn('[sponsors] image', p.id, e); } });
     if (p.model) it.wantModel = true;
     return it;
   }
@@ -193,7 +193,7 @@ export async function init(G) {
     setTimeout(async () => { try {
       const g = await (await getLoader()).loadAsync(asset(f.model)), m = g.scene, bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(new THREE.Vector3());
       m.position.set(-c.x, -bb.min.y, -c.z); const h = new THREE.Group(); h.add(m); h.position.y = .09; h.rotation.y = Math.atan2(n.x, n.z) - Math.atan2(f.front[0], f.front[1]);
-      m.traverse(o => { if (o.isMesh) { o.userData.sp = p.id; o.userData.spItem = it; o.material.envMapIntensity = 1.5; pickables.push(o); } }); grp.add(h); it.ready = true;
+      m.traverse(o => { if (o.isMesh) { o.userData.sp = p.id; o.userData.spItem = it; o.material.envMapIntensity = 1.5; pickables.push(o); } }); grp.add(h); it.ready = true; G.wake?.(800);
     } catch (e) { console.warn('[sponsors] floor model', p.id, e); } }, 600);
     return it;
   }
@@ -208,14 +208,14 @@ export async function init(G) {
     const s = p.slotDef; let it;
     if (floor) it = buildFloor(p);
     else if (s.zone === 'garage' && s.fixture) it = buildFixture(p);
-    else if (s.car && CARS[s.car] && s.point) it = { p, kind: 'vehicle', car: s.car, point: new THREE.Vector3(...s.point), normal: new THREE.Vector3(...(s.normal || [0, 1, 0])).normalize() };
+    else if (s.car && s.point) it = { p, kind: 'vehicle', car: s.car, point: new THREE.Vector3(...s.point), normal: new THREE.Vector3(...(s.normal || [0, 1, 0])).normalize() };
     if (!it) continue; if (poster) it.poster = true;
     const pin = document.createElement('button'); pin.className = 'sp-pin'; pin.setAttribute('aria-label', `${p.brand} ${p.product}`);
     pin.innerHTML = `<i></i><span>${p.demo ? '<em>Demo</em>' : ''}${esc(p.brand)}</span>`;
     pin.onclick = e => { e.stopPropagation(); track('product_hotspot_click', p, { method: 'pin' }); openProduct(it, 'pin'); };
     pinLayer.appendChild(pin); it.pin = pin; items.push(it);
   }
-  for (const id of Object.keys(CARS)) occluders.push({ car: CARS[id] });
+  for (const id of ['mustang', 'brz']) occluders.push({ get car() { return CARS[id]; } }); // either car may still be on its way
   for (const [x, z] of [[-12, -14], [12, -14], [-16, 10]]) occluders.push({ box: new THREE.Box3(new THREE.Vector3(x - .4, 0, z - .4), new THREE.Vector3(x + .4, 6, z + .4)) });
 
   /* ---------- 3D product models, only when a partner supplies a licensed one ---------- */
@@ -261,7 +261,7 @@ export async function init(G) {
   async function focusOn(it) {
     controls.autoRotate = false; G.focus = true; focused = it; document.body.classList.toggle('sp-focus', it.kind === 'fixture');
     if (it.kind === 'vehicle') {
-      const mode = G.getMode(); if (!(mode === it.car || mode === 'both') || !CARS[it.car].visible) { await G.select(it.car); G.focus = true; focused = it; }
+      const mode = G.getMode(); if (!(mode === it.car || mode === 'both') || !CARS[it.car]?.visible) { await G.select(it.car); if (!CARS[it.car]) return; G.focus = true; focused = it; }
       const wp = CARS[it.car].localToWorld(it.point.clone()), wn = it.normal.clone().transformDirection(CARS[it.car].matrixWorld);
       controls.minDistance = 1.2; controls.maxDistance = 8; controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
       const cam = wp.clone().addScaledVector(wn, G.isMobile ? 4.2 : 3.4).add(new THREE.Vector3(0, .5, 0)); cam.y = Math.max(cam.y, .35);
@@ -366,7 +366,7 @@ export async function init(G) {
   /* ---------- per frame: pins, banner sway, model spin; 4x a second: measured impressions ---------- */
   const v = new THREE.Vector3(), camDir = new THREE.Vector3(), tmp = new THREE.Vector3(), corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   const IMP = new Map(); let acc = 0, ready = false; setTimeout(() => ready = true, 800);
-  const carBoxes = () => occluders.map(o => o.box || (o.car.visible ? new THREE.Box3().setFromObject(o.car) : null)).filter(Boolean);
+  const carBoxes = () => occluders.map(o => o.box || (o.car && o.car.visible ? new THREE.Box3().setFromObject(o.car) : null)).filter(Boolean);
   function viewable(it) {
     if (it.kind === 'vehicle') return it.pin.style.display === 'flex' && !it.pin.classList.contains('dim');
     tmp.copy(camera.position).sub(it.center); if (tmp.dot(it.normal) < .3) return false;
@@ -388,7 +388,7 @@ export async function init(G) {
       if (it.floor) it.grp.visible = floorClear(it);
       if (it.spin) it.spin.rotation.y += dt * .0005;
       let p3;
-      if (it.kind === 'vehicle') { const car = CARS[it.car]; if (!showPins || !car.visible || !(mode === it.car || mode === 'both')) { it.pin.style.display = 'none'; continue; }
+      if (it.kind === 'vehicle') { const car = CARS[it.car]; if (!showPins || !car || !car.visible || !(mode === it.car || mode === 'both')) { it.pin.style.display = 'none'; continue; }
         p3 = v.copy(it.point); car.localToWorld(p3); tmp.copy(it.normal).transformDirection(car.matrixWorld); it.pin.classList.toggle('dim', tmp.dot(camDir) > .1); }
       else { if (!listMode || busy) { it.pin.style.display = 'none'; continue; } p3 = v.copy(it.center).add(tmp.set(0, it.h / 2 + .25, 0)); it.pin.classList.remove('dim'); }
       p3.project(camera); if (p3.z > 1 || Math.abs(p3.x) > 1.05 || Math.abs(p3.y) > 1.05) { it.pin.style.display = 'none'; continue; }
