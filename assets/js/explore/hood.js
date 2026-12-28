@@ -50,7 +50,7 @@ export function bayMaterials(G, meta, tex, paint) {
     decal: wire(new THREE.MeshStandardMaterial({ map: tex.labels, transparent: true, depthWrite: false, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'decal'),
     // milky blow-moulded plastic: light soaks through it, so its shadows never go black
     bottle: wire(new THREE.MeshPhysicalMaterial({ color: new THREE.Color().setRGB(...(paint.bottle || [.70, .68, .56])), roughness: .36, clearcoat: .25, clearcoatRoughness: .3, transparent: true, opacity: .9 }), 'bottle', { extra: 'reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1., .96, .86) * uSky * mix(.10, .20, uOpen) * (.55 + .45 * saturate(bN.y * .5 + .5));', post: 'diffuseColor.a = mix(.80, .99, pow(1. - saturate(dot(normal, normalize(vViewPosition))), 1.5));' }),
-    window: wire(new THREE.MeshPhysicalMaterial({ color: 0x0a0c0e, roughness: .05, transparent: true, opacity: .16, depthWrite: false, clearcoat: 1, clearcoatRoughness: .03, side: THREE.DoubleSide }), 'window', { extra: 'reflectedLight.indirectSpecular += vec3(.05 * bars * (1. - hood) * uSky);' }) };
+    window: wire(new THREE.MeshPhysicalMaterial({ color: 0x0a0c0e, roughness: .05, transparent: true, opacity: .20, depthWrite: false, clearcoat: 1, clearcoatRoughness: .03, side: THREE.DoubleSide }), 'window', { extra: 'reflectedLight.indirectSpecular += vec3(.05 * bars * (1. - hood) * uSky);' }) };
   return { M, U };
 }
 
