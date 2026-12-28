@@ -89,6 +89,10 @@ def reverse():
         for _ in range(2+k%5): step(1,33); tr.append(hs()['a'])
     q=settle(400); j=max(abs(a-b) for a,b in zip(tr,tr[1:])); st=(q['mode']=='bay' and q['s']==1) or (q['mode']=='orbit' and not q['vis']); ok('rapid presses end in a clean state',st and j<3.2 and js('GBG.controls.enabled'),(n,round(j,2),q)); 
     if q['mode']=='bay': sel(B+'[data-a=shut]'); settle(260)
+def early():
+    for wait_,what in((6,'top'),(45,'driver'),(70,'top')):
+        front(); sel(U+'[data-t=hood]'); step(wait_,33); sel(f"{B}[data-v={what}]"); q=settle(300); step(20,33); g=js(f"[GBG.controls.minDistance,GBG.controls.maxDistance,GBG.camera.near,document.body.className,GBG.camera.position.distanceTo(GBG.controls.target),{X}bayView]"); want=js(f"(()=>{{const v={X}cfg.bay.views.find(q=>q.id==='{what}'),t=innerHeight>innerWidth?{{...v,...(v.tall||{{}})}}:v;return Math.hypot(...t.p.map((x,i)=>x-t.t[i]))}})()"); ok(f'choosing a camera {wait_} frames into the opening lands properly',q['mode']=='bay' and q['s']==1 and g[0]<1 and g[2]<.05 and 'gx-fly' not in g[3] and abs(g[4]-want)<.35 and g[5]==what,(g,round(want,2))); sel(B+'[data-a=shut]'); settle(260)
+    front(); sel(U+'[data-t=hood]'); step(40,33); js(f"{X}bayPart(Object.keys({X}cfg.bay.parts)[0]);1"); q=settle(300); g=js(f"[GBG.controls.minDistance,document.body.className,{X}bayUI.sel]"); ok('choosing a part during the opening lands properly',q['mode']=='bay' and g[0]<1 and 'gx-fly' not in g[1] and g[2],g); sel(B+'[data-a=shut]'); settle(260)
 def keysx():
     if T: return
     front(); js("document.activeElement.blur();1"); ev(['key','h']); q=settle(260); a=q['mode']=='bay'; ev(['key','Escape']); q=settle(200); b=q['mode']=='orbit' and q['s']==1; ev(['key','h']); q=settle(260); ok('H opens, Escape leaves with the hood up, H closes',a and b and not q['vis'],(a,b,q))
@@ -111,7 +115,7 @@ def mech():
     n=js(f"({{robot:document.querySelector('#mechBtn').classList.contains('robot'),v:{H}visible,s:{H}s,live:{X}live}})"); scr('8_back'); ok('MECH MODE with the hood up: hood shuts, robot forms, car comes back whole',m['robot'] and not m['v'] and not n['robot'] and n['live'] and n['s']==0,(m,n)); front(); sel(U+'[data-t=hood]'); q=settle(260); ok('  hood opens after MECH MODE',q['mode']=='bay',q); sel(B+'[data-a=shut]'); settle(260)
 L=js("performance.getEntriesByType('resource').filter(r=>/bay\\//.test(r.name)).map(r=>r.name.split('/').pop())"); print('bay files fetched so far',L)
 P=None
-for f in (sys.argv[2].split(',') if len(sys.argv)>2 else ['button','presets','markers','free','shut','onhood','reverse','keysx','out','switch','mech']):
+for f in (sys.argv[2].split(',') if len(sys.argv)>2 else ['button','presets','markers','free','shut','onhood','reverse','early','keysx','out','switch','mech']):
     try:
         if f=='button': P=button()
         elif f=='shut': shut(*P)
