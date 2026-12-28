@@ -93,7 +93,7 @@ export function createVapor(G, { light = false } = {}) {
   const pass = new VaporPass(); let made = false;
   // both programs are built for the kind of target they will draw to, in the background, so the first puff does not stop the picture
   function warm() { const R = G.renderer, rt = R.getRenderTarget(), q = new THREE.Scene(); low.setSize(8, 8); q.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mix)); try { R.setRenderTarget(low); const a = R.compileAsync?.(scene, G.camera), b = R.compileAsync?.(q, G.camera); R.initTexture(U.uN.value); a?.catch?.(() => {}); b?.catch?.(() => {}); } catch (e) {} R.setRenderTarget(rt); }
-  return { W, emit, pass, step, clear, get count() { return count; }, get max() { return MAX; }, U, drops: droplets, set floor(v) { floor = v && !light; },
+  return { W, emit, pass, step, clear, puffs: { order, px, py, pz, rad, tau, age, sd }, get count() { return count; }, get max() { return MAX; }, U, drops: droplets, set floor(v) { floor = v && !light; },
     // the noise is made and the shader compiled before the first start, not during it
     prepare() { if (made) return; made = true; U.uN.value = noise3(light ? 32 : 48); G.composer.insertPass(pass, 2); warm(); if (!G.quality.gtao.enabled) keepDepth(); }, get ready() { return made; }, keepDepth,
     // lamps: up to four, [x, y, z, strength], red

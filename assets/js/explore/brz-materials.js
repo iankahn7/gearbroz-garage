@@ -80,9 +80,9 @@ export function dressBRZ(root, { paintMat, light }) {
   M.gb_turnL = lamp({ color: 0x8a5a20, metalness: .3, roughness: .25 }, 0xff7a08, 0, 0); M.gb_turnR = lamp({ color: 0x8a5a20, metalness: .3, roughness: .25 }, 0xff7a08, 0, 0);
   M.gb_reverse = lamp({ color: 0xb8bcc4, metalness: .4, roughness: .2 }, 0xffffff, 0, 0);
   // the painted opening: daylight reaches it only as far as its door is open, and the map lights spill onto it
-  { const uMap = { value: new THREE.Vector2() }, uOpen = { value: new THREE.Vector2() }; root.userData.jamb = { uMap, uOpen };
-    for (const [j, wall] of [[M.gb_jamb, 1], [M.gb_seal, 1], [M.gb_plate, 0]]) { j.onBeforeCompile = s => { s.uniforms.uMap = uMap; s.uniforms.uOpen = uOpen;
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vJp;').replace('#include <project_vertex>', '#include <project_vertex>\nvJp = (modelMatrix * vec4(transformed, 1.)).xyz;');
+  { const uMap = { value: new THREE.Vector2() }, uOpen = { value: new THREE.Vector2() }, uJi = { value: new THREE.Matrix4() }; root.userData.jamb = { uMap, uOpen, uJi };
+    for (const [j, wall] of [[M.gb_jamb, 1], [M.gb_seal, 1], [M.gb_plate, 0]]) { j.onBeforeCompile = s => { s.uniforms.uMap = uMap; s.uniforms.uOpen = uOpen; s.uniforms.uJi = uJi;
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vJp; uniform mat4 uJi;').replace('#include <project_vertex>', '#include <project_vertex>\nvJp = (uJi * modelMatrix * vec4(transformed, 1.)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vJp; uniform vec2 uMap; uniform vec2 uOpen;').replace('#include <aomap_fragment>', `#include <aomap_fragment>
         { float trim = ${wall} == 1 ? 1. - smoothstep(.768, .774, abs(vJp.z)) : 0.; trim *= 1. - smoothstep(.80, .86, vJp.y); trim *= step(-1.2, vJp.x); vec3 jN = inverseTransformDirection(geometryNormal, viewMatrix); float jo = vJp.x < -1.3 ? .5 : vJp.z < 0. ? uOpen.x : uOpen.y; float jk = mix(.035, .72, jo) * mix(.45, 1., smoothstep(.30, 1.05, vJp.y)) * mix(.55, 1., smoothstep(-.7, .4, jN.y));
           reflectedLight.indirectDiffuse *= jk * mix(1., .05, trim); reflectedLight.indirectSpecular *= jk * mix(1., .25, trim);

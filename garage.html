@@ -245,7 +245,9 @@ if (SCENE) for (const [id, c] of Object.entries(SCENE.cars)) CAR[id] = c.facts;
 
 /* ---------- renderer / scene ---------- */
 const isMobile = matchMedia('(max-width: 820px)').matches || /Mobi|Android/i.test(navigator.userAgent);
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+// the page smooths its own picture, so its canvas asks for no antialiasing. A headset's two eyes do need it: the library reads that wish from here once, when it is created
+const glAttr = window.WebGL2RenderingContext?.prototype.getContextAttributes; if (glAttr && navigator.xr) WebGL2RenderingContext.prototype.getContextAttributes = function () { return { ...glAttr.call(this), antialias: true }; };
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); if (glAttr) WebGL2RenderingContext.prototype.getContextAttributes = glAttr;
 let PR = Math.min(devicePixelRatio, isMobile ? 1.35 : 2);
 renderer.setPixelRatio(PR); renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -344,9 +346,9 @@ function canvasTex(w, h, draw, repeat) { const c = document.createElement('canva
 const noise = (g, w, h, base, amt, n) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { const v = Math.random() * amt; g.fillStyle = `rgba(${v},${v},${v + 3},.35)`; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2); } };
 function textTex(txt, size = 150) { return canvasTex(2048, 256, (g, w, h) => { g.font = `italic 800 ${size}px "Barlow Condensed","Arial Narrow",Impact,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#e8ecf2'; g.fillText(txt, w / 2, h / 2 + 6); }); }
 
-let refl, floorOver;
+let refl, floorOver, room;
 function buildGarage() {
-  const G = new THREE.Group();
+  const G = room = new THREE.Group();
   refl = new Reflector(new THREE.PlaneGeometry(80, 80), { textureWidth: innerWidth * PR * (isMobile ? .35 : .5), textureHeight: innerHeight * PR * (isMobile ? .35 : .5), color: 0x6d727c });
   refl.rotation.x = -Math.PI / 2; G.add(refl);
   const floorTex = canvasTex(1024, 1024, (g, w, h) => { noise(g, w, h, '#060709', 16, 60000); g.strokeStyle = 'rgba(0,0,0,.85)'; g.lineWidth = 3; g.strokeRect(0, 0, w, h); }, [20, 20]);
@@ -563,7 +565,8 @@ addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !e.me
   window.GBG = { THREE, scene, camera, controls, renderer, CARS, isMobile, select, cams, camTo, getMode: () => mode, inspect: () => inspect, busy: () => tweens.length > 0, onFrame: f => FRAME.push(f), focus: false,
     shadows: () => { csDirty = true; }, bloom, refl, setMech: v => { mechOn = v; mechStarting = false; if (!v) { GBG.brz?.suspend(false); GBG.mus?.suspend(false); } }, floorOver, exploring: () => !!(GBG.brz?.exploring?.() || GBG.mus?.exploring()),
     onPre: f => PRE_FRAME.push(f), baseFov: () => { const a = innerWidth / innerHeight; return a < 1 ? 42 : a < 1.5 ? 32 : 28; }, lightsOn: () => lightsOn,
-    composer, quality: { gtao, tier: () => tier, mirror: v => { refl.visible = v; floorOver.material.opacity = v ? floorOp : 1; } } };
+    composer, quality: { gtao, tier: () => tier, mirror: v => { refl.visible = v; floorOver.material.opacity = v ? floorOp : 1; } },
+    xr: { room: () => room, shadows: renderContactShadows, contact: csGroup, brz: () => brzReady(), data: DATA, beams } };   // what the headset modes borrow (assets/js/xr)
   const floorOp = floorOver.material.opacity;
   mechButton();
   // Ian's Mustang: opening doors, the full cabin and its controls, once the first view is up
@@ -572,6 +575,7 @@ addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !e.me
   if (!SCENE) import('/assets/js/ignition/index.js').then(m => { GBG.ign = m.init(window.GBG); }).catch(e => console.warn('[ignition]', e));   // engines: start, sound, exhaust vapour
   import('/assets/js/garage-media.js').then(m => { GBG.media = m.init(window.GBG); }).catch(e => console.warn('[media]', e));
   import('/assets/js/garage-sponsors.js').then(m => m.init(window.GBG)).catch(e => console.warn('[sponsors]', e));
+  if (!SCENE) import('/assets/js/xr/entry.js').then(m => { GBG.vr = m.init(window.GBG); }).catch(e => console.warn('[xr]', e));   // ENTER VR and AR MECHANIC: two buttons until one is pressed
 })();
 
 /* ---------- loop + adaptive quality ---------- */

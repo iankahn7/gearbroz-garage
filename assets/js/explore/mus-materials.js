@@ -11,9 +11,9 @@ export function dressDoors(root, { paintMat, light }) {
   };
   // cabin glass: the same tint as before from outside, without the milky glare from inside
   const pane = innerDark(P({ color: 0x0b1118, metalness: 0, roughness: .02, transparent: true, opacity: .38, envMapIntensity: 1.4, depthWrite: false, side: D, clearcoat: 1 }));
-  { const uMap = { value: new THREE.Vector2() }, uOpen = { value: new THREE.Vector2() }, uDay = { value: 1 }; root.userData.jamb = { uMap, uOpen, uDay };   // daylight reaches the opening only as far as its door is open; cabin lights spill onto it
-    for (const [j, wall] of [[M.gb_jamb, 1], [M.gb_seal, 1], [M.gb_plate, 0], [M.gb_inner, 0]]) { j.onBeforeCompile = s => { Object.assign(s.uniforms, { uMap, uOpen, uDay });
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vJp;').replace('#include <project_vertex>', '#include <project_vertex>\nvJp = (modelMatrix * vec4(transformed, 1.)).xyz;');
+  { const uMap = { value: new THREE.Vector2() }, uOpen = { value: new THREE.Vector2() }, uDay = { value: 1 }, uJi = { value: new THREE.Matrix4() }; root.userData.jamb = { uMap, uOpen, uDay, uJi };   // daylight reaches the opening only as far as its door is open; cabin lights spill onto it
+    for (const [j, wall] of [[M.gb_jamb, 1], [M.gb_seal, 1], [M.gb_plate, 0], [M.gb_inner, 0]]) { j.onBeforeCompile = s => { Object.assign(s.uniforms, { uMap, uOpen, uDay, uJi });
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vJp; uniform mat4 uJi;').replace('#include <project_vertex>', '#include <project_vertex>\nvJp = (uJi * modelMatrix * vec4(transformed, 1.)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vJp; uniform vec2 uMap; uniform vec2 uOpen; uniform float uDay;').replace('#include <aomap_fragment>', `#include <aomap_fragment>
         { float trim = ${wall} == 1 ? 1. - smoothstep(.790, .800, abs(vJp.z)) : 0.; vec3 jN = inverseTransformDirection(geometryNormal, viewMatrix); float jo = vJp.z < 0. ? uOpen.x : uOpen.y; float jk = mix(.03, .80, jo) * mix(.42, 1., smoothstep(.28, 1.05, vJp.y)) * mix(.55, 1., smoothstep(-.7, .4, jN.y)) * uDay;
           reflectedLight.indirectDiffuse *= jk * mix(1., .05, trim); reflectedLight.indirectSpecular *= jk * mix(1., .25, trim);

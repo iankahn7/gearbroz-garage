@@ -81,7 +81,7 @@ export async function init(G) {
   G.onPre((now, dt) => { if (X?.live && G.getMode() === 'mustang') { X.frame(now, dt); const seated = X.inCar, S = car.S; mirrors.set(seated); if (seated) { const k = [S.door.L, S.door.R, S.lights, S.hazard, car.blink, S.map.L, S.map.R, S.seat.L.recline, S.seat.R.recline, S.night, Math.round(nightWas * 4), G.lightsOn()].join(); mirrors.step(now, k !== sceneKey); sceneKey = k; } } else { mirrors.set(false); if (X) X.hood?.step(Math.min(dt, 100) / 1000); if (root.visible) car.tick(now, Math.min(dt, 100) / 1000); else car.nightK = Math.max(0, (car.nightK || 0) - dt / 900); }
     const k = root.visible && !api.held ? car.pony : 0; pony.set(k); if (k > 0) pony.update(); applyNight(car.nightK || 0); if (awaySince && now - awaySince > 2600 && !root.visible && !hide.done) { hide.done = true; X?.setLive(false); car.settle(); X?.hood?.snap(0); } if (!awaySince) hide.done = false; });
   addEventListener('gb:lights', e => { car.lights(e.detail); });
-  const api = { car, cfg, explorer: null, get cab() { return cab; }, snd, engine, pony, glass, get mirrors() { return mirrors; }, held: false,
+  const api = { car, cfg, explorer: null, get cab() { return cab; }, snd, engine, pony, glass, get mirrors() { return mirrors; }, held: false, applyNight,
     mode(m) { if (m === 'mustang') show(); else if (X?.live && awaySince === 0) hide(); }, suspend(v) { api.held = v; if (v) { X?.leave(); X?.hood?.snap(0); car.settle(); } else if (G.getMode() === 'mustang' && X && !X.live) X.arrive(); },
     exploring: () => !!X?.live && (X.mode !== 'orbit' || !!X.hover || performance.now() - (G.tapTaken || 0) < 60) };
   G.track ??= (e, p) => window.GB?.track?.(e, p);

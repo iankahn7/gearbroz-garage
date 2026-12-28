@@ -83,9 +83,17 @@ export function init(G) {
     cam.updateMatrixWorld(); v3.setFromMatrixPosition(cam.matrixWorld); cam.getWorldDirection(f3); A.listen(v3, f3, up); for (const id in E) { const c = car(id), o = off(id), x = c?.explorer, r = G.CARS[id]; sound.seat ??= {}; const inside = x?.inCar && mode === id && Math.abs(v3.z - o.z) < .95 && Math.abs(v3.x - o.x) < 1.6 ? 1 : 0; const s = sound.seat[id] = (sound.seat[id] ?? inside) + (inside - (sound.seat[id] ?? inside)) * .08; if (s > .02) A.load(id, 2).catch(() => {}); A.update(E[id], perspective(id, { x: v3.x - o.x, y: v3.y, z: v3.z - o.z }, { hood: x?.hood?.s || 0, seat: s < .01 ? 0 : s, open: c?.car?.openness?.() || 0, off: [o.x, 0, o.z], fade: c?.snd?.muted ? 0 : r.visible ? 1 : 0 }), t); } }
   function hud(bot, M) { const id = main(), ok = !!id && !bot && !M && !!G.CARS[id]?.visible; ui.show(ok && !film); if (ok) ui.update(E[id], W, busy === id); else document.body.classList.remove('ig-run'); battle?.frame(bot || !!M); }
 
+  // Inside a headset the garage draws its own picture and either engine, or both, may run. The headset says where the listener is and how far each pedal is down.
+  // o: { p, f, u: listener, pedal: {id: 0..1}, seat: id or '', wide: how far this car is from the floor's middle }
+  const lp = new THREE.Vector3(); function headset(now, dt0, o) { const dt = Math.min(dt0, 120) / 1000; shown.length = 0;
+    for (const id in E) { const c = car(id)?.car; if (c && c.link && !c.linked) { c.linked = true; c.link(E[id]); } }
+    for (const id in E) { const e = E[id], root = G.CARS[id], em = V.emit[id]; e.throttle = o.pedal[id] || 0; if (!e.asleep()) e.tick(dt); em.on = root.visible && !o.dry; em.solid = root.visible; em.off[0] = root.position.x; em.off[2] = root.position.z; if (e.alive) shown.push(e); if (root.visible && !o.still) SH[id].step(dt, car(id)?.explorer?.hood); else SH[id].rest(); }
+    if (V.count || shown.length) V.step(dt, shown); if (!A.ctx) return; A.listen(o.p, o.f, o.u);
+    for (const id in E) { const r = G.CARS[id], c = car(id); lp.copy(o.p); r.worldToLocal(lp); A.update(E[id], perspective(id, lp, { hood: c?.explorer?.hood?.s || 0, seat: o.seat === id ? 1 : 0, open: c?.car?.openness?.() || 0, off: [r.position.x, 0, r.position.z], fade: c?.snd?.muted ? 0 : r.visible ? 1 : 0 }), now / 1000); if (o.seat === id) A.load(id, 2).catch(() => {}); } }
+
   /* ================= both cars: exhaust battle ================= */
   let battleP = null; const openBattle = () => battleP ??= import('/assets/js/ignition/battle.js').then(b => { battle = b.init(api); battle.mode(mode === 'both'); }).catch(e => { battleP = null; console.warn('[battle]', e); });
-  const api = { calm, G, E, A, V, SH, W, ui, H, frame, start, stop, press, toggle, go, watch, home, fly, free, halt, prime, robot, weather, track, get busy() { return busy; }, get camera() { return camId; }, set camera(v) { camId = v; }, get key() { return key; }, get battle() { return battle; }, get path() { return path; }, engine: id => E[id], film(v) { film = v; ui.film(v); } };
+  const api = { calm, G, E, A, V, SH, W, ui, H, frame, headset, start, stop, press, toggle, go, watch, home, fly, free, halt, prime, robot, weather, track, get busy() { return busy; }, get camera() { return camId; }, set camera(v) { camId = v; }, get key() { return key; }, get battle() { return battle; }, get path() { return path; }, engine: id => E[id], film(v) { film = v; ui.film(v); } };
   G.onPre((now, dt) => frame(now, dt)); if (mode === 'both') openBattle();
   // seat and bay buttons in the page can be told apart from the garage's own by asking here
   return api;
