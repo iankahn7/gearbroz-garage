@@ -1,7 +1,7 @@
 """Writes the two model files and the data file for one engine."""
 import sys,json,os; from chassis import *; import cars,pose
 n=sys.argv[1]; OUT='out'; os.makedirs(OUT,exist_ok=True); s=Eng(n); getattr(cars,n)(s); chassis(s,DM if n=='mustang' else DB); v8=s.v8
-ck=lambda v: [round(float(q),3) for q in v]; pl=lambda P,d=1: [[round(float(q),d) for q in p] for p in P]
+ck=lambda v: [round(float(q),7) for q in v]; pl=lambda P,d=1: [[round(float(q),d) for q in p] for p in P]
 def thin(P,e=.6):
     P=np.asarray(P,float)
     def rec(a,b):
