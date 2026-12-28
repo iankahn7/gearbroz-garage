@@ -1,0 +1,16 @@
+// Engine sound built from the firing order: one soft thump per combustion, placed exactly where the simulation fires, then shaped by a simple exhaust
+// resonance. It is synthesised here. It is not a recording and not a claim about how either car really sounds.
+export function createSound() {
+  let ac = null, nodes = [], master = null, muted = false;
+  function start() { if (ac) { ac.resume?.(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } master = ac.createGain(); master.gain.value = 0; const comp = ac.createDynamicsCompressor(); master.connect(comp).connect(ac.destination); }
+  const BASE = 1200, CYC = 6; // the loop holds six engine cycles so tiny differences between them do not sound like a machine gun
+  function voice(E) { const sr = ac.sampleRate, T = 120 / BASE, n = Math.round(T * CYC * sr), buf = ac.createBuffer(2, n, sr), L = buf.getChannelData(0), R = buf.getChannelData(1), v8 = E.cyl.length === 8; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - .5;
+    for (let c = 0; c < CYC; c++) for (const k of E.cyl) { const t0 = (c + ((k.fire + 140) % 720) / 720) * T, amp = (.9 + rnd() * .22) * (v8 ? 1 : 1.15), pan = v8 ? (k.bank ? .28 : .72) : .5, dl = v8 ? (k.bank ? .0011 : 0) : ((k.n - 1) % 2) * .0002, i0 = Math.round((t0 + dl) * sr), len = Math.round(.05 * sr), f = v8 ? 78 : 96; let lp = 0;
+      for (let i = 0; i < len; i++) { const t = i / sr, e = Math.exp(-t * 62) * (1 - Math.exp(-t * 900)); lp += (rnd() - lp) * .22; const s = amp * e * (Math.sin(6.283 * f * t * (1 - t * 5)) * .8 + Math.sin(6.283 * f * 2.02 * t) * .3 + lp * 1.1); const j = (i0 + i) % n; L[j] += s * (1 - pan) * 1.5; R[j] += s * pan * 1.5; } }
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; const a = ac.createBiquadFilter(), b = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), g = ac.createGain(); a.type = 'peaking'; a.frequency.value = v8 ? 110 : 150; a.gain.value = 7; a.Q.value = .8; b.type = 'peaking'; b.frequency.value = v8 ? 420 : 620; b.gain.value = 4; b.Q.value = 1; lp.type = 'lowpass'; lp.frequency.value = 1800; src.connect(a).connect(b).connect(lp).connect(g).connect(master); src.start(); return { src, lp, g, id: E.spec.id, red: E.spec.redline }; }
+  return { start, get muted() { return muted; }, set muted(v) { muted = v; },
+    use(list) { if (!ac) return; for (const n of nodes) try { n.src.stop(); n.g.disconnect(); } catch (e) {} nodes = list.map(voice); this.ids = list.map(e => e.spec.id).join(); },
+    // solo: which engine to hear when two are on stage
+    update(rpm, scale, load, solo) { if (!ac || !nodes.length) return; const t = ac.currentTime, on = !muted && rpm > 90 && scale > .3; master.gain.setTargetAtTime(on ? .30 + .22 * load : 0, t, .08); for (const n of nodes) { n.src.playbackRate.setTargetAtTime(Math.max(.05, rpm * scale / BASE), t, .04); n.lp.frequency.setTargetAtTime(700 + 2600 * Math.min(1, rpm / n.red) + 1200 * load, t, .08); n.g.gain.setTargetAtTime(!solo || solo === n.id ? 1 : 0, t, .05); } },
+    stop() { if (master) master.gain.setTargetAtTime(0, ac.currentTime, .05); }, dispose() { for (const n of nodes) try { n.src.stop(); } catch (e) {} nodes = []; ac?.close?.(); ac = null; } };
+}

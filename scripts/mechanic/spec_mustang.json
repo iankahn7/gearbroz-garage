@@ -1,0 +1,15 @@
+{
+ "id":"mustang","engine":"Gen 3 5.0L Coyote V8","code":"Coyote","type":"90-degree V8, cross-plane crankshaft",
+ "bore":93.0,"stroke":92.7,"rod":150.7,"deck":227.0,"pitch":100.0,"bankOffset":24.0,"cr":12.0,
+ "mainDia":67.5,"pinDia":53.0,"wristDia":22.0,"mains":5,
+ "banks":[{"id":"R","name":"Bank 1, passenger side","axis":45},{"id":"L","name":"Bank 2, driver side","axis":-45}],
+ "cyl":[{"n":1,"bank":0,"pin":0},{"n":2,"bank":0,"pin":1},{"n":3,"bank":0,"pin":2},{"n":4,"bank":0,"pin":3},{"n":5,"bank":1,"pin":0},{"n":6,"bank":1,"pin":1},{"n":7,"bank":1,"pin":2},{"n":8,"bank":1,"pin":3}],
+ "pins":[{"x":150,"phase":0},{"x":50,"phase":90},{"x":-50,"phase":270},{"x":-150,"phase":180}],
+ "order":[1,5,4,8,6,3,7,2],
+ "valve":{"in":{"d":37.7,"lift":14.0,"tilt":15,"x":19.6,"v":18.4,"len":112,"stem":5.5},"ex":{"d":32.0,"lift":14.0,"tilt":15,"x":18.0,"v":-21.0,"len":110,"stem":5.5}},
+ "follower":{"ratio":2.0,"len":44,"roller":8.5},"camBase":16.0,
+ "cam":{"in":{"dur":260,"open":14},"ex":{"dur":263,"open":67.5}},
+ "spark":18,"idle":650,"redline":7500,"inject":{"port":true,"direct":true},
+ "timing":{"crankTeeth":21,"camTeeth":42,"pitch":8.0},
+ "transmission":"automatic"
+}

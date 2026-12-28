@@ -1,0 +1,43 @@
+// The room Mechanic Mode is drawn in: its own scene, camera, lights and picture pipeline, using the garage's renderer. Metres, same axes as the car.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { studio, pickMaterial } from './materials.js';
+
+const V3 = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c), smooth = t => t * t * t * (t * (t * 6 - 15) + 10);
+export function createStage(G, surface, mobile) {
+  const R = G.renderer, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, .02, 60), env = studio(R); scene.environment = env.texture; scene.environmentIntensity = 1.05;
+  { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'), k = g.createLinearGradient(0, 0, 0, 256); k.addColorStop(0, '#0b0f16'); k.addColorStop(.42, '#141b26'); k.addColorStop(.62, '#101620'); k.addColorStop(1, '#05070b'); g.fillStyle = k; g.fillRect(0, 0, 64, 256); scene.background = new THREE.CanvasTexture(c); scene.background.colorSpace = THREE.SRGBColorSpace; }
+  const key = new THREE.DirectionalLight(0xfff4e6, 2.1), rim = new THREE.DirectionalLight(0x8fbcff, 1.5), low = new THREE.DirectionalLight(0xffffff, .55), hemi = new THREE.HemisphereLight(0xcfe0ff, 0x1a1d22, .35); key.position.set(3, 5, 3.4); rim.position.set(-3.5, 2.2, -3.6); low.position.set(1.5, -2, 2); scene.add(key, rim, low, hemi);
+  const floorM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uC: { value: V3() }, uR: { value: 2.6 }, uA: { value: 1 } }, vertexShader: 'varying vec3 w; void main() { vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }', fragmentShader: `varying vec3 w; uniform vec3 uC; uniform float uR, uA; float g(vec2 p, float s) { vec2 q = abs(fract(p / s - .5) - .5) / fwidth(p / s); return 1. - min(min(q.x, q.y), 1.); } void main() { vec2 p = w.xz - uC.xz; float r = length(p) / uR, f = 1. - smoothstep(.25, 1., r); float a = g(w.xz, .1) * .05 + g(w.xz, .5) * .13; float sh = exp(-dot(p * vec2(1.5, 1.7), p * vec2(1.5, 1.7)) * 5.) * .55; gl_FragColor = vec4(mix(vec3(.42, .62, .9), vec3(0.), clamp(sh / (a + sh + .001), 0., 1.)), (a + sh) * f * uA); }` });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), floorM); floor.renderOrder = -5; scene.add(floor);
+
+  // the section plane, shown as a thin frame so its position can be read from any side
+  const frame = new THREE.Group(), fm = new THREE.LineBasicMaterial({ color: 0x3fd2ff, transparent: true, opacity: .9 }), fg = new THREE.BufferGeometry().setFromPoints([[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(p => V3(p[0], p[1], 0))), fl = new THREE.Line(fg, fm), ff = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ color: 0x3fd2ff, transparent: true, opacity: .012, side: THREE.DoubleSide, depthWrite: false })); frame.add(fl, ff); frame.visible = false; ff.renderOrder = 30; fl.renderOrder = 31; scene.add(frame);
+
+  let PR = Math.min(devicePixelRatio || 1, mobile ? 1.6 : 2); const rt = new THREE.WebGLRenderTarget(innerWidth * PR, innerHeight * PR, { type: THREE.HalfFloatType, samples: 4 }), comp = new EffectComposer(R, rt); comp.setPixelRatio(PR); comp.setSize(innerWidth, innerHeight); comp.addPass(new RenderPass(scene, cam)); const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .28, .5, 1.05); if (!mobile) comp.addPass(bloom); comp.addPass(new OutputPass());
+  const oc = new OrbitControls(cam, surface); oc.enableDamping = true; oc.dampingFactor = .09; oc.rotateSpeed = .8; oc.panSpeed = .8; oc.zoomSpeed = .9; oc.minDistance = .12; oc.maxDistance = 9; oc.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+
+  // ---- camera moves: swing round the subject instead of cutting straight through it
+  let fly = null; const sa = new THREE.Spherical(), sb = new THREE.Spherical(), tv = V3(), tp = V3();
+  function go(pos, target, sec = 1.1) { fly?.done?.(false); const p0 = cam.position.clone(), t0 = oc.target.clone(); sa.setFromVector3(tv.copy(p0).sub(t0)); sb.setFromVector3(tv.copy(pos).sub(target)); let dA = sb.theta - sa.theta; dA = Math.atan2(Math.sin(dA), Math.cos(dA)); return new Promise(r => { fly = { p0, t0, a: { r: Math.max(.05, sa.radius), p: sa.phi, t: sa.theta }, b: { r: Math.max(.05, sb.radius), p: sb.phi, dt: dA }, target: target.clone(), t: 0, sec: Math.max(.001, sec), done: ok => r(ok !== false) }; oc.enabled = false; }); }
+  function moveCam(dt) { if (!fly) { oc.update(); return; } fly.t = Math.min(1, fly.t + dt / fly.sec); const k = smooth(fly.t), f = fly; oc.target.lerpVectors(f.t0, f.target, k); sa.set(Math.exp(Math.log(f.a.r) + (Math.log(f.b.r) - Math.log(f.a.r)) * k), f.a.p + (f.b.p - f.a.p) * k, f.a.t + f.b.dt * k); cam.position.setFromSpherical(sa).add(oc.target); cam.lookAt(oc.target); if (fly.t >= 1) { const d = fly.done; fly = null; oc.enabled = !lock; oc.update(); d(true); } }
+  let lock = false; surface.addEventListener('pointerdown', () => { if (fly && fly.t > .15 && !lock) { const d = fly.done; fly = null; oc.enabled = true; d(false); } }, true);
+
+  // ---- picking: draw one pixel of part numbers under the pointer
+  const pm = pickMaterial(), prt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType }), px = new Uint8Array(4), PL = 5; let busy = false;
+  const pickable = (o, eng, code) => { o.layers.enable(PL); o.onBeforeRender = (r, s, c, g, m) => { if (m !== pm) return; const u = pm.uniforms, p = o.userData.part; u.uId.value = code; u.uNP.value = p.mat.userData.u.uCut.value > .5 ? eng.U.uNP.value : 0; u.uPl0.value.copy(eng.U.uPl0.value); u.uPl1.value.copy(eng.U.uPl1.value); u.uW2E.value.copy(eng.U.uW2E.value); pm.uniformsNeedUpdate = true; }; };
+  const pickCam = new THREE.PerspectiveCamera(); async function pick(x, y, skip) { if (busy) return null; busy = true; try { pickCam.copy(cam, false); pickCam.layers.set(PL); pickCam.setViewOffset(innerWidth, innerHeight, x + api.shift[0], y + api.shift[1], 1, 1); pickCam.updateMatrixWorld(); const off = []; scene.traverseVisible(o => { if (o.userData.part && skip(o.userData.part)) off.push(o); }); for (const o of off) o.layers.disable(PL); const bg = scene.background, ev = scene.overrideMaterial, t = R.getRenderTarget(), cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha(); scene.background = null; scene.overrideMaterial = pm; R.setRenderTarget(prt); R.setClearColor(0, 0); R.clear(); R.render(scene, pickCam); scene.overrideMaterial = ev; scene.background = bg; R.setRenderTarget(t); R.setClearColor(cc, ca); for (const o of off) o.layers.enable(PL);
+      if (R.readRenderTargetPixelsAsync) await R.readRenderTargetPixelsAsync(prt, 0, 0, 1, 1, px); else R.readRenderTargetPixels(prt, 0, 0, 1, 1, px); const code = px[0] + px[1] * 256; return code ? { code, i: px[2] } : null; } catch (e) { return null; } finally { busy = false; } }
+
+  let tier = 0, ft = [], warm = 0; const engines = [];
+  function adapt(dt) { if (dt > .25 || (warm += dt) < 3 || tier > 2) return; ft.push(dt); if (ft.length < 80) return; const m = ft.sort((a, b) => a - b)[40]; ft = []; if (m > .024) { tier++; if (tier === 1) { bloom.enabled = false; } else { PR = Math.max(1, PR * .72); comp.setPixelRatio(PR); if (tier === 3) { PR = Math.max(.8, PR * .8); comp.setPixelRatio(PR); } } } }
+  const api = { shift: [0, 0], THREE, scene, cam, oc, floor, frame, engines, bloom, comp, pick, pickable, go, get flying() { return !!fly; }, get tier() { return tier; }, setLock(v) { lock = v; oc.enabled = !v && !fly; },
+    place(p, t) { fly = null; cam.position.copy(p); oc.target.copy(t); cam.lookAt(t); oc.update(); oc.enabled = !lock; },
+    draw(dt) { moveCam(dt); cam.updateMatrixWorld(); for (const e of engines) if (e.group.visible) e.camera(cam); const ex = R.toneMappingExposure, tm = R.toneMapping; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.18; comp.render(); R.toneMappingExposure = ex; R.toneMapping = tm; adapt(dt); },
+    resize() { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); comp.setSize(innerWidth, innerHeight); },
+    dispose() { oc.dispose(); env.dispose(); scene.background.dispose(); rt.dispose(); comp.dispose(); prt.dispose(); pm.dispose(); floor.geometry.dispose(); floorM.dispose(); bloom.dispose(); } }; return api;
+}
