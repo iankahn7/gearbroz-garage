@@ -4,13 +4,14 @@ import * as THREE from 'three';
 import { createEngine } from '/assets/js/ignition/sim.js';
 import { createAudio } from '/assets/js/ignition/audio.js';
 import { createVapor } from '/assets/js/ignition/vapor.js';
+import { createDrips } from '/assets/js/ignition/drips.js';
 import { createShake } from '/assets/js/ignition/shake.js';
 import { createUI, F2C } from '/assets/js/ignition/ui.js';
 import { CARS, perspective } from '/assets/js/ignition/cars.js';
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ez = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, D2R = Math.PI / 180;
 export function init(G) {
-  const light = G.isMobile, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, cam = G.camera, C = G.controls, cv = G.renderer.domElement, A = createAudio({ light }), V = createVapor(G, { light }), E = {}, SH = {}, W = { T: F2C(15), rh: .55, speed: .4, dir: 150 }, now0 = performance.now();
+  const light = G.isMobile, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, cam = G.camera, C = G.controls, cv = G.renderer.domElement, A = createAudio({ light }), V = createVapor(G, { light }), DR = createDrips(G), E = {}, SH = {}, W = { T: F2C(15), rh: .55, speed: .4, dir: 150 }, now0 = performance.now();
   try { const s = JSON.parse(localStorage.getItem('gb-ignition') || '{}'); if (s.vol) for (const k of ['master', 'exhaust', 'mech']) if (s.vol[k] >= 0) A.vol[k] = clamp(s.vol[k], 0, 1); if (s.wx && s.wx.T > -31 && s.wx.T < 45) Object.assign(W, s.wx); } catch (e) {}
   let ui = null, battle = null, busy = '', arm = 0, key = 0, pad = 0, mode = G.getMode(), last = 0, camId = '', path = null, film = false, robotWas = false, mech = null, waitStart = null, env0 = 0; const kept = { min: C.minDistance, max: C.maxDistance, pol: C.maxPolarAngle };
   const track = (e, p) => window.GB?.track?.(e, p), car = id => id === 'brz' ? G.brz : G.mus, X = () => car(mode === 'both' ? 'mustang' : mode)?.explorer, main = () => mode === 'both' ? null : mode, save = () => { try { localStorage.setItem('gb-ignition', JSON.stringify({ vol: { master: A.vol.master, exhaust: A.vol.exhaust, mech: A.vol.mech }, wx: W })); } catch (e) {} };
@@ -75,7 +76,7 @@ export function init(G) {
     // the pedal
     key = key ? Math.min(1, key + dt * 3.2) : 0; const one = main(); if (one && !M) { const e = E[one]; e.throttle = pedalOf(); } if (battle?.on && !M) battle.pedals(key); if (M) for (const id in E) E[id].throttle = 0;
     shown.length = 0; for (const id in E) { const e = E[id], root = G.CARS[id]; if (!e.asleep()) e.tick(dt); if (!root.visible && !M && e.alive && m !== 'both' && m !== id) e.kill(); if (waitStart?.id === id && e.state === 'crank') { waitStart.at(); waitStart = null; } const em = V.emit[id]; em.on = !M && root.visible; em.solid = root.visible; em.off[0] = root.position.x; em.off[2] = root.position.z; if (e.alive) shown.push(e); if (!M && root.visible) SH[id].step(dt, car(id)?.explorer?.hood); else SH[id].rest(); }
-    if (!M) { step(dt); if (V.count || shown.length) { V.step(dt, shown); lamps(); } V.pass.enabled = V.ready && V.count > 0; }
+    if (!M) { step(dt); if (V.count || shown.length) { V.step(dt, shown); lamps(); } DR.step(dt, shown, V.emit); if (V.ready && !G.quality.gtao.enabled && (V.count || shown.length)) V.keepDepth(); V.pass.enabled = V.ready && V.count > 0; }
     if (A.ctx) sound(now / 1000, M); hud(bot, M); }
   function lamps() { const L = []; for (const id in CARS) { const c = car(id)?.car, r = G.CARS[id]; if (!r.visible) continue; const s = c?.S, k = s ? (s.ped?.brake > .5 ? 1 : s.lamps?.park || G.lightsOn() ? .16 : 0) : 0; if (k) for (const l of CARS[id].lamps) L.push([l[0] + r.position.x - .06, l[1], l[2] + r.position.z, l[3] * k * .25]); } V.lamps(L); env0 ||= G.scene.environmentIntensity; V.light(clamp(G.scene.environmentIntensity / env0, .22, 1.1)); }
   function sound(t, M) { if (M) { A.listen({ x: 2.6, y: 1.5, z: .5 }, { x: -.83, y: -.5, z: -.25 }, up); for (const id in E) A.update(E[id], { front: .72, tip: 5, hood: 1, seat: 0, open: 0, fade: M.car === id && M.real ? 1 : 0, tips: CARS[id].tips.slice(0, 1).concat(CARS[id].tips.slice(-1)).map(q => q.p), engine: CARS[id].engine, airbox: CARS[id].airbox }, t); return; }
