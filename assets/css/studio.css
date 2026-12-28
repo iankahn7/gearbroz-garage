@@ -50,7 +50,7 @@ html:has(.st-hero){scroll-padding-top:62px}
 .st-hero .st-name-l{left:max(20px,calc((100vw - 1320px)/2))}
 .st-hero .st-name-r{left:calc(56% + 28px)}
 .st-hero-copy{position:relative;z-index:2;width:100%;padding-bottom:clamp(28px,4.4vw,60px)}
-.st-hero h1{font-size:clamp(2.9rem,min(7vw,12.4svh),7.8rem);line-height:.88}
+.st-hero h1{font-size:clamp(2.9rem,min(7vw,12.4svh),6.3rem);line-height:.88}
 .st-hero h1 span{display:block;padding-right:.08em;text-wrap:balance}
 .st-hero::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:150px;background:linear-gradient(to bottom,rgba(5,7,11,.72),transparent);pointer-events:none}
 .st-brands h2{font-size:1.02rem;font-weight:600;color:var(--white)}

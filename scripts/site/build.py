@@ -2,7 +2,7 @@ import re,glob,io
 R='/home/claude/gearbroz-garage/'
 main=open('/home/claude/pf/main.html').read().replace('<!--FORM-->',open('/home/claude/pf/form.html').read())
 old=open(R+'scripts/archive/portfolio-2026-12-28.html.txt').read()
-V='20261228a'
+V='20261228b'
 def head(title,desc,extra='',page='/portfolio'):
     h=old[:old.index('<body>')]
     h=re.sub(r'<title>.*?</title>',f'<title>{title}</title>',h)
