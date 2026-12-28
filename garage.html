@@ -563,12 +563,13 @@ addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !e.me
   window.GBG = { THREE, scene, camera, controls, renderer, CARS, isMobile, select, cams, camTo, getMode: () => mode, inspect: () => inspect, busy: () => tweens.length > 0, onFrame: f => FRAME.push(f), focus: false,
     shadows: () => { csDirty = true; }, bloom, refl, setMech: v => { mechOn = v; mechStarting = false; if (!v) { GBG.brz?.suspend(false); GBG.mus?.suspend(false); } }, floorOver, exploring: () => !!(GBG.brz?.exploring?.() || GBG.mus?.exploring()),
     onPre: f => PRE_FRAME.push(f), baseFov: () => { const a = innerWidth / innerHeight; return a < 1 ? 42 : a < 1.5 ? 32 : 28; }, lightsOn: () => lightsOn,
-    quality: { gtao, tier: () => tier, mirror: v => { refl.visible = v; floorOver.material.opacity = v ? floorOp : 1; } } };
+    composer, quality: { gtao, tier: () => tier, mirror: v => { refl.visible = v; floorOver.material.opacity = v ? floorOp : 1; } } };
   const floorOp = floorOver.material.opacity;
   mechButton();
   // Ian's Mustang: opening doors, the full cabin and its controls, once the first view is up
   import('/assets/js/explore/mus-explore.js').then(m => m.init(window.GBG)).then(a => { GBG.mus = a; a.mode(mode); a.car.lights(lightsOn); if (mechOn || mechStarting) a.suspend(true); }).catch(e => console.warn('[mustang]', e));
   import('/assets/js/mechanic/entry.js').then(m => m.init(window.GBG)).catch(e => console.warn('[mechanic]', e));
+  if (!SCENE) import('/assets/js/ignition/index.js').then(m => { GBG.ign = m.init(window.GBG); }).catch(e => console.warn('[ignition]', e));   // engines: start, sound, exhaust vapour
   import('/assets/js/garage-media.js').then(m => { GBG.media = m.init(window.GBG); }).catch(e => console.warn('[media]', e));
   import('/assets/js/garage-sponsors.js').then(m => m.init(window.GBG)).catch(e => console.warn('[sponsors]', e));
 })();

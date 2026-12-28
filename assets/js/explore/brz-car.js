@@ -24,7 +24,7 @@ export function createCar(G, sounds) {
   for (const q of ['L', 'R']) { const d = get('door_' + q), s = q === 'L' ? -1 : 1, g = get('glass_' + q), h = get('handle_' + q); D[q] = { node: d, glass: g, g0: g.position.clone(), handle: h, sg: s, ang: 0, v: 0, idx: 0, pull: 0, latched: true, t: 0, win: 0 }; }
   const trunk = get('trunk'); let trunkA = 0; const glassDir = { L: new THREE.Vector3(-.10, -.915, -.39).normalize(), R: new THREE.Vector3(-.10, -.915, .39).normalize() };
   // animated values that chase the state
-  const A = {}, pulse = {}; const chase = (k, target, rate, dt) => { const v = A[k] ?? target; const n = Math.abs(target - v) < 1e-4 ? target : v + (target - v) * (1 - Math.exp(-rate * dt)); A[k] = n; return n; };
+  let link = null, quiet = false; const A = {}, pulse = {}; const chase = (k, target, rate, dt) => { const v = A[k] ?? target; const n = Math.abs(target - v) < 1e-4 ? target : v + (target - v) * (1 - Math.exp(-rate * dt)); A[k] = n; return n; };
   const kick = (k, v = 1) => { pulse[k] = v; }, on = () => S.ign === 'on' || S.ign === 'run';
   const changed = () => { dirty = true; for (const f of listeners) f(S); };
   let spoke = false; const say = t => { lastSay = t; spoke = true; for (const f of listeners) f(S, t); };
@@ -35,7 +35,7 @@ export function createCar(G, sounds) {
   const later = (sec, f) => timers.push({ t: sec, f });
 
   /* ---------------- power ---------------- */
-  function power(v) { const was = on(); S.ign = v; if (on() && !was) { S.check = true; checkT = 3.2; } if (!on()) { S.check = false; S.tracOff = S.vscOff = S.track = false; S.heat.L = S.heat.R = 0; S.cruise.on = false; S.clim.maxac = S.clim.def = S.clim.rdef = false; S.turn = null; if (v === 'off') { S.page = 0; } } if (v !== 'run') A.rpm = v === 'off' ? 0 : A.rpm; }
+  function power(v) { const was = on(); S.ign = v; if (on() && !was) { S.check = true; checkT = 3.2; } if (!on()) { S.check = false; S.tracOff = S.vscOff = S.track = false; S.heat.L = S.heat.R = 0; S.cruise.on = false; S.clim.maxac = S.clim.def = S.clim.rdef = false; S.turn = null; if (v === 'off') { S.page = 0; } } if (v !== 'run') { if (!link) A.rpm = v === 'off' ? 0 : A.rpm; if (link?.alive && !quiet) link.stop(); } }
   const need = () => { if (!on()) { power('on'); say('Ignition switched on for this preview.'); } };
   const acc = () => { if (S.ign === 'off') { power('acc'); say('Accessory power switched on for this preview.'); } };
 
@@ -44,7 +44,7 @@ export function createCar(G, sounds) {
     press() { snd.play('press'); kick('btn_start'); power({ off: 'acc', acc: 'on', on: 'off', run: 'off' }[S.ign]); say({ acc: 'Accessory: radio and outlet work, gauges stay dark.', on: 'Ignition on: the lamps check themselves, the engine is still off.', off: 'Off.' }[S.ign]); },
     stop() { stopSeq(); snd.play('press'); kick('btn_start'); power('off'); say('Engine stopped, ignition off.'); },
     startSeq() { if (S.ign === 'run') return; run('start', [[0, () => { S.handbrake = true; S.gear = 'N'; say('Parking brake set, shifter in neutral.'); }], [1.1, () => { S.ped.clutch = S.ped.brake = 1; say('Clutch and brake held down.'); }], [2.3, () => { snd.play('press'); kick('btn_start'); if (!on()) power('on'); say('Press the button. Every warning lamp checks itself.'); }],
-      [2.75, () => { S.rpm = 260; }], [3.5, () => { S.ign = 'run'; S.rpm = 1500; say('Engine running, settling to idle.'); }], [4.3, () => { S.rpm = IDLE; }], [5.0, () => { S.ped.clutch = S.ped.brake = 0; }], [6.2, () => { S.seq = ''; say('Idling at 0 mph. The lamps that remain are for the parking brake and seatbelt.'); }]]); },
+      [2.75, () => { if (link) link.start({ skipKey: true }); else S.rpm = 260; }], [3.5, () => { S.ign = 'run'; S.rpm = 1500; say('Engine running, settling to idle.'); }], [4.3, () => { S.rpm = IDLE; }], [5.0, () => { S.ped.clutch = S.ped.brake = 0; }], [6.2, () => { S.seq = ''; say('Idling at 0 mph. The lamps that remain are for the parking brake and seatbelt.'); }]]); },
     track() { need(); S.track = !S.track; if (S.track) S.tracOff = S.vscOff = false; snd.play('press'); say(S.track ? 'TRACK display on. The rev counter is now a wide bar.' : 'Back to the Normal display.'); },
     trac() { need(); snd.play('press'); if (S.vscOff) { S.vscOff = S.tracOff = false; say('Both systems back on.'); } else { S.tracOff = !S.tracOff; say(S.tracOff ? 'TRAC OFF lamp lit. Stability control stays on.' : 'Traction control back on.'); } S.track = false; },
     vsc() { need(); snd.play('press'); S.track = false; const v = !S.vscOff; S.vscOff = S.tracOff = v; say(v ? 'Both off lamps lit. Only for a closed course.' : 'Both systems back on.'); },
@@ -77,10 +77,10 @@ export function createCar(G, sounds) {
   let now = 0;
   const api = { S, D, DOOR_MAX, on, listeners, get cab() { return cab; }, get blink() { return blink; }, get lastSay() { return lastSay; }, stopSeq, changed,
     setDoor: (q, v) => { DO.setDoor(q, v); changed(); }, said: () => spoke, do(name, arg) { spoke = false; if (!DO[name]) throw new Error('no action ' + name); if (seq && !['temp'].includes(name) && name !== seq.name) stopSeq(); DO[name](arg); changed(); return lastSay; }, has: n => !!DO[n],
-    snapshot: () => clone(S), restore(s) { stopSeq(); timers = []; const door = clone(S.door); for (const k of Object.keys(S)) delete S[k]; Object.assign(S, clone(s), { door }); for (const q of ['L', 'R']) DO.setDoor(q, s.door[q]); if (S.check) checkT = Math.min(checkT, 1); laneT = 0; changed(); },
+    snapshot: () => clone(S), restore(s) { stopSeq(); timers = []; const door = clone(S.door); const was = S.ign; for (const k of Object.keys(S)) delete S[k]; Object.assign(S, clone(s), { door }); for (const q of ['L', 'R']) DO.setDoor(q, s.door[q]); if (link) { if (S.ign !== 'run' && was === 'run') link.stop(); if (S.ign === 'run' && !link.alive) link.start({ skipKey: true }); } if (S.check) checkT = Math.min(checkT, 1); laneT = 0; changed(); },
     doorOpen: q => D[q].ang / DOOR_MAX, doorsShut: () => D.L.ang === 0 && D.R.ang === 0 && !S.door.L && !S.door.R,
     // immediate, for car changes and MECH MODE: nothing left open, nothing left running
-    settle() { stopSeq(); timers = []; for (const q of ['L', 'R']) { S.door[q] = false; const d = D[q]; d.ang = 0; d.idx = 0; d.pull = 0; d.latched = true; d.win = 0; } const f = fresh(); for (const k of Object.keys(S)) delete S[k]; Object.assign(S, f); for (const k in A) delete A[k]; for (const k in pulse) delete pulse[k]; trunkA = 0; courtesyT = -1e9; laneT = 0; lampL = lampR = 0; dirty = true; api.tick(now, 0); },
+    settle() { stopSeq(); timers = []; for (const q of ['L', 'R']) { S.door[q] = false; const d = D[q]; d.ang = 0; d.idx = 0; d.pull = 0; d.latched = true; d.win = 0; } const f = fresh(); for (const k of Object.keys(S)) delete S[k]; Object.assign(S, f); if (link?.alive) S.ign = link.fired ? 'run' : 'on'; for (const k in A) delete A[k]; for (const k in pulse) delete pulse[k]; trunkA = 0; courtesyT = -1e9; laneT = 0; lampL = lampR = 0; dirty = true; api.tick(now, 0); },
     attach(c) { cab = c; if (!c) return; buildLeds(c); dirty = true; api.tick(now, 0); }, detach() { cab = null; }, lodNear(v) { near = v; cab?.lod(v); }, lampOn: k => !!lamps()[k], lights(v) { ext.lights = v; dirty = true; }, busy: () => !!seq, get courtesy() { return [lampL, lampR]; },
     tick(t, dt) { now = t; dt = Math.min(dt, .1); step(dt); } };
   let LS = null; const lamps = () => LS || {};
@@ -97,8 +97,8 @@ export function createCar(G, sounds) {
     if (timers.length) { for (const m of timers) m.t -= dt; const due = timers.filter(m => m.t <= 0); if (due.length) { timers = timers.filter(m => m.t > 0); due.forEach(m => m.f()); changed(); } }
     if (S.check && !(seq && seq.name === 'start' && seq.t < 4.6)) { checkT -= dt; if (checkT <= 0) { S.check = false; changed(); } }
     // engine speed follows its target; the needle is never told anything but the state
-    const rt = S.ign === 'run' ? S.rpm || IDLE : seq?.name === 'start' ? S.rpm : 0; if (S.ign === 'run' && !S.seq) S.rpm = IDLE; const r = chase('rpm', bench ?? rt, bench == null ? (S.ign === 'run' ? 5 : 9) : 60, dt); if (S.ign !== 'run' && !seq) S.rpm = 0;
-    if (S.ign === 'run') S.coolant = Math.min(.42, S.coolant + dt * .0015);
+    const rt = link ? link.rpm : S.ign === 'run' ? S.rpm || IDLE : seq?.name === 'start' ? S.rpm : 0; if (!link && S.ign === 'run' && !S.seq) S.rpm = IDLE; const r = chase('rpm', bench ?? rt, bench == null ? (link ? 20 : S.ign === 'run' ? 5 : 9) : 60, dt); if (link) S.rpm = Math.round(link.rpm); else if (S.ign !== 'run' && !seq) S.rpm = 0;
+    if (link) { S.waterF = Math.round(link.coolant * 1.8 + 32); S.coolant = clamp((S.waterF - 104) / 180, 0, 1); if (link.state === 'run' && !seq) S.ped.gas = link.throttle; } else if (S.ign === 'run') S.coolant = Math.min(.42, S.coolant + dt * .0015);
     // flashers: one relay drives the dash arrows, the lamps outside and the tick
     if (laneT > 0) { laneT -= dt; if (laneT <= 0) { S.turn = null; laneT = 0; changed(); } } const fl = S.hazard || (S.turn && on()); if (fl) { blinkT += dt; const b = blinkT % .82 < .41; if (b !== blink) { blink = b; snd.play(b ? 'tick' : 'tock'); dirty = true; } } else if (blink) { blink = false; dirty = true; }
     // doors
@@ -115,6 +115,8 @@ export function createCar(G, sounds) {
     { const j = body.userData.jamb; j.uMap.value.set(lampL, lampR); j.uOpen.value.set(Math.min(1, D.L.ang * 1.6), Math.min(1, D.R.ang * 1.6)); } { const t = seated ? 1 : D.L.ang > .2 || D.R.ang > .2 ? .6 : 0; eyes += clamp(t - eyes, -dt / 1.2, dt / 1.8); } if (cab) cab.uniforms.uDay.value = 1 + 3.4 * eyes;
     lampsOutside(dt); if (cab) cabin(dt, r);
   }
+  // the shared engine (assets/js/ignition). It owns speed, temperature and whether the engine runs; the cabin follows and its buttons ask it
+  api.link = e => { link = e; }; api.openness = () => Math.max(S.win.L, S.win.R, D.L.ang / DOOR_MAX, D.R.ang / DOOR_MAX); api.engineSays = e => { quiet = true; if (e === 'key' && !on()) power('on'); if (e === 'crank') S.ped.brake = S.ped.clutch = 1; if (e === 'fire') S.ign = 'run'; if (e === 'run') later(.8, () => { S.ped.brake = S.ped.clutch = 0; }); if (e === 'stop' || e === 'kill') { S.ped.brake = S.ped.clutch = S.ped.gas = 0; if (seq?.name === 'start') stopSeq(); power('off'); } quiet = false; changed(); };
   let bench = null; api.seated = v => { seated = v; }; api.bench = v => { bench = v; dirty = true; }; api.audible = v => { audible = v; };   // developer-only display check, never offered in the page
 
   function lampsOutside() {
