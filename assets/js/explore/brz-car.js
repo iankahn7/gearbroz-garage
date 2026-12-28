@@ -81,7 +81,7 @@ export function createCar(G, sounds) {
     doorOpen: q => D[q].ang / DOOR_MAX, doorsShut: () => D.L.ang === 0 && D.R.ang === 0 && !S.door.L && !S.door.R,
     // immediate, for car changes and MECH MODE: nothing left open, nothing left running
     settle() { stopSeq(); timers = []; for (const q of ['L', 'R']) { S.door[q] = false; const d = D[q]; d.ang = 0; d.idx = 0; d.pull = 0; d.latched = true; d.win = 0; } const f = fresh(); for (const k of Object.keys(S)) delete S[k]; Object.assign(S, f); if (link?.alive) S.ign = link.fired ? 'run' : 'on'; for (const k in A) delete A[k]; for (const k in pulse) delete pulse[k]; trunkA = 0; courtesyT = -1e9; laneT = 0; lampL = lampR = 0; dirty = true; api.tick(now, 0); },
-    attach(c) { cab = c; if (!c) return; buildLeds(c); dirty = true; api.tick(now, 0); }, detach() { cab = null; }, lodNear(v) { near = v; cab?.lod(v); }, lampOn: k => !!lamps()[k], lights(v) { ext.lights = v; dirty = true; }, busy: () => !!seq, get courtesy() { return [lampL, lampR]; },
+    attach(c) { cab = c; if (!c) return; buildLeds(c); dirty = true; api.tick(now, 0); }, detach() { cab = null; }, lodNear(v) { near = v; cab?.lod(v); }, get nearNow() { return near; }, lampOn: k => !!lamps()[k], lights(v) { ext.lights = v; dirty = true; }, busy: () => !!seq, get courtesy() { return [lampL, lampR]; },
     tick(t, dt) { now = t; dt = Math.min(dt, .1); step(dt); } };
   let LS = null; const lamps = () => LS || {};
   const v3 = new THREE.Vector3(), q4 = new THREE.Quaternion(), Zx = new THREE.Vector3(0, 0, 1), Xx = new THREE.Vector3(1, 0, 0), Yx = new THREE.Vector3(0, 1, 0);

@@ -414,7 +414,7 @@ function renderContactShadows() {
 }
 
 /* ---------- post ---------- */
-const rt = new THREE.WebGLRenderTarget(innerWidth * PR, innerHeight * PR, { type: THREE.HalfFloatType, samples: isMobile ? 2 : 4 });
+const rt = new THREE.WebGLRenderTarget(innerWidth * PR, innerHeight * PR, { type: THREE.HalfFloatType, samples: /OculusBrowser/.test(navigator.userAgent) ? 0 : isMobile ? 2 : 4 });   // in the Quest Browser the library throws away a multisampled buffer after each pass, and the passes that add to it would leave a black page
 const composer = new EffectComposer(renderer, rt);
 composer.addPass(new RenderPass(scene, camera));
 const gtao = new GTAOPass(scene, camera, innerWidth, innerHeight); gtao.blendIntensity = .9; gtao.updateGtaoMaterial({ radius: .35, distanceExponent: 1.2, thickness: 1.2, scale: 1 }); composer.addPass(gtao);

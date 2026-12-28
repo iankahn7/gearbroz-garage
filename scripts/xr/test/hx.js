@@ -1,0 +1,17 @@
+// test helpers: point, press, grab and look in the emulator, in world coordinates
+window.HX=(()=>{const T=GBG.THREE,D=__dev,X=()=>GBG.vr.app,m=new T.Matrix4(),q=new T.Quaternion(),v=(a,b,c)=>Array.isArray(a)?new T.Vector3(...a):a&&a.isVector3?a.clone():new T.Vector3(a,b,c);
+const toRef=p=>v(p).applyMatrix4(m.copy(X().rig.matrixWorld).invert()),rq=()=>X().rig.quaternion.clone().invert();
+const ctl=s=>D.primaryInputMode==='hand'?D.hands[s]:D.controllers[s];
+const o={v,ctl,async aim(s,p,from){p=v(p);const f=from?v(from):X().head.p.clone().add(v(s==='right'?[.0,-.35,0]:[0,-.35,0])).addScaledVector(X().head.f,.25);const M=new T.Matrix4().lookAt(f,p,v(0,1,0));q.setFromRotationMatrix(M).premultiply(rq());const r=toRef(f),c=ctl(s);c.position.set(r.x,r.y,r.z);c.quaternion.set(q.x,q.y,q.z,q.w);},
+put(s,p,dir){p=v(p);dir=dir?v(dir):X().head.f.clone();const M=new T.Matrix4().lookAt(p,p.clone().add(dir),v(0,1,0));q.setFromRotationMatrix(M).premultiply(rq());const r=toRef(p),c=ctl(s);c.position.set(r.x,r.y,r.z);c.quaternion.set(q.x,q.y,q.z,q.w);},
+trig(s,x){if(D.primaryInputMode==='hand')D.hands[s].updatePinchValue(x);else D.controllers[s].updateButtonValue('trigger',x)},grip(s,x){D.controllers[s].updateButtonValue('squeeze',x)},btn(s,b,x){D.controllers[s].updateButtonValue(b,x)},stick(s,x,y){D.controllers[s].updateAxes('thumbstick',x,y)},
+async click(s,p,from){await o.aim(s,p,from);__tick(13.89,8);o.trig(s,1);__tick(13.89,4);o.trig(s,0);__tick(13.89,4)},
+look(p,from){const c=X();if(from){const r=toRef(from);D.position.set(r.x,r.y,r.z)}__tick(13.89,1);const f=c.head.p.clone(),M=new T.Matrix4().lookAt(f,v(p),v(0,1,0));q.setFromRotationMatrix(M).premultiply(rq());D.quaternion.set(q.x,q.y,q.z,q.w);__tick(13.89,2)},
+panel(id){return [...X().UI.list].find(p=>p.id===id)},
+button(id,label){const P=o.panel(id);if(!P||!P.shown)throw new Error('panel '+id+' not shown');const h=P.hits().find(b=>(b.o.l||b.o.slide?.l||'').toLowerCase()===label.toLowerCase());if(!h)throw new Error('no button '+label+' in '+P.hits().map(b=>b.o.l||b.o.slide?.l).join('|'));const D1=X().P.key.startsWith('high')?1.9:1.55,W=P.tex.image.width,sc=P.node.scale.x;const px=h.x+h.w/2,py=h.y+h.h/2,Hh=P.height/sc*1000*D1;return v([(px-W/2)/D1/1000,(Hh/2-py)/D1/1000,0]).applyMatrix4(P.node.matrixWorld)},
+async press(id,label,s='right'){__tick(13.89,2);const p=o.button(id,label);await o.click(s,p)},
+async poke(id,label,s='right'){__tick(13.89,2);const p=o.button(id,label),P=o.panel(id),n=v([0,0,1]).transformDirection(P.node.matrixWorld);o.tip(s,p.clone().addScaledVector(n,.12),n.clone().negate());o.tip(s,p.clone().addScaledVector(n,.12),n.clone().negate());__tick(13.89,1);const h=X().I.H[s],c0=ctl(s).position,off=new T.Vector3(c0.x,c0.y,c0.z).applyMatrix4(X().rig.matrixWorld).sub(h.tip);const at=d=>{const r=toRef(p.clone().addScaledVector(n,d).add(off)),c=ctl(s).position;c.set(r.x,r.y,r.z)};for(const d of [.09,.05,.03,.015,.004,-.006,-.012]){at(d);__tick(13.89,2)}for(const d of [.01,.03,.08]){at(d);__tick(13.89,2)}},
+// put the fingertip (or the controller's front end) exactly here
+tip(s,w,dir){const h=X().I.H[s];o.put(s,w,dir);__tick(13.89,1);const e=w.clone().sub(h.tip);const p=ctl(s).position,cur=new T.Vector3(p.x,p.y,p.z).applyMatrix4(X().rig.matrixWorld).add(e);const r=toRef(cur);p.set(r.x,r.y,r.z)},
+target(id){return X().I.targets.find(t=>t.id===id)},at(id){const t=o.target(id);if(!t)throw new Error('no target '+id);t.sync?.();return t.at?t.at(new T.Vector3()):new T.Vector3().setFromMatrixPosition(t.m)},
+frames(n){__tick(13.89,n)}};return o})();
