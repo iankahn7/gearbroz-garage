@@ -251,6 +251,19 @@
       c.appendChild(m); c.appendChild(y); status.appendChild(p); status.appendChild(c); status.hidden = false;
     };
     var load = function (on) { busy = on; send.setAttribute('aria-disabled', String(on)); send.innerHTML = on ? '<i class="spin" aria-hidden="true"></i><span>Sending your request</span>' : '<span>Request My Dealership Growth Plan</span>'; };
+    // Two delivery routes to the same inbox. Web3Forms goes first when data-key holds an access key; FormSubmit is the other. If both fail, the visitor gets a ready-written email.
+    var post = function (url, data, ms) {
+      var ctl = 'AbortController' in w ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
+      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || (j.body && j.body.message) || 'HTTP ' + r.status); }); })
+        .then(function () { clearTimeout(tm); }, function (e) { clearTimeout(tm); throw e; });
+    };
+    var deliver = function (o) {
+      var title = 'Growth plan request: ' + o['Dealership or company'], key = form.getAttribute('data-key');
+      var second = function (ms) { return post('https://formsubmit.co/ajax/' + MAIL, Object.assign({ _subject: title, _template: 'table', _captcha: 'false' }, o), ms).then(function () { return 'formsubmit'; }); };
+      if (!key) return second(14000);
+      return post('https://api.web3forms.com/submit', Object.assign({ access_key: key, subject: title, from_name: 'gearbrozofficial.com', replyto: o.email }, o), 14000).then(function () { return 'web3forms'; }, function () { return second(9000); });
+    };
     var ok = function (o) { form.hidden = true; $('[data-done-text]', done).textContent = 'Thanks, ' + o.Name.split(' ')[0] + '. Ian or Andre will read this and reply to ' + o.email + '.\nIf that address is wrong, email ' + MAIL + ' and we\'ll fix it.'; done.hidden = false; done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); };
     form.addEventListener('submit', function (e) {
       e.preventDefault(); if (busy) return; status.hidden = true;
@@ -259,12 +272,9 @@
       if (bad.length || !any) { var f = !any && !bad.length ? chal()[0] : $('#' + bad[0]); f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); track('plan_form_invalid', { fields: bad.join(',') }); return; }
       var o = gather();
       if ($('#f-hp').value || Date.now() - t0 < 4000) { ok(o); return; } // filled the hidden field, or finished faster than a person can
-      load(true); var ctl = 'AbortController' in w ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
-      var data = Object.assign({ _subject: 'Growth plan request: ' + o['Dealership or company'], _template: 'table', _captcha: 'false' }, o);
-      fetch(form.getAttribute('data-endpoint') || form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ctl ? ctl.signal : undefined })
-        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || 'HTTP ' + r.status); }); })
-        .then(function () { clearTimeout(tm); load(false); track('plan_form_sent'); ok(o); })
-        .catch(function (x) { clearTimeout(tm); load(false); track('plan_form_error', { message: String(x && x.message).slice(0, 80) }); if (w.console) console.warn('Growth plan form:', x && x.message); fail(navigator.onLine === false ? 'You\'re offline, so the request didn\'t go through.' : 'The request didn\'t go through.'); });
+      load(true); track('plan_form_try');
+      deliver(o).then(function (via) { load(false); track('plan_form_sent', { via: via }); ok(o); })
+        .catch(function (x) { load(false); track('plan_form_error', { message: String(x && x.message).slice(0, 80) }); if (w.console) console.warn('Growth plan form:', x && x.message); fail(navigator.onLine === false ? 'You\'re offline, so the request didn\'t go through.' : 'The request didn\'t go through.'); });
     });
   }
 })();
