@@ -1,0 +1,19 @@
+// The Locker inside the headset. Point at the jeans and pull the trigger to bring them out, then hold trigger or grip on the denim to tug it, from afar or by hand.
+// Nothing here ever moves the head: only the hanger and the cloth move.
+import { createStage } from '/assets/js/locker/stage.js';
+export async function createLockerXR(X, S, { say = () => {}, hush = () => {} } = {}) {
+  const { G, I } = X, { THREE } = G, { rack, RACK, light, cat, yaw } = S, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), g = rack.group, was = { p: g.position.clone(), v: g.visible }, inv = new THREE.Matrix4(), lr = new THREE.Ray(), q = V(), live = []; let st = null, making = false, gone = false, held = null;
+  // both cars stand further apart in here, so the rack takes a step back to stay clear of an open door
+  const at = cat.rack.vrAt || cat.rack.at; g.position.set(at[0], 0, at[1]); g.visible = true; g.updateMatrixWorld(true); inv.copy(g.matrixWorld).invert(); light.aim(g, yaw); light.draw(G.renderer);
+  const block = { x: at[0], z: at[1], hx: .55, hz: .40, locker: true }; X.blocks.push(block); const local = p => q.copy(p).applyMatrix4(inv), free = () => !X.mode?.move?.seat && !X.mode?.mech;
+  async function bring() { if (st) { st.outGoal = 1; return; } if (making) return; making = true; try { const s = await createStage(S, { headset: true }); if (gone) return s.dispose(); st = s; st.swap(true); st.outGoal = 1; } catch (e) { X.note?.('locker', e); } finally { making = false; } }
+  const put = (o, c, h) => { const L = new THREE.Matrix4().makeTranslation(c), t = I.add({ h, near: .05, soft: .002, farGrab: true, when: free, sync() { L.setPosition(c.x, c.y, c.z + (st ? st.out * RACK.pull : 0)); this.m.multiplyMatrices(g.matrixWorld, L); }, at: p => p.setFromMatrixPosition(t.m), ...o }); t.enter = () => say(t); t.leave = hush; t.sync(); live.push(t); return t; };
+  put({ id: 'locker.jeans', name: () => st?.out > .5 ? `${S.item.product}. Hold to tug` : `${S.item.brand} ${S.item.product}`, select: () => { if (!st || st.outGoal < 1) bring(); },
+    grab(h) { if (!st || st.outGoal < 1 || held) return null; let i = -1, p, far = 0; const x = st.cloth.x;
+      if (h.near) { local(h.tip); let b = .09 * .09; for (let k = 0; k < st.cloth.N; k++) { const a = x[k * 3] - q.x, c = x[k * 3 + 1] - q.y, d = x[k * 3 + 2] - q.z, l = a * a + c * c + d * d; if (l < b) { b = l; i = k; } } p = q.toArray(); }
+      else { lr.origin.copy(h.ray.o); lr.direction.copy(h.ray.d); lr.applyMatrix4(inv); const o = st.g.hit(lr.origin, lr.direction); if (o) { i = o.i; p = o.p; far = o.t; } }
+      if (i < 0) return null; st.cloth.hold(i, p); held = h; return { move(k) { if (far) q.copy(k.ray.o).addScaledVector(k.ray.d, far).applyMatrix4(inv); else local(k.tip); st.cloth.drag([q.x, Math.max(.04, q.y), q.z]); }, end() { held = null; st?.cloth.letGo(); } }; } }, V(0, 1.0, 0), [.40, .56, .16]);
+  // the hanger: a quick press turns it half way, holding on turns it with the hand
+  put({ id: 'locker.hanger', name: 'Turn the hanger', prio: 1, grab(h) { if (!st || st.out < .8) return null; const f = k => k.near ? local(k.tip).x * 3 : Math.atan2(k.ray.d.x, k.ray.d.z) * -4; let a = f(h), sum = 0; return { move(k) { const b = f(k); let d = b - a; if (Math.abs(d) > 4) d = 0; a = b; sum += Math.abs(d); st.goal += Math.max(-.4, Math.min(.4, d)); }, end() { if (sum < .12) st.goal = Math.round(st.goal / Math.PI) * Math.PI + Math.PI; } }; }, select: () => bring() }, V(0, RACK.waist + .03, 0), [.24, .05, .06]);
+  return { get stage() { return st; }, bring, update(dt) { if (st) { st.tick(dt); for (const t of live) t.sync(); } }, dispose() { gone = true; for (const t of live) I.remove(t); if (st) { st.home(); st.dispose(); st = null; } const i = X.blocks.indexOf(block); if (i >= 0) X.blocks.splice(i, 1); g.position.copy(was.p); g.visible = was.v; g.updateMatrixWorld(true); light.aim(g, yaw); light.draw(G.renderer); } };
+}

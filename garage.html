@@ -175,7 +175,7 @@ canvas{display:block;touch-action:none}
 "/assets/js/explore/sounds.js":"/assets/js/explore/sounds.js?v=282a945f",
 "/assets/js/explore/ui.js":"/assets/js/explore/ui.js?v=714507bf",
 "/assets/js/garage-media.js":"/assets/js/garage-media.js?v=b1bebed7",
-"/assets/js/garage-phone.js":"/assets/js/garage-phone.js?v=0f0d6f18",
+"/assets/js/garage-phone.js":"/assets/js/garage-phone.js?v=e799264c",
 "/assets/js/garage-sponsors.js":"/assets/js/garage-sponsors.js?v=636d4c0e",
 "/assets/js/ignition/audio.js":"/assets/js/ignition/audio.js?v=5f96e17a",
 "/assets/js/ignition/battle.js":"/assets/js/ignition/battle.js?v=d339ce90",
@@ -186,6 +186,17 @@ canvas{display:block;touch-action:none}
 "/assets/js/ignition/sim.js":"/assets/js/ignition/sim.js?v=97e0336e",
 "/assets/js/ignition/ui.js":"/assets/js/ignition/ui.js?v=3902a390",
 "/assets/js/ignition/vapor.js":"/assets/js/ignition/vapor.js?v=70b306c9",
+"/assets/js/locker/cloth.js":"/assets/js/locker/cloth.js?v=3894d515",
+"/assets/js/locker/entry.js":"/assets/js/locker/entry.js?v=f1d8988a",
+"/assets/js/locker/garment.js":"/assets/js/locker/garment.js?v=815f4247",
+"/assets/js/locker/jeans.js":"/assets/js/locker/jeans.js?v=a92d65af",
+"/assets/js/locker/light.js":"/assets/js/locker/light.js?v=75fb1e71",
+"/assets/js/locker/materials.js":"/assets/js/locker/materials.js?v=2f806e8f",
+"/assets/js/locker/rack.js":"/assets/js/locker/rack.js?v=b91ad85f",
+"/assets/js/locker/stage.js":"/assets/js/locker/stage.js?v=56349076",
+"/assets/js/locker/textures.js":"/assets/js/locker/textures.js?v=c0738723",
+"/assets/js/locker/view.js":"/assets/js/locker/view.js?v=ad8f60d1",
+"/assets/js/locker/xr.js":"/assets/js/locker/xr.js?v=9d374a96",
 "/assets/js/mech/abyss-choreo.js":"/assets/js/mech/abyss-choreo.js?v=7dde2ed4",
 "/assets/js/mech/abyss-parts.js":"/assets/js/mech/abyss-parts.js?v=91b50f23",
 "/assets/js/mech/abyss-rig.js":"/assets/js/mech/abyss-rig.js?v=522f0933",
@@ -225,7 +236,7 @@ canvas{display:block;touch-action:none}
 "/assets/js/xr/cars.js":"/assets/js/xr/cars.js?v=87c5ece5",
 "/assets/js/xr/diag.js":"/assets/js/xr/diag.js?v=94c2636a",
 "/assets/js/xr/entry.js":"/assets/js/xr/entry.js?v=fd487e1f",
-"/assets/js/xr/garage.js":"/assets/js/xr/garage.js?v=37c87a92",
+"/assets/js/xr/garage.js":"/assets/js/xr/garage.js?v=cfae619d",
 "/assets/js/xr/input.js":"/assets/js/xr/input.js?v=5f267336",
 "/assets/js/xr/lib/meshopt_simplifier.js":"/assets/js/xr/lib/meshopt_simplifier.js?v=c3098ee4",
 "/assets/js/xr/move.js":"/assets/js/xr/move.js?v=da7efd9e",
@@ -739,6 +750,7 @@ function resetView(ms = 900) { if (tweens.length || (window.GBG && GBG.focus)) r
   const slow = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
   doors.finally(() => setTimeout(() => { warm(true); if (!slow) for (const id of PAIR) ensureCar(id).catch(() => {}); }, isMobile ? 2500 : 0));
   import('/assets/js/garage-sponsors.js').then(m => m.init(window.GBG)).catch(e => console.warn('[sponsors]', e));
+  if (!SCENE) doors.finally(() => import('/assets/js/locker/entry.js').then(m => { GBG.locker = m.init(window.GBG); }).catch(e => console.warn('[locker]', e)));   // THE LOCKER: a clothes rack beside the cars. The detailed jeans load when it is opened
   if (!SCENE) import('/assets/js/xr/entry.js').then(m => { GBG.vr = m.init(window.GBG); }).catch(e => console.warn('[xr]', e));   // ENTER VR and AR MECHANIC: two buttons until one is pressed
 })();
 

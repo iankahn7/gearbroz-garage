@@ -1,0 +1,35 @@
+{
+  "note": "What hangs in The Locker. One entry per product. How to add the next one: scripts/locker/README.md",
+  "rack": { "at": [-1.2, -4.65], "face": [0.9, 0.436], "vrAt": [-1.2, -5.7] },
+  "items": [
+    {
+      "id": "ace-jeans",
+      "type": "jeans",
+      "active": true,
+      "brand": "Angel Cutlass",
+      "product": "Ace Jeans",
+      "url": "https://angelcutlassapparel.com/products/ace-jeans",
+      "linkLabel": "View at Angel Cutlass",
+      "partnershipType": null,
+      "relationshipConfirmed": false,
+      "disclosure": "",
+      "rest": "assets/locker/ace-jeans/rest-{grid}.bin",
+      "art": {
+        "rear": { "side": "right", "face": "back", "x": 0.118, "y": 0.208, "w": 0.168, "h": 0.168, "lift": 0.0030, "standIn": "luck", "file": "", "approved": false },
+        "chip": { "side": "right", "face": "front", "x": 0.163, "y": 0.134, "w": 0.048, "h": 0.048, "standIn": "chip", "file": "", "approved": false },
+        "card": { "side": "left", "face": "front", "x": 0.145, "y": 0.0765, "w": 0.072, "h": 0.050, "lift": 0.0011, "standIn": "card", "file": "", "approved": false }
+      },
+      "hardware": {
+        "rivet": [
+          { "side": "right", "x": 0.0775, "y": 0.0470, "h": 0.0031, "turn": 0.10 },
+          { "side": "right", "x": 0.2050, "y": 0.1010, "h": 0.0031, "turn": -0.12 },
+          { "side": "right", "x": 0.1055, "y": 0.0600, "h": 0.0020, "turn": 0.03 },
+          { "side": "right", "x": 0.1735, "y": 0.0600, "h": 0.0020, "turn": -0.06 },
+          { "side": "left", "x": 0.0775, "y": 0.0470, "h": 0.0031, "turn": -0.08 },
+          { "side": "left", "x": 0.2050, "y": 0.1010, "h": 0.0031, "turn": 0.10 }
+        ],
+        "button": [{ "side": "left", "x": 0.0165, "y": 0.0185, "h": 0.0032 }]
+      }
+    }
+  ]
+}
