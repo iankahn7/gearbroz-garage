@@ -1,16 +1,18 @@
 import re,glob,io
 R='/home/claude/gearbroz-garage/'
 main=open('/home/claude/pf/main.html').read().replace('<!--FORM-->',open('/home/claude/pf/form.html').read())
-old=open(R+'scripts/archive/portfolio-2026-12-28.html.txt').read()
-V='20261228c'
+import subprocess
+BASE='b9961ec'  # the live site these pages were rebuilt from
+old=subprocess.check_output(['git','-C',R,'show',BASE+':portfolio.html'],text=True)
+V='0'  # scripts/stamp.py writes the real fingerprints
 def head(title,desc,extra='',page='/portfolio'):
     h=old[:old.index('<body>')]
     h=re.sub(r'<title>.*?</title>',f'<title>{title}</title>',h)
     h=re.sub(r'(<meta property="og:title" content=")[^"]*',r'\g<1>'+title,h)
     h=re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*',r'\g<1>'+desc,h)
     h=h.replace('og-share.jpg','og-film.jpg')
-    h=h.replace('site.css?v=20261212"','site.css?v=%s"'%V).replace('<script>window.GB_CONFIG',f'<link rel="stylesheet" href="/assets/css/studio.css?v={V}">\n{extra}<script>window.GB_CONFIG')
-    h=h.replace('<script src="/assets/js/site.js" defer></script>',f'<script>document.documentElement.classList.add("js")</script>\n<script src="/assets/js/site.js" defer></script>\n<script src="/assets/js/studio.js?v={V}" defer></script>')
+    h=h.replace('<script>window.GB_CONFIG',f'<link rel="stylesheet" href="/assets/css/studio.css?v={V}">\n{extra}<script>window.GB_CONFIG')
+    h=re.sub(r'<script src="/assets/js/site.js[^"]*" defer></script>',lambda m:f'<script>document.documentElement.classList.add("js")</script>\n{m[0]}\n<script src="/assets/js/studio.js?v={V}" defer></script>',h)
     return h
 def header(cur='',plan='/portfolio#plan'):
     L=[('/partners','Work with us',''),('/portfolio','Our work',''),('/consulting','Consulting',''),('/garage','The garage',' class="garage-link"')]

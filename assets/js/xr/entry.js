@@ -25,7 +25,7 @@ export function init(G) {
   // the session is asked for inside the tap itself, because browsers only allow it there. The code is fetched alongside
   async function go(k) { if (busy || app) return; if (G.takeover || document.querySelector('#mechBtn')?.matches('.robot,.busy')) return say('One moment', '<p>Close Mechanic mode or turn the robot back into a car first, then enter.</p>'); busy = true; draw(); let s = null; try { G.ign?.A.unlock?.(); G.mus?.snd?.context?.(); } catch (e) {}
     const ask = xr.requestSession(ASK[k].mode, ASK[k].init), code = load(); code.catch(() => {}); G.track?.('xr_enter', { mode: k });
-    try { s = await ask; const m = await code; let ended = false; s.addEventListener('end', () => { ended = true; }); app = await m.run(G, k, s, { onEnd: () => { app = null; busy = false; draw(); } }); if (ended) app = null; }
+    try { s = await ask; const m = await code; let ended = false; s.addEventListener('end', () => { ended = true; }); await G.xr.both?.(); app = await m.run(G, k, s, { onEnd: () => { app = null; busy = false; draw(); } }); if (ended) app = null; }
     catch (e) { console.warn('[xr]', e); app = null; busy = false; draw(); if (s) { try { await s.end(); } catch (x) {} } say('Could not open', `<p>${REASON[e?.name] || 'Something stopped the headset view from opening. Reload the page and try again.'}</p>`); } }
   look(); xr?.addEventListener?.('devicechange', look); const api = { can, go, how, look, get app() { return app; }, get busy() { return busy; } };
   G.onFrame(() => { const hide = !!document.querySelector('#mechBtn')?.matches('.robot,.busy'); if (bar.hidden !== hide) bar.hidden = hide; }); return api;

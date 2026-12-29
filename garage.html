@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>THE GEAR BROZ GARAGE</title>
-<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/fonts.css?v=1ff046cb">
 <meta name="description" content="Explore GEAR BROZ's Mustang GT and Subaru BRZ in 3D.">
 <meta property="og:title" content="THE GEAR BROZ GARAGE">
 <meta property="og:description" content="Spin our Mustang GT and Subaru BRZ in 3D.">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <script>window.GB_CONFIG={"posthogKey":"","posthogHost":"https://us.i.posthog.com"}</script>
-<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/site.js?v=4ab9d5fd" defer></script>
 <link rel="icon" href="/assets/img/gb-logo.png">
 <style>
 :root{--blue:#1d64ff;--cyan:#3fd2ff;--white:#eef2f8;--muted:#8b96ab;--line:rgba(160,180,220,.16);
@@ -28,10 +28,12 @@ canvas{display:block;touch-action:none}
 .chrome{background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hud{font-family:var(--hud);font-weight:600;text-transform:uppercase;letter-spacing:.16em;font-size:.68rem}
 #loader{position:fixed;inset:0;z-index:20;background:#030406;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity 1s}
-#loader img{width:84px;opacity:.9}
+#loader .lg{width:84px;opacity:.9}
 #loader h1{font-family:var(--display);font-style:italic;font-weight:800;font-size:clamp(2rem,6vw,3.2rem);text-transform:uppercase}
 .bar{width:min(300px,70vw);height:2px;background:rgba(255,255,255,.08);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+.bar i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.poster,.ldsub{display:none}
+.failed .bar{display:none}#loader.failed #loadtxt{max-width:440px;font:500 1rem/1.45 var(--body);letter-spacing:0;text-transform:none;color:#e8eef8;text-align:center}.ldgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative}.ldgo a{display:flex;align-items:center;min-height:46px;padding:0 18px;border:1px solid var(--line);background:rgba(10,13,20,.8);color:#fff;text-decoration:none;font:600 .78rem var(--hud);letter-spacing:.06em}.ldgo a:first-child{background:var(--blue);border-color:var(--blue)}@media (max-width:820px){#loader.failed #loadtxt{text-align:left}}
 #loadtxt{color:var(--muted)}
 .vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(0,0,0,.55) 100%)}
 .top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;padding:max(20px,env(safe-area-inset-top)) 26px 0;pointer-events:none}
@@ -129,10 +131,137 @@ canvas{display:block;touch-action:none}
 #mechBtn:not(.robot):not(.busy):focus-visible{opacity:1}#mechBtn:not(.robot):not(.busy):focus-visible .ml{max-width:140px;opacity:1;margin-left:9px}
 @media (hover:hover){#mechBtn:not(.robot):not(.busy):hover{opacity:1}#mechBtn:not(.robot):not(.busy):hover .ml{max-width:140px;opacity:1;margin-left:9px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="/assets/css/garage-phone.css?v=8ab165a3">
+<!-- three.js r170 (MIT) served from this site: the core, plus one file with the add-ons the garage uses (built by scripts/vendor/build.sh) -->
+<script type="importmap">{"imports":{
+"three":"/assets/vendor/three-0.170.0.min.js?v=08fd7545",
+"three/addons/controls/OrbitControls.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/loaders/GLTFLoader.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/loaders/RGBELoader.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/libs/meshopt_decoder.module.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/objects/Reflector.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/shaders/HorizontalBlurShader.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/shaders/VerticalBlurShader.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/postprocessing/EffectComposer.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/postprocessing/Pass.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/postprocessing/RenderPass.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/postprocessing/GTAOPass.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/postprocessing/UnrealBloomPass.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/postprocessing/OutputPass.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/utils/BufferGeometryUtils.js":"/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+"/assets/js/checkout.js":"/assets/js/checkout.js?v=fda3ca6f",
+"/assets/js/explore/bay-ui.js":"/assets/js/explore/bay-ui.js?v=0faf61d1",
+"/assets/js/explore/brz-bay.js":"/assets/js/explore/brz-bay.js?v=0360bed9",
+"/assets/js/explore/brz-cabin.js":"/assets/js/explore/brz-cabin.js?v=66a97301",
+"/assets/js/explore/brz-car.js":"/assets/js/explore/brz-car.js?v=b74645a2",
+"/assets/js/explore/brz-data.js":"/assets/js/explore/brz-data.js?v=de1ea0dd",
+"/assets/js/explore/brz-displays.js":"/assets/js/explore/brz-displays.js?v=73cfcc05",
+"/assets/js/explore/brz-explore.js":"/assets/js/explore/brz-explore.js?v=75c7ae33",
+"/assets/js/explore/brz-materials.js":"/assets/js/explore/brz-materials.js?v=aeaad768",
+"/assets/js/explore/ceiling.js":"/assets/js/explore/ceiling.js?v=85863a1d",
+"/assets/js/explore/explore.js":"/assets/js/explore/explore.js?v=649722be",
+"/assets/js/explore/hood.js":"/assets/js/explore/hood.js?v=80d1a1cf",
+"/assets/js/explore/mirrors.js":"/assets/js/explore/mirrors.js?v=dee13952",
+"/assets/js/explore/mus-bay.js":"/assets/js/explore/mus-bay.js?v=1e66a304",
+"/assets/js/explore/mus-cabin.js":"/assets/js/explore/mus-cabin.js?v=39aa3cc7",
+"/assets/js/explore/mus-car.js":"/assets/js/explore/mus-car.js?v=a1e04037",
+"/assets/js/explore/mus-data.js":"/assets/js/explore/mus-data.js?v=6b7e50ec",
+"/assets/js/explore/mus-displays.js":"/assets/js/explore/mus-displays.js?v=f35f8d19",
+"/assets/js/explore/mus-engine.js":"/assets/js/explore/mus-engine.js?v=36b6839e",
+"/assets/js/explore/mus-explore.js":"/assets/js/explore/mus-explore.js?v=ccd3270e",
+"/assets/js/explore/mus-materials.js":"/assets/js/explore/mus-materials.js?v=24dbb6b7",
+"/assets/js/explore/picker.js":"/assets/js/explore/picker.js?v=2becbb67",
+"/assets/js/explore/sounds.js":"/assets/js/explore/sounds.js?v=282a945f",
+"/assets/js/explore/ui.js":"/assets/js/explore/ui.js?v=714507bf",
+"/assets/js/garage-media.js":"/assets/js/garage-media.js?v=b1bebed7",
+"/assets/js/garage-phone.js":"/assets/js/garage-phone.js?v=0f0d6f18",
+"/assets/js/garage-sponsors.js":"/assets/js/garage-sponsors.js?v=636d4c0e",
+"/assets/js/ignition/audio.js":"/assets/js/ignition/audio.js?v=5f96e17a",
+"/assets/js/ignition/battle.js":"/assets/js/ignition/battle.js?v=d339ce90",
+"/assets/js/ignition/cars.js":"/assets/js/ignition/cars.js?v=366a5bea",
+"/assets/js/ignition/drips.js":"/assets/js/ignition/drips.js?v=8ab5b24a",
+"/assets/js/ignition/index.js":"/assets/js/ignition/index.js?v=8e3f68dc",
+"/assets/js/ignition/shake.js":"/assets/js/ignition/shake.js?v=4e6cffda",
+"/assets/js/ignition/sim.js":"/assets/js/ignition/sim.js?v=97e0336e",
+"/assets/js/ignition/ui.js":"/assets/js/ignition/ui.js?v=3902a390",
+"/assets/js/ignition/vapor.js":"/assets/js/ignition/vapor.js?v=70b306c9",
+"/assets/js/mech/abyss-choreo.js":"/assets/js/mech/abyss-choreo.js?v=7dde2ed4",
+"/assets/js/mech/abyss-parts.js":"/assets/js/mech/abyss-parts.js?v=91b50f23",
+"/assets/js/mech/abyss-rig.js":"/assets/js/mech/abyss-rig.js?v=522f0933",
+"/assets/js/mech/mech-audio.js":"/assets/js/mech/mech-audio.js?v=7ca10b5f",
+"/assets/js/mech/mech-fx.js":"/assets/js/mech/mech-fx.js?v=5d6fd7d9",
+"/assets/js/mech/mech-geo.js":"/assets/js/mech/mech-geo.js?v=ea7ecfa7",
+"/assets/js/mech/mech-mode.js":"/assets/js/mech/mech-mode.js?v=9d4ec86d",
+"/assets/js/mech/ronin-blade-choreo.js":"/assets/js/mech/ronin-blade-choreo.js?v=0f191350",
+"/assets/js/mech/ronin-blades.js":"/assets/js/mech/ronin-blades.js?v=6179b7c6",
+"/assets/js/mech/ronin-choreo.js":"/assets/js/mech/ronin-choreo.js?v=6a821b79",
+"/assets/js/mech/ronin-parts.js":"/assets/js/mech/ronin-parts.js?v=811a168a",
+"/assets/js/mech/ronin-rig.js":"/assets/js/mech/ronin-rig.js?v=77993e03",
+"/assets/js/mech/vehicle-rig.js":"/assets/js/mech/vehicle-rig.js?v=9102d8da",
+"/assets/js/mechanic/accuracy.js":"/assets/js/mechanic/accuracy.js?v=e824c9eb",
+"/assets/js/mechanic/app.js":"/assets/js/mechanic/app.js?v=a674d089",
+"/assets/js/mechanic/car3d.js":"/assets/js/mechanic/car3d.js?v=a9095ebf",
+"/assets/js/mechanic/engine3d.js":"/assets/js/mechanic/engine3d.js?v=820e917f",
+"/assets/js/mechanic/entry.js":"/assets/js/mechanic/entry.js?v=b0bbd924",
+"/assets/js/mechanic/flow.js":"/assets/js/mechanic/flow.js?v=035830fd",
+"/assets/js/mechanic/lessons.js":"/assets/js/mechanic/lessons.js?v=6605b792",
+"/assets/js/mechanic/materials.js":"/assets/js/mechanic/materials.js?v=654c1438",
+"/assets/js/mechanic/parts-data.js":"/assets/js/mechanic/parts-data.js?v=cb510e8d",
+"/assets/js/mechanic/quiz.js":"/assets/js/mechanic/quiz.js?v=e5f3f782",
+"/assets/js/mechanic/sim.js":"/assets/js/mechanic/sim.js?v=467a9426",
+"/assets/js/mechanic/sound.js":"/assets/js/mechanic/sound.js?v=84a3fa85",
+"/assets/js/mechanic/stage.js":"/assets/js/mechanic/stage.js?v=b8cae754",
+"/assets/js/mechanic/style.js":"/assets/js/mechanic/style.js?v=66911b4e",
+"/assets/js/site.js":"/assets/js/site.js?v=4ab9d5fd",
+"/assets/js/sponsor-core.js":"/assets/js/sponsor-core.js?v=6dffb9e7",
+"/assets/js/sponsor-manager.js":"/assets/js/sponsor-manager.js?v=365a368a",
+"/assets/js/studio.js":"/assets/js/studio.js?v=e44bccd0",
+"/assets/js/xr/align/landmarks.js":"/assets/js/xr/align/landmarks.js?v=53884dfc",
+"/assets/js/xr/align/solver.js":"/assets/js/xr/align/solver.js?v=c547bcf8",
+"/assets/js/xr/align/track.js":"/assets/js/xr/align/track.js?v=c314b4ec",
+"/assets/js/xr/app.js":"/assets/js/xr/app.js?v=e79242cf",
+"/assets/js/xr/ar.js":"/assets/js/xr/ar.js?v=1c2c74c5",
+"/assets/js/xr/bench.js":"/assets/js/xr/bench.js?v=aaa70fdf",
+"/assets/js/xr/cars.js":"/assets/js/xr/cars.js?v=87c5ece5",
+"/assets/js/xr/diag.js":"/assets/js/xr/diag.js?v=94c2636a",
+"/assets/js/xr/entry.js":"/assets/js/xr/entry.js?v=fd487e1f",
+"/assets/js/xr/garage.js":"/assets/js/xr/garage.js?v=37c87a92",
+"/assets/js/xr/input.js":"/assets/js/xr/input.js?v=5f267336",
+"/assets/js/xr/lib/meshopt_simplifier.js":"/assets/js/xr/lib/meshopt_simplifier.js?v=c3098ee4",
+"/assets/js/xr/move.js":"/assets/js/xr/move.js?v=da7efd9e",
+"/assets/js/xr/puffs.js":"/assets/js/xr/puffs.js?v=3768ab59",
+"/assets/js/xr/quality.js":"/assets/js/xr/quality.js?v=57d8e371",
+"/assets/js/xr/replica.js":"/assets/js/xr/replica.js?v=8dc802a7",
+"/assets/js/xr/room.js":"/assets/js/xr/room.js?v=4d208e01",
+"/assets/js/xr/ui3.js":"/assets/js/xr/ui3.js?v=bea321b4"}}</script>
+<link rel="modulepreload" href="/assets/vendor/three-0.170.0.min.js?v=08fd7545">
+<link rel="modulepreload" href="/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6">
+<link rel="modulepreload" href="/assets/js/explore/brz-materials.js?v=aeaad768">
+<link rel="modulepreload" href="/assets/js/explore/mus-materials.js?v=24dbb6b7">
 </head>
 <body>
-<div id="loader"><img src="/assets/img/gb-logo.png" alt=""><h1 class="chrome">The Gear Broz Garage</h1><div class="bar"><i id="loadbar"></i></div><div id="loadtxt" class="hud">Opening the garage</div></div>
+<script>/* Runs before anything else: which car to open with, and start its download while the code is still arriving.
+  /garage?car=mustang|brz|both  &view=inside  &lights=1 ; otherwise whatever this visitor last had open in this tab. */
+(function(){ if (window.GB_SCENE) return; document.documentElement.classList.add('pub');
+  var q = new URLSearchParams(location.search), s = {}; try { s = JSON.parse(sessionStorage.getItem('gb_garage')) || {}; } catch (e) {}
+  var car = /^(mustang|brz|both)$/.test(q.get('car')) ? q.get('car') : /^(mustang|brz|both)$/.test(s.car) ? s.car : 'mustang';
+  var phone = matchMedia('(max-width: 820px)').matches || /Mobi|Android/i.test(navigator.userAgent);
+  window.GB_START = { car: car, inside: q.get('view') === 'inside' && car !== 'both', lights: q.has('lights') ? q.get('lights') === '1' : !!s.lights, spin: s.spin !== false };
+  var get = function (u) { var p = fetch(u); p.catch(function () {}); return p; };
+  window.GB_PRE = { hdr: get(phone ? '/assets/studio_512.hdr' : '/assets/studio_1k.hdr?v=2') };
+  if (car !== 'brz') GB_PRE.mustang = get('/assets/mustang.glb?v=3'); if (car !== 'mustang') GB_PRE.brz = get('/assets/brz.glb?v=2');
+})();</script>
+<div id="loader"><picture class="poster"><source media="(min-width:821px) and (min-height:481px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><source media="(orientation:landscape)" srcset="/assets/img/garage-poster-wide.webp"><img src="/assets/img/garage-poster-tall.webp" alt="" fetchpriority="high"></picture>
+<img class="lg" src="/assets/img/gb-logo.png" alt=""><h1 class="chrome">The Gear Broz Garage</h1><p class="ldsub">Two brothers. Two builds. Both yours to explore.</p><div class="bar"><i id="loadbar"></i></div><div id="loadtxt" class="hud" role="status">Opening the garage</div></div>
+<script>/* No 3D in this browser, or a download that failed: say so and offer a way on, instead of a loading bar that never ends. */
+(function () { var L = document.getElementById('loader'), T = document.getElementById('loadtxt'), done = false;
+  function fail(msg, retry) { if (done || !document.getElementById('loader')) return; done = true; L.classList.add('failed'); T.textContent = msg; var d = document.createElement('div'); d.className = 'ldgo'; d.innerHTML = (retry ? '<a href="' + location.pathname + location.search + '">Try again</a>' : '') + '<a href="/portfolio">See our work</a><a href="/">Homepage</a>'; L.appendChild(d); }
+  try { var g = document.createElement('canvas').getContext('webgl2'); if (!g) fail('This browser can’t show the 3D garage. Open this page in Safari or Chrome, or update the one you have.'); else { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } } catch (e) {}
+  addEventListener('unhandledrejection', function (e) { if (/asset |fetch|network|load/i.test(String(e.reason && e.reason.message || e.reason))) fail('The garage didn’t finish downloading. Check your connection.', true); });
+  addEventListener('error', function (e) { if (e.message) setTimeout(function () { fail('The garage couldn’t open here.', true); }, 1500); });
+})();</script>
+<script>if (window.GB_START && GB_START.car === 'brz') document.querySelectorAll('.poster source[srcset$="wide.webp"],.poster img').forEach(function (e) { var k = e.tagName === 'IMG' ? 'src' : 'srcset'; e.setAttribute(k, e.getAttribute(k).replace('poster-', 'poster-brz-')); });</script>
 <div class="vignette"></div>
 <div class="top">
   <a class="brand" href="/" style="text-decoration:none;color:inherit;pointer-events:auto"><img id="logoimg" src="/assets/img/gb-logo.png" alt="GB"><div><b class="chrome">The Gear Broz Garage</b><div class="hud">Albuquerque, NM</div></div></a>
@@ -224,16 +353,19 @@ const SCENE = window.GB_SCENE || null;
 const DATA = SCENE ? SCENE.data : JSON.parse(document.getElementById('garage-data').textContent);
 const LOGO = (document.getElementById('logoimg') || {}).src;
 const $ = s => document.querySelector(s);
-const setLoad = (p, t) => { $('#loadbar').style.width = p + '%'; if (t) $('#loadtxt').textContent = t; };
+const setLoad = (p, t) => { const b = $('#loadbar'); if (!b) return; b.style.transform = `scaleX(${p / 100})`; if (t) $('#loadtxt').textContent = t; };
+const START = window.GB_START || { car: 'mustang', spin: true };
 const frame = () => new Promise(r => requestAnimationFrame(() => r()));
-const ASSET = { 'asset-mustang': '/assets/mustang.glb?v=3', 'asset-brz': '/assets/brz.glb?v=2', 'asset-hdr': '/assets/studio_1k.hdr' };
+const ASSET = { 'asset-mustang': '/assets/mustang.glb?v=3', 'asset-brz': '/assets/brz.glb?v=2', 'asset-hdr': '/assets/studio_1k.hdr?v=2' };
 if (SCENE) for (const [id, c] of Object.entries(SCENE.cars)) ASSET['asset-' + id] = c.url;
-const getBytes = async id => { const el = document.getElementById(id); if (el && el.textContent.trim().length > 10) return bytes(id); const r = await fetch(ASSET[id]); if (!r.ok) throw new Error('asset ' + id);
-  const total = +r.headers.get('content-length') || 0; if (!r.body || !total) return r.arrayBuffer();
+const getBytes = async id => { const el = document.getElementById(id); if (el && el.textContent.trim().length > 10) return bytes(id);
+  const pre = window.GB_PRE && GB_PRE[id.slice(6)]; if (pre) GB_PRE[id.slice(6)] = null;
+  let r = null; try { r = pre && await pre; } catch (e) {} if (!r || !r.ok) r = await fetch(ASSET[id]); if (!r.ok) throw new Error('asset ' + id);
+  const total = +r.headers.get('content-length') || 0; if (!r.body || !total) return r.arrayBuffer(); DL.need[id] = total;
   const reader = r.body.getReader(), parts = []; let got = 0;
   for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; DL.got[id] = got; DL.tick(); }
   const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out.buffer; };
-const DL = { got: {}, tick() { const mb = Object.values(this.got).reduce((a, b) => a + b, 0) / 1048576; const el = document.getElementById('loadtxt'); if (el) el.textContent = 'Downloading ' + mb.toFixed(1) + ' MB'; } };
+const DL = { got: {}, need: {}, done: false, tick() { if (this.done) return; const sum = o => Object.values(o).reduce((a, b) => a + b, 0), k = Math.min(1, sum(this.got) / Math.max(sum(this.need), 1)); setLoad(5 + 75 * k, `Rolling in the cars · ${Math.round(k * 100)}%`); } };
 const bytes = id => { const s = atob(document.getElementById(id).textContent.trim()); const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; };
 
 /* car facts (meters, +x = front) */
@@ -249,6 +381,7 @@ const isMobile = matchMedia('(max-width: 820px)').matches || /Mobi|Android/i.tes
 const glAttr = window.WebGL2RenderingContext?.prototype.getContextAttributes; if (glAttr && navigator.xr) WebGL2RenderingContext.prototype.getContextAttributes = function () { return { ...glAttr.call(this), antialias: true }; };
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); if (glAttr) WebGL2RenderingContext.prototype.getContextAttributes = glAttr;
 let PR = Math.min(devicePixelRatio, isMobile ? 1.35 : 2);
+const REFL = isMobile ? .35 : .5; // floor reflection size, as a share of the picture
 renderer.setPixelRatio(PR); renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 document.body.prepend(renderer.domElement);
@@ -256,7 +389,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(0x040507); s
 const camera = new THREE.PerspectiveCamera(isMobile ? 40 : 28, innerWidth / innerHeight, .1, 120);
 camera.position.set(14, 1.2, 2);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.dampingFactor = .06; controls.minDistance = 3.4; controls.maxDistance = 15;
+controls.enableDamping = true; controls.dampingFactor = .06; controls.minDistance = 3.4; controls.maxDistance = isMobile ? 18.5 : 15;
 controls.maxPolarAngle = Math.PI / 2 - .06; controls.target.set(0, .6, 0); controls.autoRotate = true; controls.autoRotateSpeed = .45;
 
 /* ---------- materials for the real cars ---------- */
@@ -349,7 +482,7 @@ function textTex(txt, size = 150) { return canvasTex(2048, 256, (g, w, h) => { g
 let refl, floorOver, room;
 function buildGarage() {
   const G = room = new THREE.Group();
-  refl = new Reflector(new THREE.PlaneGeometry(80, 80), { textureWidth: innerWidth * PR * (isMobile ? .35 : .5), textureHeight: innerHeight * PR * (isMobile ? .35 : .5), color: 0x6d727c });
+  refl = new Reflector(new THREE.PlaneGeometry(80, 80), { textureWidth: innerWidth * PR * REFL, textureHeight: innerHeight * PR * REFL, color: 0x6d727c });
   refl.rotation.x = -Math.PI / 2; G.add(refl);
   const floorTex = canvasTex(1024, 1024, (g, w, h) => { noise(g, w, h, '#060709', 16, 60000); g.strokeStyle = 'rgba(0,0,0,.85)'; g.lineWidth = 3; g.strokeRect(0, 0, w, h); }, [20, 20]);
   floorOver = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ map: floorTex, roughness: .7, metalness: 0, transparent: true, opacity: .86, envMapIntensity: .035 }));
@@ -440,7 +573,9 @@ const portrait = () => innerWidth / innerHeight < 1;
 function cams() { // framing follows the screen's shape, so phones in landscape get the wide shot
   const p = portrait();
   if (SCENE && SCENE.cams) return { single: p ? SCENE.cams.portrait : SCENE.cams.landscape, both: p ? SCENE.cams.portrait : SCENE.cams.landscape };
-  return { single: p ? [[8.9, 1.9, 7.7], [-.15, .62, 0]] : [[6.4, 1.2, 4.9], [-.1, .58, 0]], both: p ? [[12.6, 2.7, 6.2], [0, .6, 0]] : [[9.4, 1.7, 5.6], [-.2, .6, 0]] };
+  // upright phones: stand far enough back that the whole car fits the width, and aim a little low so it sits above the controls
+  if (p) { const d = Math.min(15, Math.max(9.8, 6.45 / (innerWidth / innerHeight))), y = .60 - d * .028, D = Math.min(17.5, d * 1.27); return { single: [[d * .755 + .08, y + d * .115, d * .645 - .1], [.08, y, -.1]], both: [[D * .88, y + D * .17, D * .435], [0, y, 0]] }; }
+  return { single: [[6.4, 1.2, 4.9], [-.1, .58, 0]], both: [[9.4, 1.7, 5.6], [-.2, .6, 0]] };
 }
 function setFov() { const a = innerWidth / innerHeight; camera.fov = a < 1 ? 42 : a < 1.5 ? 32 : 28; camera.updateProjectionMatrix(); }
 function renderSpec() {
@@ -457,9 +592,9 @@ function anchors(id) { const C = CAR[id], f = C.axles[0], r = C.axles[1];
     suspension: [[r, C.tireR * 2 + .06, C.wheelZ + .05], [0, .3, 1]], engine: [[f - .15, C.hood + .02, 0], [.3, 1, 0]], exterior: [[.1, .72, C.halfW + .01], [0, 0, 1]], interior: [[-.1, 1.05, .7], [0, .3, 1]] }; }
 function buildHotspots() {
   $('#hots').innerHTML = ''; hotEls = [];
-  for (const id of Object.keys(CARS)) { const A = anchors(id);
+  for (const id of Object.keys(DATA.cars)) { const A = anchors(id);
     for (const p of DATA.cars[id].parts.filter(p => p.verified)) { const a = A[p.anchor]; if (!a) continue;
-      const el = document.createElement('div'); el.className = 'hot'; el.innerHTML = `<i></i><span>${p.label}</span>`;
+      const el = document.createElement('div'); el.className = 'hot'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', p.label); el.innerHTML = `<i></i><span>${p.label}</span>`;
       el.onclick = e => { e.stopPropagation(); openPart(id, p); }; $('#hots').appendChild(el);
       hotEls.push({ el, id, p: new THREE.Vector3(...a[0]), n: new THREE.Vector3(...a[1]).normalize() }); } }
 }
@@ -479,17 +614,27 @@ function openPart(id, p) {
   $('#panel').classList.add('open');
 }
 $('#px').onclick = () => $('#panel').classList.remove('open');
+const PAIR = ['mustang', 'brz'], READY = {}; let wanted = null;
+const tabs = (m, wait) => document.querySelectorAll('#select button').forEach(b => { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.classList.toggle('wait', on && !!wait); b.setAttribute('aria-pressed', on); });
+// what this tab had open, so leaving for a product or a package page and coming back doesn't start over
+const remember = () => { if (SCENE) return; try { sessionStorage.setItem('gb_garage', JSON.stringify({ car: mode, lights: lightsOn, spin: $('#tSpin').classList.contains('on') })); } catch (e) {} };
 async function select(m) {
+  if (!SCENE && !window.GBG) { START.car = START.next = m; START.inside = false; tabs(m, true); return; } // tapped while the garage is still opening
   if (SCENE) return; // scenes show one fixed lineup
   if (mechStarting) return; // robot is still being built for the transform; ignore picks for that moment
   if (mechOn) { if (mechCar !== m && mechMod) mechMod.revert(window.GBG, mechCar, 2.2).then(() => { if (!mechOn) select(m); }); return; } // return the robot to its car first, then switch
   const wasFocused = window.GBG && GBG.exitFocus ? GBG.exitFocus() : false;
-  if (m === mode && !wasFocused) return; mode = m;
-  if (window.GBG) { if (m === 'mustang') { GBG.brz?.mode(m); GBG.mus?.mode(m); } else { GBG.mus?.mode(m); if (GBG.brz) GBG.brz.mode(m); else brzReady(); }   /* the car being left lets go first */ }
-  document.querySelectorAll('#select button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  wanted = m; if (m === mode && !wasFocused) { tabs(mode); return; }
+  tabs(m); if (navigator.vibrate && isMobile) try { navigator.vibrate(8); } catch (e) {}
+  const missing = PAIR.filter(id => (m === 'both' || m === id) && !READY[id]);
+  if (missing.length) { // picked before its download finished: the tab reacts now, the car follows
+    tabs(m, true); try { await Promise.all(missing.map(ensureCar)); } catch (e) { console.warn('[garage]', e); if (wanted === m) { wanted = mode; tabs(mode); dispatchEvent(new CustomEvent('gb:note', { detail: 'That car didn’t load. Check your connection and tap again.' })); } return; }
+    if (wanted !== m || mechOn || mechStarting) return; tabs(m); }
+  mode = m; remember();
+  if (window.GBG) { if (m === 'mustang') { GBG.brz?.mode(m); if (GBG.mus) GBG.mus.mode(m); else musReady(); } else { if (GBG.mus) GBG.mus.mode(m); else if (READY.mustang) musReady(); if (GBG.brz) GBG.brz.mode(m); else brzReady(); }   /* the car being left lets go first */ }
   $('#spec').classList.add('hide'); $('#panel').classList.remove('open');
   const C = cams(); const jobs = [camTo(...(m === 'both' ? C.both : C.single), 1900)];
-  for (const id of ['mustang', 'brz']) { const car = CARS[id], [x, z] = SLOTS[m][id], hide = x === OFF;
+  for (const id of PAIR) { const car = CARS[id], [x, z] = SLOTS[m][id], hide = x === OFF; if (!car) continue;
     if (!car.visible && hide) continue; if (!car.visible) car.position.set(OFF, 0, z);
     jobs.push(slideTo(car, x, z).then(() => { if (hide) { car.visible = false; csDirty = true; } })); }
   setTimeout(() => { renderSpec(); $('#spec').classList.remove('hide'); }, 800);
@@ -498,16 +643,18 @@ async function select(m) {
 }
 // Andre's BRZ: doors, cabin and part close-ups load the first time his car is shown
 let brzP = null; const brzReady = () => brzP ??= import('/assets/js/explore/brz-explore.js').then(m => { GBG.brz = m.init(GBG); }).catch(e => { brzP = null; console.warn('[brz]', e); });
+// Ian's Mustang: opening doors, the full cabin and its controls
+let musP = null; const musReady = () => musP ??= import('/assets/js/explore/mus-explore.js').then(m => m.init(window.GBG)).then(a => { GBG.mus = a; a.mode(mode); a.car.lights(lightsOn); if (mechOn || mechStarting) a.suspend(true); wake(); }).catch(e => { musP = null; console.warn('[mustang]', e); });
 const ORDER = ['mustang', 'brz', 'both'];
 document.querySelectorAll('#select button').forEach(b => b.onclick = () => select(b.dataset.mode));
 document.querySelectorAll('#select .arrow').forEach(a => a.onclick = () => select(ORDER[(ORDER.indexOf(mode) + 3 + +a.dataset.step) % 3]));
 addEventListener('keydown', e => { if (e.key === 'ArrowRight') select(ORDER[(ORDER.indexOf(mode) + 1) % 3]); if (e.key === 'ArrowLeft') select(ORDER[(ORDER.indexOf(mode) + 2) % 3]); });
 const beams = [];
 $('#tLights').onclick = e => { lightsOn = !lightsOn; e.currentTarget.classList.toggle('on', lightsOn);
-  LIGHTS.forEach(l => l.mat.emissiveIntensity = lightsOn ? l.on : l.base); beams.forEach(b => b.intensity = lightsOn ? 140 : 0);
+  LIGHTS.forEach(l => l.mat.emissiveIntensity = lightsOn ? l.on : l.base); beams.forEach(b => { b.intensity = lightsOn ? 140 : 0; b.visible = lightsOn; }); wake(); remember();
   dispatchEvent(new CustomEvent('gb:lights', { detail: lightsOn })); }; // lights on = car powered and parked
 $('#tInspect').onclick = e => { inspect = !inspect; e.currentTarget.classList.toggle('on', inspect); };
-$('#tSpin').onclick = e => { controls.autoRotate = !controls.autoRotate; e.currentTarget.classList.toggle('on', controls.autoRotate); };
+$('#tSpin').onclick = e => { controls.autoRotate = !controls.autoRotate; e.currentTarget.classList.toggle('on', controls.autoRotate); wake(); remember(); };
 const fsOK = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen; if (!fsOK) $('#tFull').style.display = 'none';
 $('#tFull').onclick = () => { const d = document; if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d); else (d.documentElement.requestFullscreen || d.documentElement.webkitRequestFullscreen).call(d.documentElement); };
 let idle; controls.addEventListener('start', () => { clearTimeout(idle); controls.autoRotate = false; });
@@ -527,91 +674,174 @@ $('#mechBtn').onclick = () => mechToggle();
 $('#mechBtn').addEventListener('pointerenter', () => { if (!mechMod) import('/assets/js/mech/mech-mode.js').then(m => { mechMod = mechMod || m; }).catch(() => {}); }, { once: true });
 addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(e.target.tagName)) mechToggle(); });
 
+/* ---------- helpers used while opening ---------- */
+let ensureCar = async () => {}, lightRoom = null;
+// Build shaders for the picture the composer really draws (linear, untoned), without freezing the page where the browser can do it in parallel.
+// both: also prepare the headlights-on versions, so the first press of Lights doesn't stutter.
+function warm(both) { const t = renderer.getRenderTarget(), was = beams.map(b => b.visible); if (both) beams.forEach((b, i) => { b.visible = !lightsOn; });
+  renderer.setRenderTarget(composer.renderTarget1); let p; try { p = renderer.compileAsync(scene, camera); } finally { renderer.setRenderTarget(t); beams.forEach((b, i) => { b.visible = was[i]; }); }
+  return Promise.race([p, new Promise(r => setTimeout(r, 6000))]).catch(() => {}); }
+function resetView(ms = 900) { if (tweens.length || (window.GBG && GBG.focus)) return; const C = cams(); camTo(...(mode === 'both' ? C.both : C.single), ms); }
+
 /* ---------- boot ---------- */
 (async () => {
   setLoad(5, 'Opening the garage'); await frame();
   const pm = new THREE.PMREMGenerator(renderer);
-  const PRE = SCENE ? { hdr: getBytes('asset-hdr') } : { hdr: getBytes('asset-hdr'), mustang: getBytes('asset-mustang'), brz: getBytes('asset-brz') };
-  if (SCENE) for (const id of Object.keys(SCENE.cars)) PRE[id] = getBytes('asset-' + id);
-  const hdr = new RGBELoader().parse(await PRE.hdr);
-  const tex = new THREE.DataTexture(hdr.data, hdr.width, hdr.height, THREE.RGBAFormat, hdr.type); tex.mapping = THREE.EquirectangularReflectionMapping; tex.colorSpace = THREE.LinearSRGBColorSpace; tex.needsUpdate = true;
-  scene.environment = pm.fromEquirectangular(tex).texture; scene.environmentIntensity = 1.0; scene.environmentRotation.y = 1.2; tex.dispose();
-  setLoad(20, 'Building the garage'); try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]); } catch (e) {}
+  const PRE = { hdr: getBytes('asset-hdr') }, FIRST = SCENE ? Object.keys(SCENE.cars) : START.car === 'both' ? ['mustang', 'brz'] : [START.car];
+  for (const id of FIRST) PRE[id] = getBytes('asset-' + id);
+  const hdr = new RGBELoader().parse(await PRE.hdr); // kept: the reflections are rebuilt from it if the phone takes the graphics memory away
+  lightRoom = pmrem => { const tex = new THREE.DataTexture(hdr.data, hdr.width, hdr.height, THREE.RGBAFormat, hdr.type); tex.mapping = THREE.EquirectangularReflectionMapping; tex.colorSpace = THREE.LinearSRGBColorSpace; tex.needsUpdate = true;
+    const old = scene.environment; scene.environment = pmrem.fromEquirectangular(tex).texture; tex.dispose(); old?.dispose(); };
+  lightRoom(pm); pm.dispose(); scene.environmentIntensity = 1.0; scene.environmentRotation.y = 1.2;
+  if (SCENE) setLoad(20, 'Building the garage'); try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]); } catch (e) {}
   buildGarage(); await frame();
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const load = async (id, dress) => { const buf = await PRE[id]; return new Promise((res, rej) => loader.parse(buf, '', g => { const root = g.scene; dress(root); root.traverse(o => { if (o.isMesh) { o.userData.car = true; o.frustumCulled = true; } });
-    const car = new THREE.Group(); car.add(root); car.userData.id = id; scene.add(car);
-    for (const h of CAR[id].heads) { const s = new THREE.SpotLight(0xe6efff, 0, 22, .42, .55, 1.6); s.position.set(...h); s.target.position.set(h[0] + 6, 0, h[2] * 1.3); car.add(s, s.target); beams.push(s); }
-    res(car); }, rej)); };
+  const load = async (id, dress) => { const buf = await (PRE[id] ??= getBytes('asset-' + id)); PRE[id] = null; return new Promise((res, rej) => { const cib = window.createImageBitmap; try { window.createImageBitmap = undefined; } catch (e) {}
+    loader.parse(buf, '', g => { const root = g.scene; dress(root); root.traverse(o => { if (o.isMesh) { o.userData.car = true; o.frustumCulled = true; } });
+    const car = SCENE ? new THREE.Group() : CARS[id]; car.add(root); car.userData.id = id; if (SCENE) scene.add(car);
+    for (const h of CAR[id].heads) { const s = new THREE.SpotLight(0xe6efff, 0, 22, .42, .55, 1.6); s.position.set(...h); s.target.position.set(h[0] + 6, 0, h[2] * 1.3); s.visible = lightsOn; if (lightsOn) s.intensity = 140; car.add(s, s.target); beams.push(s); }
+    res(car); }, rej); try { window.createImageBitmap = cib; } catch (e) {} }); };
   // load textures through <img> + data URLs (no blob: URLs; some previewers block them)
-  const cib = window.createImageBitmap; try { window.createImageBitmap = undefined; } catch (e) {}
   if (SCENE) { const ids = Object.keys(SCENE.cars);
     for (const [i, id] of ids.entries()) { const c = SCENE.cars[id]; setLoad(40 + 45 * i / ids.length, c.loading || 'Loading'); CARS[id] = await load(id, r => dressScene(r, c.dress || {})); CARS[id].position.set(...(c.at || [0, 0])); }
-    try { window.createImageBitmap = cib; } catch (e) {}
-    setLoad(90, 'Polishing paint'); await frame(); renderer.compile(scene, camera); buildHotspots();
+    DL.done = true; setLoad(90, 'Polishing paint'); await frame(); await warm(); buildHotspots();
     setLoad(100, 'Ready'); await frame(); $('#loader').style.opacity = 0; setTimeout(() => $('#loader').remove(), 1000);
     mode = ids[0]; renderSpec(); $('#spec').classList.remove('hide'); setFov(); camTo(...cams().single, 3000); loop();
     window.GBG = { THREE, scene, camera, controls, renderer, CARS, isMobile, cams, camTo, getMode: () => mode, inspect: () => inspect, busy: () => tweens.length > 0, onFrame: f => FRAME.push(f), focus: false, isScene: true };
     return; }
-  setLoad(40, 'Rolling in the Mustang'); CARS.mustang = await load('mustang', dressMustang);
-  addGTBadge(CARS.mustang); try { window.createImageBitmap = cib; } catch (e) {}
-  setLoad(70, 'Rolling in the BRZ'); CARS.brz = await load('brz', dressBRZ); CARS.brz.visible = false; CARS.brz.position.set(OFF, 0, -1.6);
-  setLoad(90, 'Polishing paint'); await frame(); renderer.compile(scene, camera); buildHotspots();
-  setLoad(100, 'Ready'); await frame();
-  $('#loader').style.opacity = 0; setTimeout(() => $('#loader').remove(), 1000);
-  mode = 'mustang'; document.querySelector('[data-mode=mustang]').classList.add('on'); renderSpec(); $('#spec').classList.remove('hide');
-  setFov(); camTo(...cams().single, 3000); loop(); window.__cam = (p, t) => { controls.autoRotate = false; camera.position.set(...p); controls.target.set(...t); };
+  const DRESS = { mustang: dressMustang, brz: dressBRZ }, jobs = {};
+  for (const id of PAIR) { const c = CARS[id] = new THREE.Group(); c.userData.id = id; c.visible = false; c.position.set(OFF, 0, SLOTS.both[id][1]); scene.add(c); } // both places exist from the start, so every part of the garage can count on them; each car moves in when it arrives
+  ensureCar = id => READY[id] ? Promise.resolve(CARS[id]) : jobs[id] ??= (async () => { const car = await load(id, DRESS[id]); if (id === 'mustang') addGTBadge(car);
+    car.position.set(OFF, 0, SLOTS[id === 'mustang' ? 'brz' : 'mustang'][id][1]); car.visible = false; if (window.GBG) await warm(); READY[id] = true; nodes = null; return car; })().catch(e => { jobs[id] = null; PRE[id] = null; throw e; });
+  await Promise.all(FIRST.map(ensureCar)); DL.done = true;
+  mode = FIRST.length > 1 ? 'both' : FIRST[0]; for (const id of FIRST) { CARS[id].visible = true; CARS[id].position.set(SLOTS[mode][id][0], 0, SLOTS[mode][id][1]); }
+  if (START.lights) { lightsOn = true; $('#tLights').classList.add('on'); LIGHTS.forEach(l => l.mat.emissiveIntensity = l.on); beams.forEach(b => { b.intensity = 140; b.visible = true; }); }
+  setLoad(88, 'Polishing paint'); await frame(); await warm(); buildHotspots();
+  setFov(); const view = mode === 'both' ? cams().both : cams().single;
+  if (!START.spin) { controls.autoRotate = false; $('#tSpin').classList.remove('on'); }
+  if (isMobile) { camera.position.fromArray(view[0]).sub(controls.target.fromArray(view[1])).multiplyScalar(1.07).add(controls.target); camera.lookAt(controls.target); } // same framing as the still that was on screen while loading
+  tabs(mode); renderSpec(); camTo(...view, isMobile ? 1600 : 3000); loop(); setLoad(100, 'Ready'); await frame(); await frame();
+  $('#spec').classList.remove('hide'); $('#loader').style.opacity = 0; setTimeout(() => $('#loader').remove(), isMobile ? 500 : 1000);
+  window.__cam = (p, t) => { controls.autoRotate = false; camera.position.set(...p); controls.target.set(...t); };
   // Sponsored product placements load after the cars, from a separate module and a JSON file.
   window.GBG = { THREE, scene, camera, controls, renderer, CARS, isMobile, select, cams, camTo, getMode: () => mode, inspect: () => inspect, busy: () => tweens.length > 0, onFrame: f => FRAME.push(f), focus: false,
-    shadows: () => { csDirty = true; }, bloom, refl, setMech: v => { mechOn = v; mechStarting = false; if (!v) { GBG.brz?.suspend(false); GBG.mus?.suspend(false); } }, floorOver, exploring: () => !!(GBG.brz?.exploring?.() || GBG.mus?.exploring()),
+    wake: ms => wake(ms), ensureCar: id => ensureCar(id), reset: resetView, note: t => dispatchEvent(new CustomEvent('gb:note', { detail: t })), shadows: () => { csDirty = true; }, bloom, refl, setMech: v => { mechOn = v; mechStarting = false; if (!v) { GBG.brz?.suspend(false); GBG.mus?.suspend(false); } }, floorOver, exploring: () => !!(GBG.tapGuard?.() || GBG.brz?.exploring?.() || GBG.mus?.exploring()),
     onPre: f => PRE_FRAME.push(f), baseFov: () => { const a = innerWidth / innerHeight; return a < 1 ? 42 : a < 1.5 ? 32 : 28; }, lightsOn: () => lightsOn,
     composer, quality: { gtao, tier: () => tier, mirror: v => { refl.visible = v; floorOver.material.opacity = v ? floorOp : 1; } },
-    xr: { room: () => room, shadows: renderContactShadows, contact: csGroup, brz: () => brzReady(), data: DATA, beams } };   // what the headset modes borrow (assets/js/xr)
+    xr: { room: () => room, shadows: renderContactShadows, contact: csGroup, brz: () => brzReady(), both: () => Promise.all([ensureCar('mustang').then(() => musReady()), ensureCar('brz')]), data: DATA, beams } };   // what the headset modes borrow (assets/js/xr)
   const floorOp = floorOver.material.opacity;
-  mechButton();
-  // Ian's Mustang: opening doors, the full cabin and its controls, once the first view is up
-  import('/assets/js/explore/mus-explore.js').then(m => m.init(window.GBG)).then(a => { GBG.mus = a; a.mode(mode); a.car.lights(lightsOn); if (mechOn || mechStarting) a.suspend(true); }).catch(e => console.warn('[mustang]', e));
+  mechButton(); if (lightsOn) dispatchEvent(new CustomEvent('gb:lights', { detail: true })); if (START.next && START.next !== mode) select(START.next);
+  // the car on screen gets its doors and cabin first; the other car follows in the background, unless the visitor is saving data
+  const doors = mode === 'mustang' ? musReady() : mode === 'brz' ? brzReady() : Promise.all([musReady(), brzReady()]);
   import('/assets/js/mechanic/entry.js').then(m => m.init(window.GBG)).catch(e => console.warn('[mechanic]', e));
   if (!SCENE) import('/assets/js/ignition/index.js').then(m => { GBG.ign = m.init(window.GBG); }).catch(e => console.warn('[ignition]', e));   // engines: start, sound, exhaust vapour
   import('/assets/js/garage-media.js').then(m => { GBG.media = m.init(window.GBG); }).catch(e => console.warn('[media]', e));
+  import('/assets/js/garage-phone.js').then(m => m.init(window.GBG, { START, DATA, remember, portrait })).catch(e => console.warn('[phone]', e));
+  const slow = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
+  doors.finally(() => setTimeout(() => { warm(true); if (!slow) for (const id of PAIR) ensureCar(id).catch(() => {}); }, isMobile ? 2500 : 0));
   import('/assets/js/garage-sponsors.js').then(m => m.init(window.GBG)).catch(e => console.warn('[sponsors]', e));
   if (!SCENE) import('/assets/js/xr/entry.js').then(m => { GBG.vr = m.init(window.GBG); }).catch(e => console.warn('[xr]', e));   // ENTER VR and AR MECHANIC: two buttons until one is pressed
 })();
 
+/* ---------- drawing only when something changes ---------- */
+let awake = performance.now() + 6000, touched = performance.now(), lastDraw = 0, skipped = 0, lastSig = 0, nodes = null, nodesT = 0;
+const wake = (ms = 3000) => { awake = Math.max(awake, performance.now() + ms); };
+for (const n of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'wheel', 'keydown', 'click', 'gb:lights']) addEventListener(n, () => { touched = performance.now(); wake(); }, { passive: true, capture: true });
+// a fingerprint of the picture: camera, moving parts, lamps and room light
+function fingerprint(now) {
+  let h = 7; const add = x => { h = (Math.imul(h, 31) + (x * 8192 | 0)) | 0; };
+  for (const e of camera.matrixWorld.elements) add(e); add(camera.fov); add(scene.environmentIntensity);
+  if (!nodes || now - nodesT > 1500) { nodesT = now; nodes = []; for (const c of Object.values(CARS)) if (c.visible) c.traverseVisible(o => { nodes.push(o); }); }
+  for (const o of nodes) { const p = o.position, q = o.quaternion, m = o.material; add(p.x + p.y * 3 + p.z * 7); add(q.x + q.y * 3 + q.z * 7); if (!o.visible) add(1.7); if (m && !Array.isArray(m)) add((m.emissiveIntensity || 0) + (m.opacity || 0) * 3); }
+  const c = window.GBG && GBG[mode === 'brz' ? 'brz' : 'mus']?.car; if (c) add((c.pony || 0) + (c.nightK || 0) * 3);
+  return h;
+}
+function needsDraw(now) {
+  const G = window.GBG, seated = G && (G.mus?.explorer?.inCar || G.brz?.explorer?.inCar), quiet = now - touched, since = now - lastDraw;
+  if (tweens.length || csDirty || mechOn || mechStarting || quiet < 3500) return true;
+  if (G && G.media && G.media.riding) return since > 250; // the real drive covers the whole screen
+  if (G && G.ign && (G.ign.path || G.ign.V.count || G.ign.E.mustang.alive || G.ign.E.brz.alive)) return true; // an engine is running, or its breath still hangs in the air
+  if (G && G.media && G.media.boxed && since > 30) return true;
+  if (seated) { const on = (GBG.mus?.explorer?.inCar ? GBG.mus : GBG.brz).car.S.ign !== 'off'; return now < awake || since > (on ? 30 : 80); }
+  if (now >= awake) { const f = fingerprint(now); if (f === lastSig) return since > 250; lastSig = f; } // still: four pictures a second are plenty
+  return !(isMobile && quiet > 12000 && since < 30); // turning on its own with nobody touching: 30 a second saves half the battery
+}
+
 /* ---------- loop + adaptive quality ---------- */
 const v = new THREE.Vector3(), nW = new THREE.Vector3(), camDir = new THREE.Vector3();
-let last = performance.now(), ft = [], tier = 0, startT = performance.now();
+let last = performance.now(), ft = [], tier = 0, startT = performance.now(), lost = false;
+// Phones: the picture's sharpness follows what the phone can really hold. Resolution goes first, then glow, then the floor reflection.
+const RUNGS = [.8, 1, 1.18, 1.35, 1.6, 1.85].filter((r, i) => i < 2 || r <= devicePixelRatio + .01), Q = { i: Math.max(0, RUNGS.findIndex(r => r >= PR - .01)), top: RUNGS.length - 1, target: 21, capped: false, drops: 0, before: 0, soft: 0, t: 0, up: 0 };
+function setPR(r) { PR = r; renderer.setPixelRatio(r); composer.setPixelRatio(r); refl?.getRenderTarget().setSize(Math.round(innerWidth * r * REFL), Math.round(innerHeight * r * REFL)); }
+function soften(k) { Q.soft = k; tier = k > 1 ? 3 : k > 0 ? 2 : 0; bloom.enabled = k < 1; if (!(window.GBG && (GBG.mus?.explorer?.inCar || GBG.brz?.explorer?.inCar))) { refl.visible = k < 2; floorOver.material.opacity = k < 2 ? .86 : 1; } }
+function govern(ms, now) {
+  if (ms > Q.target) { // too slow
+    if (!Q.capped && Q.drops >= 2 && ms > 31 && ms < 36 && Math.abs(ms - Q.before) < 1.2) { // two steps down changed nothing: the phone itself is holding 30 (low power mode), so give the sharpness back
+      Q.capped = true; Q.target = 40; Q.i = Math.min(Q.top, Q.i + Q.drops); Q.drops = 0; soften(0); setPR(RUNGS[Q.i]); return; }
+    if (!Q.drops) Q.before = ms; Q.drops++;
+    if (Q.up && now - Q.up < 9000) Q.top = Math.max(0, Q.i - 1); // the last step up was one too many: remember that
+    if (Q.i > 1) setPR(RUNGS[--Q.i]); else if (Q.soft < 1) soften(1); else if (Q.i > 0) setPR(RUNGS[--Q.i]); else if (Q.soft < 2) soften(2);
+    Q.t = now; Q.up = 0;
+  } else if (!Q.capped && ms < 17.6 && now - Q.t > 6000 && now - touched > 700) { // room to spare, and nobody is mid-drag
+    Q.drops = 0; Q.t = now; if (Q.soft) soften(Q.soft - 1); else if (Q.i < Q.top) { setPR(RUNGS[++Q.i]); Q.up = now; }
+  }
+}
+const home = { lo: new THREE.Vector3(-2.4, -.2, -1.7), hi: new THREE.Vector3(2.4, 1.5, 1.7) };
 function loop() {
   requestAnimationFrame(loop);
+  if (lost) return;
   const now = performance.now(), dt = now - last; last = now;
   if (window.GBG && GBG.takeover) { GBG.takeover(now, dt); return; } // Mechanic mode is drawing its own picture
   for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i], t = Math.min(1, (now - tw.t0) / tw.dur); tw.fn(ease(t)); if (t >= 1) { tweens.splice(i, 1); tw.r(); } }
   for (const f of PRE_FRAME) f(now, dt);
-  if (!(window.GBG && GBG.camHold)) controls.update(); // the seated camera drives itself
+  if (!(window.GBG && GBG.camHold)) { // the seated camera drives itself
+    if (isMobile && controls.autoRotate && now - touched > 120000) controls.autoRotate = false; // left alone for two minutes: rest until the next touch
+    controls.dampingFactor = 1 - Math.pow(.94, Math.min(dt, 50) / 16.667); controls.update(Math.min(dt, 100) / 1000); // same glide and turn at 30, 60 or 120 pictures a second
+    if (isMobile && !SCENE && !tweens.length && !(window.GBG && GBG.focus)) { const t = controls.target; v.copy(t).clamp(home.lo, home.hi); if (!v.equals(t)) { camera.position.add(v).sub(t); t.copy(v); } } // a two-finger pan can't lose the car
+  }
+  if (!needsDraw(now)) { skipped = Math.min(skipped + dt, 1000); return; }
+  const paced = now - lastDraw < dt * 1.5; lastDraw = now;
   if (csDirty) { renderContactShadows(); csDirty = false; }
+  if (isMobile && !SCENE) { if (paced && now - startT > 2500 && dt < 400) { ft.push(dt); if (ft.length > 45) { const mid = ft.sort((a, b) => a - b)[22]; ft = []; govern(mid, now); } } else if (!paced) ft.length = 0; }
+  else if (!paced) ft.length = 0; // pictures skipped on purpose say nothing about speed
+  else
   if (tier < 3 && now - startT > 5000) { ft.push(dt); if (ft.length > 90) { const avg = ft.sort((a, b) => a - b)[45]; ft = [];   // the typical frame: one loading hitch or a hidden tab must not lower the quality for good
     if (avg > 24) { tier++;
       if (tier === 1) gtao.enabled = false;
-      if (tier === 2) { PR = 1; renderer.setPixelRatio(1); composer.setPixelRatio(1); bloom.enabled = false; }
+      if (tier === 2) { setPR(1); bloom.enabled = false; }
       if (tier === 3) { refl.visible = false; floorOver.material.opacity = 1; } } } }
   composer.render();
   const busy = tweens.length > 0; camera.getWorldDirection(camDir);
   for (const h of hotEls) {
-    const car = CARS[h.id], show = inspect && !busy && !mechOn && car.visible && (mode === 'both' || mode === h.id);
+    const car = CARS[h.id], show = inspect && !busy && !mechOn && car && car.visible && (mode === 'both' || mode === h.id);
     if (!show) { h.el.style.display = 'none'; continue; }
     v.copy(h.p); car.localToWorld(v); const facing = nW.copy(h.n).dot(camDir) < .1;
     v.project(camera); if (v.z > 1) { h.el.style.display = 'none'; continue; }
     h.el.style.display = 'flex'; h.el.classList.toggle('dim', !facing);
     h.el.style.transform = `translate(${(v.x * .5 + .5) * innerWidth}px, ${(-v.y * .5 + .5) * innerHeight}px)`;
   }
-  for (const f of FRAME) f(now, dt);
+  const since = dt + skipped; skipped = 0; for (const f of FRAME) f(now, since);
 }
-let lastPortrait = portrait();
-addEventListener('resize', () => {
+let lastPortrait = portrait(), sizeW = innerWidth, sizeH = innerHeight, resizing = 0;
+function fit() {
+  resizing = 0; if (innerWidth === sizeW && innerHeight === sizeH) return;
+  if (innerWidth === sizeW && /input|textarea/i.test(document.activeElement?.tagName || '')) return; // the on-screen keyboard is not a new screen shape
+  sizeW = innerWidth; sizeH = innerHeight; wake();
   camera.aspect = innerWidth / innerHeight; setFov();
-  if (portrait() !== lastPortrait && mode) { lastPortrait = portrait(); const C = cams(); camTo(...(mode === 'both' ? C.both : C.single), 900); } renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); gtao.setSize(innerWidth, innerHeight);
-  if (refl) refl.getRenderTarget().setSize(innerWidth * PR * .5, innerHeight * PR * .5);
-});
+  if (portrait() !== lastPortrait && mode) { lastPortrait = portrait(); if (!(window.GBG && GBG.focus)) { const C = cams(); camTo(...(mode === 'both' ? C.both : C.single), 900); } } renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); gtao.setSize(innerWidth, innerHeight);
+  if (refl) refl.getRenderTarget().setSize(innerWidth * PR * REFL, innerHeight * PR * REFL);
+}
+const refit = () => { if (!resizing) resizing = requestAnimationFrame(fit); };
+addEventListener('resize', refit); addEventListener('orientationchange', () => { setTimeout(refit, 60); setTimeout(refit, 350); }); document.addEventListener('focusout', () => setTimeout(refit, 250));
+
+/* ---------- when the phone takes the graphics memory back (background tab, low memory) ---------- */
+const cvs = renderer.domElement; let lostT = 0;
+cvs.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; document.body.classList.add('gl-lost'); dispatchEvent(new CustomEvent('gb:lost', { detail: true })); clearTimeout(lostT);
+  lostT = setTimeout(() => { if (lost) dispatchEvent(new CustomEvent('gb:lost', { detail: 'stuck' })); }, 3500); });
+cvs.addEventListener('webglcontextrestored', () => { clearTimeout(lostT); try { const pm = new THREE.PMREMGenerator(renderer); lightRoom?.(pm); pm.dispose(); csDirty = true; nodes = null; lost = false; last = performance.now(); wake(5000); document.body.classList.remove('gl-lost'); dispatchEvent(new CustomEvent('gb:lost', { detail: false })); } catch (err) { dispatchEvent(new CustomEvent('gb:lost', { detail: 'stuck' })); } });
+// leaving for good: hand the graphics memory straight back, so opening the garage again and again never piles up. Pages kept for the Back button stay as they are.
+addEventListener('pagehide', e => { remember(); if (!e.persisted && isMobile) { lost = true; try { renderer.dispose(); renderer.forceContextLoss(); } catch (x) {} } });
+document.addEventListener('visibilitychange', () => { for (const c of [window.GBG?.mus, window.GBG?.brz]) c?.snd?.hush?.(document.hidden); if (!document.hidden) { last = performance.now(); ft.length = 0; wake(); } });
 </script>
 </body>
 </html>

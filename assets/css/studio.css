@@ -412,3 +412,9 @@ html:not(.js) .st-shift{grid-template-columns:1fr}
   .gp-sec.st-sec .sec-head,.st-ian,.st-when div{grid-template-columns:1fr}
   .st-ian img{aspect-ratio:1}
 }
+
+/* phones: same safe margins as the shared pages */
+@media (max-width:980px){
+  .st-wide,.film .site-header .wrap,.film .site-footer .wrap,.flat main>section>.wrap,.flat .pkg-hero .wrap{width:auto;margin-left:max(20px,env(safe-area-inset-left));margin-right:max(20px,env(safe-area-inset-right))}
+}
+.st-when div{scroll-margin-top:84px}

@@ -1,0 +1,122 @@
+/* The public garage on phones (and small tablets). Everything is scoped to .pub, so the desktop garage and the private showrooms are untouched. */
+.gsheet,.gclean,.glost,.gs-mx{display:none}#tMore{display:none}
+.gnote{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 134px);z-index:12;transform:translate(-50%,-6px);max-width:min(340px,calc(100vw - 32px));width:max-content;padding:11px 16px;background:rgba(6,8,12,.94);border:1px solid var(--line);border-left:2px solid var(--blue);color:#e8eef8;font-size:.95rem;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.gnote.on{opacity:1;transform:translate(-50%,0)}
+.glost{position:fixed;inset:0;z-index:19;flex-direction:column;gap:16px;align-items:center;justify-content:center;background:#030406;color:#c3cbda;padding:24px;text-align:center}.glost.on{display:flex}
+.glost button{display:none;height:48px;padding:0 22px;background:#1d64ff;border:0;color:#fff;font:600 .8rem var(--hud);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}.glost.stuck button{display:block}
+.select button.wait{color:#fff}.select button.wait::after{animation:gwait 1s ease-in-out infinite alternate}@keyframes gwait{from{transform:scaleX(.15)}to{transform:scaleX(1)}}
+.clean .top,.clean .select,.clean .spec,.clean .credits,.clean #mechBtn,.clean #hots,.clean .gx-bar,.clean #musicDock,.clean .gx-hint{visibility:hidden!important;pointer-events:none!important;opacity:0!important}
+.clean .gclean{display:block;position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));height:44px;padding:0 18px;background:rgba(6,8,12,.72);border:1px solid rgba(160,180,220,.3);color:#e8eef8;font:600 .75rem var(--hud);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+
+@media (max-width:820px),(max-height:480px){
+.pub{--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--tabs:56px;--keys:60px;--dock:calc(var(--tabs) + var(--keys) + var(--sb))}
+.pub,.pub body{overscroll-behavior:none;touch-action:manipulation}
+/* a live 3D picture behind blurred glass means blurring it again every frame: solid panels are faster and easier to read */
+.pub .tool,.pub .select,.pub .panel,.pub .gx-btn,.pub .gx-card,.pub .gx-find,.pub .gx-views,.pub .sp-back{backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* opening: the real garage as a still, with the controls already in place */
+.pub #loader{z-index:4;justify-content:flex-end;align-items:flex-start;gap:0;padding:0 18px calc(var(--dock) + 26px);transition:opacity .45s;background:#050609}
+.pub .poster{display:block;position:absolute;inset:0}.pub .poster img{width:100%;height:100%;object-fit:cover;display:block}
+.pub .poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(3,4,6,.9) 80%)}
+.pub #loader .lg{display:none}.pub #loader h1{position:relative;font-size:2.1rem;line-height:.95;padding-right:.1em}.pub .ldsub{display:block;position:relative;margin:7px 0 16px;font-size:1.05rem;color:#c3cbda}
+.pub .bar{position:relative;width:100%;background:rgba(255,255,255,.16)}.pub .bar i{background:var(--blue)}.pub #loadtxt{position:relative;margin-top:9px;font-size:.72rem;letter-spacing:.08em;color:#9aa6ba;font-variant-numeric:tabular-nums}
+.pub body:has(#loader) .tools .tool{opacity:.35;pointer-events:none}.pub body:has(#loader) .spec{visibility:hidden}
+
+/* a soft shade so the name stays readable over the ceiling lights */
+.pub .top::before{content:"";position:absolute;left:0;right:0;top:0;height:170px;background:linear-gradient(180deg,rgba(3,4,6,.86),rgba(3,4,6,.5) 60%,transparent);pointer-events:none}.pub .top>*{position:relative}.pub .top .tools{position:fixed}
+/* top: who we are, what you're looking at, and the way to work with us */
+.pub .top{padding:calc(var(--st) + 10px) calc(var(--sr) + 12px) 0 calc(var(--sl) + 16px)}
+.pub .brand{min-height:44px;min-width:44px}.pub .brand img{height:24px}
+.pub .workbtn{position:fixed;top:calc(var(--st) + 10px);right:calc(var(--sr) + 12px);height:44px;margin:0;padding:0 15px;font-size:.72rem;letter-spacing:.08em;box-shadow:none}.pub .workbtn span{display:none}
+.pub .spec{top:calc(var(--st) + 62px);bottom:auto;left:calc(var(--sl) + 16px);right:auto;width:auto;cursor:pointer;padding:4px 0 8px}
+.pub .spec .owner{font-size:.72rem;letter-spacing:.1em;color:#9aa6ba}.pub .spec h2{font-size:2.1rem;margin:3px 0 0;padding-right:.12em}.pub .spec ul{display:none}
+.pub .spec h2::after{content:"Specs";display:inline-block;vertical-align:middle;margin-left:12px;font:600 .72rem var(--hud);letter-spacing:.06em;color:#9fc0ff;-webkit-text-fill-color:#9fc0ff;border-bottom:1px solid rgba(159,192,255,.5);text-transform:none}
+
+/* the dock: car on the bottom row, controls just above, all under one thumb */
+.pub .select{left:0;right:0;bottom:0;width:100%;transform:none;height:calc(var(--tabs) + var(--sb));padding:0 calc(var(--sr) + 6px) var(--sb) calc(var(--sl) + 6px);gap:0;background:#07090e;border:0;border-top:1px solid var(--line);align-items:stretch}
+.pub .select .arrow{display:none}.pub .select button{flex:1 1 0;padding:0 4px;font-size:1.12rem;color:#9aa6ba;touch-action:manipulation}.pub .select button.on{color:#fff}
+.pub .select button::after{content:"";position:absolute;left:14%!important;right:14%!important;top:-1px;bottom:auto!important;height:2px;background:transparent}.pub .select button.on::after{background:var(--blue);box-shadow:none}
+.pub .tools{position:fixed;left:0;right:0;bottom:calc(var(--tabs) + var(--sb));height:var(--keys);gap:0;padding:0 calc(var(--sr) + 6px) 0 calc(var(--sl) + 6px);background:rgba(7,9,14,.86);border-top:1px solid var(--line)}
+.pub .tool{flex:1 1 0;min-width:0;height:100%;padding:3px 0 0;border:0;background:none;flex-direction:column;justify-content:center;gap:5px;font-size:.6875rem;letter-spacing:.02em;text-transform:none;color:#aab5c8;position:relative;touch-action:manipulation;transition:color .15s,transform .12s}
+.pub .tool svg{width:20px;height:20px}.pub .tool span{display:block}.pub .tool.on{background:none;color:#fff}.pub .tool.on svg{color:#5d92ff}.pub .tool:active,.pub .select button:active{transform:scale(.94);color:#fff}
+.pub #tMore{display:flex}.pub #tMusic,.pub #tFull{display:none}
+.pub .tool .sp-count{position:absolute;top:5px;left:calc(50% + 7px);min-width:16px;height:16px;padding:0 4px;font-size:.6875rem}
+.pub .tool.on .sp-count{background:#1d64ff}
+.pub #mechBtn{top:calc(var(--st) + 62px);right:calc(var(--sr) + 12px);bottom:auto}.pub #mechBtn:not(.robot):not(.busy){width:44px;height:44px;padding:0;justify-content:center;opacity:.5}
+.pub .hot,.pub .sp-pin{touch-action:manipulation}.pub .hot::before,.pub .sp-pin::before{content:"";position:absolute;left:-22px;top:-22px;width:44px;height:44px}
+.pub .sp-back{top:calc(var(--st) + 66px);height:44px;padding:0 16px;font-size:.72rem;letter-spacing:.06em}
+
+/* sheets (one that is sliding away stops catching taps at once) */
+.pub .panel:not(.open),.pub .gx-card:not(.on),.pub .gsheet:not(.open){pointer-events:none}
+.pub .panel{top:auto;left:0;right:0;bottom:0;width:100%!important;max-height:54vh;max-height:54dvh;padding:26px 18px calc(var(--sb) + 22px);border:0;border-top:1px solid rgba(160,180,220,.26);background:rgba(8,11,17,.985);transform:translateY(103%);transition:transform .34s cubic-bezier(.2,.8,.2,1),visibility .34s;visibility:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pub .panel.open{transform:none;visibility:visible}
+.pub .panel::before,.pub .gsheet::before,.pub .gx-card::before{content:"";position:absolute;left:50%;top:8px;width:38px;height:3px;margin-left:-19px;background:rgba(170,190,230,.42);z-index:2}
+.pub .panel .x{position:sticky;float:right;top:-14px;right:0;width:44px;height:44px;margin:-8px -6px 0 10px;background:#0f141d;z-index:3}
+.pub .panel h3{font-size:1.9rem;margin:6px 0 10px;padding-right:0}.pub .panel p{font-size:1rem}.pub .panel .hud{font-size:.72rem;letter-spacing:.08em}
+.pub .btn{min-height:48px;display:flex;align-items:center;justify-content:center;font-size:.78rem;letter-spacing:.08em}
+.pub .sp-tag{font-size:.6875rem;letter-spacing:.06em}.pub .sp-disc{margin-right:0;font-size:.86rem}.pub .sp-photo{aspect-ratio:16/9}.pub .sp-item{min-height:64px}.pub .sp-item small,.pub .sp-fine{font-size:.82rem!important}.pub .sp-code button{min-height:44px;font-size:.72rem;padding:0 14px}.pub .sp-links a{padding:10px 0}
+.pub .sp-vx{width:44px;height:44px;top:-54px}.pub .sp-toast{bottom:calc(var(--dock) + 16px);font-size:.75rem}
+.pub canvas{transition:transform .34s cubic-bezier(.2,.8,.2,1)}.pub #hots{transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+.pub .sheet-up canvas,.pub .sheet-up #hots{transform:translate(var(--lift,0px,0px))}
+.pub .sheet-up .gx-bar,.pub .sheet-up .spec,.pub .sheet-up #mechBtn,.pub .sheet-up .sp-back{opacity:0!important;pointer-events:none!important}
+.gs-spec{list-style:none;border-top:1px solid var(--line);margin-bottom:18px}.gs-spec li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}.gs-spec span{color:#9aa6ba}.gs-spec b{font-weight:600;text-align:right}
+.gs-link{width:100%;height:48px;margin-top:12px;padding:0 12px;background:#05070c;border:1px solid var(--line);color:#fff;font-size:16px;user-select:text;-webkit-user-select:text}
+.pub .gsheet{display:block;position:fixed;z-index:8;left:0;right:0;bottom:var(--dock);background:rgba(8,11,17,.985);border-top:1px solid rgba(160,180,220,.26);padding:24px 12px 12px;transform:translateY(calc(100% + var(--dock)));visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s}
+.pub .gsheet.open{transform:none;visibility:visible}.gs-x{display:none}
+.gs-in{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.gs-in button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:72px;padding:8px 4px;background:#0b0f17;border:0;color:#e8eef8;font:600 .86rem/1.15 var(--body);text-align:center;cursor:pointer;touch-action:manipulation}.gs-in button:active{background:#141b28}.gs-in svg{width:20px;height:20px;flex:none;color:#5d92ff}
+.pub #musicDock{left:12px!important;right:12px;width:auto!important;bottom:calc(var(--dock) + 10px)!important}.pub #musicFrame{height:80px}.pub .gs-mx{display:block;position:absolute;right:0;top:-46px;width:44px;height:44px;background:#0f141d;border:1px solid var(--line);color:#fff;font-size:1rem}
+.pub .gnote{top:calc(var(--st) + 138px)}
+
+/* getting in, and the cabin */
+.pub .gx-bar{bottom:calc(var(--dock) + 12px);flex-direction:row;gap:8px;width:calc(100% - 28px);justify-content:center}.pub .gx-bar .gx-btn{height:48px;font-size:.74rem;letter-spacing:.07em}.pub .gx-bar #gxSit{flex:0 1 auto;padding:0 20px}
+.pub body:not(.gx-in) .gx-hint{top:calc(var(--st) + 138px)}.pub .gx-top{padding-top:calc(var(--st) + 10px)}.pub .gx-top .r{flex-wrap:nowrap;gap:5px}
+.pub .gx-btn{font-size:.72rem;letter-spacing:.06em;touch-action:manipulation;transition:transform .12s,background .2s}.pub .gx-btn:active{transform:scale(.95)}
+.pub .gx-card{background:rgba(8,11,17,.985)}.pub .gx-card .in{padding-top:22px;max-height:44vh;max-height:44dvh}.pub .gx-x{width:44px;height:44px;background:#0f141d}.pub .gx-card .ar,.pub .gx-card .now b,.pub .gx-find h4{font-size:.72rem;letter-spacing:.06em}.pub .gx-card .foot .lk,.pub .gx-card summary{min-height:44px;display:inline-flex;align-items:center}
+.pub .gx-find .ls button,.pub .gx-views button,.pub .gx-views label{min-height:46px}.pub .gx-find input{font-size:16px}.pub .gx-find .ls{padding-bottom:calc(var(--sb) + 26px)}.pub .gx-tip{display:none}
+}
+/* seated, phone upright: the cabin's tools take the dock's place at the bottom */
+@media (max-width:820px) and (orientation:portrait){
+.pub .gx-in .gx-top .r{position:fixed;left:0;right:0;bottom:0;height:calc(62px + var(--sb));padding:0 6px var(--sb);gap:0;background:rgba(7,9,14,.92);border-top:1px solid var(--line);pointer-events:auto}
+.pub .gx-in .gx-top .r .gx-btn{flex:1 1 0;min-width:0;height:100%;padding:3px 0 0;border:0;background:none;flex-direction:column;justify-content:center;gap:5px;font-size:.6875rem;letter-spacing:0;text-transform:none;color:#aab5c8}
+.pub .gx-in .gx-top .r .gx-btn svg{width:20px;height:20px}.pub .gx-in .gx-top .r .gx-btn span{display:block!important}.pub .gx-in .gx-top .r .gx-btn[aria-pressed=true]{color:#fff}.pub .gx-in .gx-top .r .gx-btn[aria-pressed=true] svg{color:#5d92ff}
+.pub .gx-in .gx-top .r #gxFind span{display:none!important}.pub .gx-in .gx-top .r #gxFind::after{content:"Find"}.pub .gx-in .gx-top .r #gxSnd::after{content:"Sound"}
+.pub .gx-in .gx-hint{bottom:calc(var(--sb) + 78px)}.pub .gx-in .gx-views{top:auto;right:8px;bottom:calc(62px + var(--sb) + 8px);max-height:56vh;max-height:56dvh}
+}
+@media (max-width:360px){.pub .gx-bar #gxSit{padding:0 14px}.pub .spec h2{font-size:1.8rem}.pub .select button{font-size:1.02rem}}
+@media (max-height:600px) and (orientation:portrait){.pub{--tabs:50px;--keys:54px}.pub .spec{top:calc(var(--st) + 54px)}.pub .gx-bar .gx-btn{height:44px}}
+
+@media (max-height:600px) and (orientation:portrait){.pub .gx-card .in{max-height:54vh;max-height:54dvh}.pub .gx-card p{font-size:.9rem;line-height:1.4;margin-bottom:6px}.pub .gx-card .now{margin:7px 0;padding:7px 0}}
+/* phones on their side: controls to the edges, the car in the middle */
+@media (max-height:480px) and (orientation:landscape){
+.pub{--dock:calc(52px + var(--sb))}
+.pub .select{left:calc(var(--sl) + 10px);right:auto;bottom:max(8px,var(--sb));width:auto;height:46px;padding:0;border:1px solid var(--line);background:rgba(7,9,14,.86)}.pub .select button{padding:0 14px;font-size:1.02rem;min-width:84px}
+.pub .tools{left:auto;right:calc(var(--sr) + 10px);bottom:max(8px,var(--sb));width:min(330px,44vw);height:46px;padding:0;border:1px solid var(--line)}.pub .tool{gap:0;padding:0}.pub .tool span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pub .tool .sp-count{top:3px}
+.pub .spec{top:calc(var(--st) + 54px)}.pub .spec h2{font-size:1.6rem}.pub .sp-pin span,.pub .hot span{display:none}
+.pub .gx-bar{left:auto;right:calc(var(--sr) + 10px);transform:none;width:auto;bottom:calc(max(8px,var(--sb)) + 54px);justify-content:flex-end}.pub .gx-bar .gx-btn{height:44px}
+.pub #mechBtn{top:calc(var(--st) + 60px)}.pub .gnote,.pub body:not(.gx-in) .gx-hint{top:calc(var(--st) + 14px)}
+.pub .panel{top:0;left:auto;right:0;bottom:0;width:min(380px,48vw)!important;max-height:none;border-top:0;border-left:1px solid rgba(160,180,220,.26);transform:translateX(103%);padding:16px calc(var(--sr) + 16px) 16px 16px}.pub .panel::before,.pub .gsheet::before,.pub .gx-card::before{display:none}.pub .panel .x{top:0}
+.pub .gsheet{left:auto;right:calc(var(--sr) + 10px);width:min(420px,60vw);padding:0;bottom:calc(max(8px,var(--sb)) + 54px)}.pub .gx-card .in{max-height:100vh;max-height:100dvh}
+.pub #musicDock{left:auto!important;right:calc(var(--sr) + 10px)!important;width:300px!important}
+.pub #loader{padding:0 calc(var(--sr) + 24px) calc(var(--dock) + 20px) calc(var(--sl) + 18px)}.pub #loader h1{font-size:1.8rem}.pub .ldsub{margin:4px 0 10px}
+}
+@media (prefers-reduced-motion:reduce){.pub .panel,.pub .gsheet,.pub canvas,.pub #hots,.gnote{transition:none}}
+
+/* start engine, Mechanic mode, headset modes and the drive footage, fitted around the dock (Dec 28) */
+@media (max-width:820px),(max-height:480px){
+.pub #gmBtn,.pub .ig-ic,.pub .ig.live{backdrop-filter:none;-webkit-backdrop-filter:none}
+.pub #xrBar:not(.lead){display:none}
+.pub #gmBtn{top:calc(var(--st) + 118px);right:calc(var(--sr) + 12px);bottom:auto}.pub body.gx-bay #gmBtn{top:calc(var(--st) + 62px)}
+.pub .sheet-up #gmBtn,.pub .sheet-up .ig,.pub .clean #gmBtn,.pub .clean .ig{opacity:0!important;pointer-events:none!important}
+.pub body.ig-run .spec{opacity:1!important}.pub .gx-bay .select,.pub .gx-close .select{opacity:0;pointer-events:none}
+}
+@media (max-width:820px) and (orientation:portrait){
+.pub .ig{right:12px;bottom:calc(var(--dock) + 10px)}.pub .eb-open{bottom:calc(var(--dock) + 10px)}.pub .sheet-up .eb-open{opacity:0;pointer-events:none}
+.pub body.ig-has:not(.gx-bay) .gx-bar{left:14px;right:112px;width:auto;transform:none;bottom:calc(var(--dock) + 12px);justify-content:flex-start}
+.pub .gx-bar .gx-xt .gx-btn span{display:none}.pub .gx-bar .gx-xt .gx-btn{width:48px;padding:0;justify-content:center}.pub .gx-bar #gxSit{padding:0 14px;white-space:nowrap}
+.pub body.ig-has:not(.gx-bay) .gx-bar{flex-wrap:wrap}.pub body.ig-has .gx-bar .gx-xt{order:-1;flex-basis:100%}.pub body.gx-in .gx-hint{bottom:calc(var(--sb) + 146px)}.pub .ig.live{left:12px;bottom:calc(var(--dock) + 10px)}.pub body.ig-run:not(.gx-bay) .gx-bar{right:14px;bottom:calc(var(--dock) + 176px)}
+.pub body.gx-in .ig.live{bottom:calc(var(--sb) + 74px)}.pub body.gx-in.ig-run .gd-b.seat{bottom:calc(var(--sb) + 244px)}
+.pub body.gx-bay .ig{bottom:calc(var(--sb) + 76px)}
+}
+@media (max-width:360px){.pub .ig:not(.live) .ig-dial,.pub .ig:not(.live) .ig-btn{width:78px;height:78px}.pub .ig:not(.live) .ig-btn{margin:-39px 0 0 -39px}.pub body.ig-has:not(.gx-bay) .gx-bar{right:96px;gap:5px}.pub .gx-bar #gxSit{padding:0 10px;font-size:.66rem;letter-spacing:.03em}}
+@media (max-height:480px) and (orientation:landscape){.pub #gmBtn{top:calc(var(--st) + 10px);right:calc(var(--sr) + 172px)}.pub .ig{right:calc(var(--sr) + 12px);bottom:calc(max(8px,var(--sb)) + 112px)}.pub .gd-b{top:calc(var(--st) + 118px)}.pub .gd-b.seat{top:auto;bottom:16px}}

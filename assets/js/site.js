@@ -66,5 +66,32 @@
     try { var u = new URL(a.href, location.href); if (u.origin === location.origin && !u.searchParams.has('source')) { u.searchParams.set('source', src); a.href = u.toString(); } } catch (e) {}
   });
 
-  window.GB = { track: track, attribution: attribution, store: store };
+  // Menu: closes on a tap outside, on Escape, and when a link in it is chosen.
+  var menu = document.querySelector('details.menu');
+  if (menu) { document.addEventListener('click', function (e) { if (menu.open && (!menu.contains(e.target) || e.target.closest('.menu-panel a'))) menu.open = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } }); }
+
+  // Copy with a fallback for in-app browsers that block the clipboard API.
+  function copy(t) {
+    function old() { var a = document.createElement('textarea'), ok = false; a.value = t; a.style.cssText = 'position:fixed;opacity:0;font-size:16px'; document.body.appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok; }
+    try { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(function () { return true; }, old); } catch (e) {}
+    return Promise.resolve(old());
+  }
+  // Instagram's and TikTok's built-in browsers sometimes swallow email links. If nothing opened, offer the address instead.
+  var toast = null;
+  function mailHelp(addr) { if (toast) toast.remove(); toast = document.createElement('div'); toast.className = 'gb-toast'; toast.setAttribute('role', 'status');
+    var s = document.createElement('span'), b = document.createElement('button'); s.textContent = 'Email didn\u2019t open? Write to ' + addr; b.type = 'button'; b.textContent = 'Copy'; toast.appendChild(s); toast.appendChild(b); document.body.appendChild(toast);
+    b.onclick = function () { copy(addr).then(function (ok) { b.textContent = ok ? 'Copied' : 'Select it'; }); }; var me = toast; setTimeout(function () { me.remove(); }, 9000); }
+  if (window.matchMedia && matchMedia('(pointer: coarse)').matches) document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="mailto:"]'); if (!a) return; var left = false, gone = function () { left = true; };
+    addEventListener('blur', gone, { once: true }); document.addEventListener('visibilitychange', gone, { once: true });
+    setTimeout(function () { if (!left && !document.hidden) mailHelp(decodeURIComponent(a.getAttribute('href').slice(7).split('?')[0])); }, 1400);
+  });
+
+  // From the homepage, fetch the garage's code and opening picture once the page is idle, so the garage opens fast. Skipped on slow or metered connections.
+  if (location.pathname === '/' && 'connection' in navigator ? !navigator.connection.saveData && navigator.connection.effectiveType === '4g' : location.pathname === '/') addEventListener('load', function () { setTimeout(function () {
+    ['/assets/vendor/three-0.170.0.min.js?v=08fd7545', '/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6', '/assets/img/garage-poster-tall.webp'].forEach(function (u) { if (/poster/.test(u) && innerWidth > 820) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; if (/\.js/.test(u)) l.as = 'script'; l.crossOrigin = /\.js/.test(u) ? 'anonymous' : null; if (!/\.js/.test(u)) l.removeAttribute('crossorigin'); document.head.appendChild(l); });
+  }, 2500); });
+
+  window.GB = { track: track, attribution: attribution, store: store, copy: copy };
 })();

@@ -1,7 +1,13 @@
 # Page sources
 
-`main.html` and `form.html` hold the portfolio page. `build.py` adds the shared header and footer. `whole.py` rebuilds home, partners, the package pages and consulting from commit 018058b and applies the shared header and footer to the rest.
+- `main.html` and `form.html`: the portfolio page.
+- `build.py`: shared header, footer and head. `BASE` is the commit the other pages are rebuilt from.
+- `whole.py`: rebuilds home, partners, the package pages and consulting, and puts the shared header and footer on the rest.
 
-Edit the text in `main.html`, then run both scripts from this folder with the paths at the top of `build.py` set to your copy of the site. The page that was live before this change is in `scripts/archive/portfolio-2026-12-28.html.txt` and under the git tag `portfolio-before-2026-12-28`.
+Set `R` in `build.py` to your copy of the site, run `python3 whole.py` from this folder, then `python3 scripts/stamp.py` from the site root before pushing.
 
-Films live in `assets/film/`. Each clip has an AV1 file, an H.264 file and a still. Names ending in `-m` are the phone sizes.
+The portfolio page that was live before this change: `scripts/archive/portfolio-2026-12-28.html.txt`, git tag `portfolio-before-2026-12-28`.
+
+Films are in `assets/film/`. Each clip has an AV1 file, an H.264 file and a still. Names ending in `-m` are phone sizes.
+
+The form's `data-key` takes a Web3Forms access key (safe to publish). Without one it uses FormSubmit, and if that fails the visitor gets a ready-written email.

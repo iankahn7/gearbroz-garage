@@ -1,13 +1,13 @@
 import re,subprocess
 from build import *
-def orig(f): return subprocess.check_output(['git','-C',R,'show','018058b:'+f],text=True)
+def orig(f): return subprocess.check_output(['git','-C',R,'show',BASE+':'+f],text=True)
 def swap_chrome(s,cur=''):
     s=re.sub(r'<header class="site-header">.*?</header>',lambda m:header(cur),s,flags=re.S)
     s=re.sub(r'<footer class="site-footer">.*?</footer>',lambda m:FOOT,s,flags=re.S)
-    return s.replace('site.css?v=20261212','site.css?v='+V)
+    return s
 def film(s,pre=''):
     s=s.replace('<script>window.GB_CONFIG',f'<link rel="stylesheet" href="/assets/css/studio.css?v={V}">\n{pre}<script>window.GB_CONFIG',1)
-    s=s.replace('<script src="/assets/js/site.js" defer></script>',f'<script>document.documentElement.classList.add("js")</script>\n<script src="/assets/js/site.js" defer></script>\n<script src="/assets/js/studio.js?v={V}" defer></script>',1)
+    s=re.sub(r'<script src="/assets/js/site.js[^"]*" defer></script>',lambda m:f'<script>document.documentElement.classList.add("js")</script>\n{m[0]}\n<script src="/assets/js/studio.js?v={V}" defer></script>',s,count=1)
     return s.replace('<body>','<body class="film">',1).replace('og-share.jpg','og-film.jpg')
 def must(s,a,b,n=1):
     assert s.count(a)>=1,('MISSING',a[:90]); return s.replace(a,b)
@@ -25,10 +25,10 @@ def hero(h1,lead,ctas,clip,tall,alt,l='',r='',w=1600,h=900):
 </section>'''
 def pre(a,b): return f'<link rel="preload" as="image" href="/assets/film/{a}.webp" media="(min-width:761px)" fetchpriority="high">\n<link rel="preload" as="image" href="/assets/film/{b}.webp" media="(max-width:760px)" fetchpriority="high">\n'
 def ask(k): return f'/portfolio?about={k}#plan'
-END='''<section class="st-sec st-end"><div class="st-wide"><h2 class="display chrome">{h}</h2><div class="st-end-row"><p>{p}</p><a class="btn btn-primary" href="{u}" data-track="end_growth_plan">{c}</a></div></div></section>'''
+END='''<section class="st-sec st-end" id="custom"><div class="st-wide"><h2 class="display chrome">{h}</h2><div class="st-end-row"><p>{p}</p><a class="btn btn-primary" href="{u}" data-track="end_growth_plan">{c}</a></div></div></section>'''
 
 def home():
-    s=swap_chrome(orig('index.html'),'/'); s=film(s,pre('s-third','hero-tall'))
+    s=swap_chrome(orig('index.html'),'/'); s=re.sub(r'<link rel="preload" as="image" media="\(max-width:640px\)" href="/assets/img/crew-duo-phone.*?>\n','',s); s=film(s,pre('s-third','hero-tall'))
     H=hero('<span class="chrome">Car content for the generation</span> <span class="chrome">that doesn\'t watch ads.</span>',
       'We film cars the way people want to see them, grow the audience that watches, and build the software that turns interest into inquiries. For dealerships and automotive brands.',
       '<a class="btn btn-primary" href="/portfolio#plan" data-track="hero_growth_plan">Build My Growth Plan</a><a class="btn btn-ghost" href="/portfolio" data-track="hero_explore_work">Explore Our Work</a>',
@@ -147,10 +147,10 @@ def consulting():
 </div></section>
 <section class="st-sec"><div class="st-wide">
   <div class="st-head"><h2 class="display chrome">When teams call us.</h2></div>
-  <dl class="st-when"><div><dt class="display">Posts get views but no followers</dt><dd>Or no views at all. We look at the hook, the format and what the account is teaching the algorithm.</dd></div>
-  <div><dt class="display">Ads stall after the first week</dt><dd>You need new angles, and a way to test them that doesn't burn the budget.</dd></div>
-  <div><dt class="display">Traffic arrives and doesn't buy</dt><dd>We follow the page the way a customer does and fix what stops them.</dd></div>
-  <div><dt class="display">Follow-up depends on one busy person</dt><dd>DM, email and retargeting automation that keeps running while your team sells.</dd></div></dl>
+  <dl class="st-when"><div id="grow-your-audience"><dt class="display">Posts get views but no followers</dt><dd>Or no views at all. We look at the hook, the format and what each post gives people a reason to come back for.</dd></div>
+  <div id="more-inquiries"><dt class="display">Views don't turn into inquiries</dt><dd>We follow the link the way a customer does, then build the page or form that should have been behind it.</dd></div>
+  <div id="quote-tools"><dt class="display">You answer the same questions all day</dt><dd>A guided quote or request form collects the vehicle, the photos and the details before your team picks up the phone.</dd></div>
+  <div id="virtual-showroom"><dt class="display">The car they want isn't on the floor</dt><dd>We can propose one model shoppers explore in 3D, with one clear way to ask about it. <a href="/garage">Our own garage</a> shows how it works today.</dd></div></dl>
 </div></section>
 <section class="st-sec st-exp-sec"><div class="st-wide"><p class="st-from display"><span>3,000</span> <span class="chrome">to 34,600</span></p>
   <div class="st-exp"><div class="st-exp-num"><p>Instagram followers on a VR music platform's account between February and December 2026, with about 3 million views a month. Also Ian's work: 1.4 million views in 30 days for his music brand WATERJON, and 764,000 views and 23,300 sends on one Gym Rave promo video.</p>
@@ -162,7 +162,7 @@ def consulting():
 def rest():
     for f in ('shop.html','academy.html','terms.html','404.html','checkout.html','garage-sponsors.html'):
         o=orig(f)
-        if '<header class="site-header">' in o: open(R+f,'w').write(swap_chrome(o,'')); print('chrome',f)
+        if '<header class="site-header">' in o: open(R+f,'w').write(swap_chrome(o.replace('Billed $4,000 every month, starting on the day you subscribe.','Billed monthly at the price in your approved proposal, starting on the day you subscribe.'),'')); None
         else: print('no header',f)
 portfolio(); home(); partners(); packages(); consulting(); rest()
 p=R+'assets/js/site.js'; s=orig('assets/js/site.js'); s=must(s,'a[href*="/consulting"]\')','a[href*="/consulting"],a[href*="/portfolio"]\')'); open(p,'w').write(s)
