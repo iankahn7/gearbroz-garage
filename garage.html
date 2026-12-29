@@ -176,7 +176,7 @@ canvas{display:block;touch-action:none}
 "/assets/js/explore/ui.js":"/assets/js/explore/ui.js?v=714507bf",
 "/assets/js/garage-media.js":"/assets/js/garage-media.js?v=b1bebed7",
 "/assets/js/garage-phone.js":"/assets/js/garage-phone.js?v=0f0d6f18",
-"/assets/js/garage-sponsors.js":"/assets/js/garage-sponsors.js?v=636d4c0e",
+"/assets/js/garage-sponsors.js":"/assets/js/garage-sponsors.js?v=c9e24805",
 "/assets/js/ignition/audio.js":"/assets/js/ignition/audio.js?v=5f96e17a",
 "/assets/js/ignition/battle.js":"/assets/js/ignition/battle.js?v=d339ce90",
 "/assets/js/ignition/cars.js":"/assets/js/ignition/cars.js?v=366a5bea",
@@ -234,10 +234,8 @@ canvas{display:block;touch-action:none}
 "/assets/js/xr/replica.js":"/assets/js/xr/replica.js?v=8dc802a7",
 "/assets/js/xr/room.js":"/assets/js/xr/room.js?v=4d208e01",
 "/assets/js/xr/ui3.js":"/assets/js/xr/ui3.js?v=bea321b4"}}</script>
-<link rel="modulepreload" href="/assets/vendor/three-0.170.0.min.js?v=08fd7545">
-<link rel="modulepreload" href="/assets/vendor/three-addons-0.170.0.min.js?v=396aa7f6">
-<link rel="modulepreload" href="/assets/js/explore/brz-materials.js?v=aeaad768">
-<link rel="modulepreload" href="/assets/js/explore/mus-materials.js?v=24dbb6b7">
+<!-- Preloaded from script on purpose: Cloudflare turns <link> preloads into a header, Chrome then starts these files before the import map above exists, and a returning visitor gets "The garage couldn't open here". -->
+<script>{const I=JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports;for(const k of ['three','three/addons/controls/OrbitControls.js','/assets/js/explore/brz-materials.js','/assets/js/explore/mus-materials.js']){const l=document.createElement('link');l.rel='modulepreload';l.href=I[k];document.head.append(l)}}</script>
 </head>
 <body>
 <script>/* Runs before anything else: which car to open with, and start its download while the code is still arriving.
