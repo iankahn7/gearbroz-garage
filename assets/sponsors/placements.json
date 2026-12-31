@@ -2,7 +2,7 @@
   "_readme": "GEAR BROZ garage sponsor placements. Edit with the sponsor manager (/garage-sponsors) or by hand, then upload this file to assets/sponsors/placements.json. The garage reads it on load, so no rebuild is needed. Rules: only confirmed partners (relationshipConfirmed: true) or demo placements appear; a placement shows only between its campaign start and end dates while active is true; one placement per slot; two different brands never share a product category; 'Official ... partner' titles appear only for confirmed paid or recurring partners. Links must be https.",
   "version": 1,
   "updated": "2026-12-25",
-  "inquiryPath": "checkout?pkg=garage-partnership",
+  "inquiryPath": "contact?pkg=garage-partnership",
   "slots": [
     { "id": "mustang-exhaust", "label": "Mustang exhaust placement", "officialTitle": "Official Mustang exhaust partner", "zone": "vehicle", "category": "exhaust", "car": "mustang", "point": [-2.28, 0.33, 0.55], "normal": [-1, 0, 0.4], "note": "Ian's Roush exhaust is a verified part, not a sponsorship. Left open." },
     { "id": "mustang-dashcam", "label": "Mustang dashcam placement", "officialTitle": "Official dashcam partner", "zone": "vehicle", "category": "dashcam", "car": "mustang", "point": [0.3, 1.2, 0], "normal": [1, 0.35, 0.25] },
