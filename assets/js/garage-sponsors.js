@@ -261,7 +261,7 @@ export async function init(G) {
   async function focusOn(it) {
     controls.autoRotate = false; G.focus = true; focused = it; document.body.classList.toggle('sp-focus', it.kind === 'fixture');
     if (it.kind === 'vehicle') {
-      const mode = G.getMode(); if (!(mode === it.car || mode === 'both') || !CARS[it.car]?.visible) { await G.select(it.car); if (!CARS[it.car]) return; G.focus = true; focused = it; }
+      const mode = G.getMode(); if (!(mode === it.car || mode === 'both') || !CARS[it.car]?.visible) { await G.select(it.car); if (!CARS[it.car]) return; G.focus = true; focused = it; if (pbody.dataset.sp === it.p.id && !panel.classList.contains('open')) { panel.classList.add('open', 'prod'); openId = it.p.id; openT = performance.now(); openP = it.p; } /* switching cars closes the panel; a direct product link needs it back */ }
       const wp = CARS[it.car].localToWorld(it.point.clone()), wn = it.normal.clone().transformDirection(CARS[it.car].matrixWorld);
       controls.minDistance = 1.2; controls.maxDistance = 8; controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
       const cam = wp.clone().addScaledVector(wn, G.isMobile ? 4.2 : 3.4).add(new THREE.Vector3(0, .5, 0)); cam.y = Math.max(cam.y, .35);
