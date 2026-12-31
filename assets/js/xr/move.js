@@ -34,5 +34,5 @@ export function createMove(X) {
     if (fade !== fadeTo || then) { fade += Math.sign(fadeTo - fade) * Math.min(Math.abs(fadeTo - fade), dt / .13); if (fade >= 1 && then) { const f = then; then = null; f(); fadeTo = 0; } } shade.visible = fade > .003; shade.material.opacity = fade; shade.position.copy(X.head.p);
     const want = S.vignette && moving && !X.ar ? moving : 0; glide += (want - glide) * Math.min(1, dt * 8); tun.visible = glide > .02; if (tun.visible) { tun.position.copy(X.head.p); tun.material.uniforms.k.value = glide; tun.material.uniforms.f.value.copy(X.head.f); }
   }
-  return { update, stand, turn, sit, rise, dip, valid, get seat() { return seat; }, get aiming() { return !!aim; }, dispose() { for (const o of [arc, spot, shade, tun]) o.removeFromParent(); geo.dispose(); } };
+  return { update, stand, turn, sit, rise, dip, valid, get seat() { return seat; }, get aiming() { return !!aim; }, dispose() { for (const o of [arc, spot, shade, tun]) { o.removeFromParent(); o.traverse(c => { c.geometry?.dispose(); c.material?.dispose(); }); } } };
 }

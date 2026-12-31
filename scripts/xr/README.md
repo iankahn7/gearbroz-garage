@@ -19,7 +19,10 @@ The garage page itself becomes the headset experience. There is no app, no build
 | `align/landmarks.js` | Places both the model and the real car have |
 | `align/solver.js` | Rigid fit from sight lines. Never scales the car |
 | `align/track.js` | Tracking providers: manual, anchor, landmarks, marker, camera, native. The last three are empty slots with the same interface |
-| `diag.js` | Diagnostics panel (Settings, Diagnostics) with a report that can be copied |
+| `diag.js` | Developers only: diagnostics, a nine-stop benchmark, a report that can be copied. `?dev=1`, or both thumbsticks held down for two seconds. `?xrbench` runs the benchmark by itself |
+| `finish.js` | Reflection probe of the room, reflections corrected for where the car stands, paint flake, pictures that change nothing left out |
+| `warm.js` | Builds every shader and sends every shape while the welcome panel is up |
+| `wall.js` | Wall and floor products: point, read, walk over |
 
 ## How the alignment works
 
@@ -49,21 +52,28 @@ Numbers from the emulator are never headset performance or real-world accuracy.
 
 ## Drawing cost, both eyes together, counted in the emulator
 
-| View | Draw calls | Triangles |
+| View | Draw calls before, now | Triangles before, now |
 |---|---|---|
-| Garage, both cars | 312 | 375k |
-| Beside the Mustang | 188 | 275k |
-| Open hood | 256 | 455k |
-| Driver's seat | 454 | 207k |
-| Workbench, whole engine | 288 | 399k |
-| Workbench, running engine through clear castings | 366 | 804k |
-| Workbench, cross section | 394 | 839k |
-| X-ray in the car | 420 | 581k |
+| Between the cars | 362, 264 | 264k, 311k |
+| At the Mustang | 218, 182 | 329k, 408k |
+| At the BRZ | 262, 224 | 348k, 421k |
+| Open hood | 332, 294 | 525k, 596k |
+| Across the room | 424, 302 | 249k, 246k |
+| Mustang driver's seat | 462, 422 | 238k, 248k |
+| BRZ driver's seat | 316, 272 | 216k, 266k |
+
+Triangles went up on purpose: painted panels keep their real surface within arm's reach, because a simplified fender bends a reflected lamp.
+`scripts/xr/test/compare.py NAME` measures any version (GBROOT picks the folder). Run old and new in turns, the machine drifts by a fifth.
+
+## Quality manager
+
+Steps and presets are in `quality.js`, in the order things are given up. `node scripts/xr/test_quality.mjs` drives it with made-up headsets: slow, heating up, recovering, held back by the processor.
 
 ## Known limits
 
 - three.js r170 has no multiview, so each eye is drawn separately.
-- Textures are the page's own pictures, not KTX2.
+- Textures are not KTX2: nearly all of them are drawn by the page itself (dials, screens, cards), which cannot be compressed ahead of time. The car files hold eight small ones.
+- Fixed foveation, resolution scaling, refresh rate and the graphics timer are asked for where the browser offers them. None could be measured without a headset.
 - The Quest Browser gives web pages no camera pictures. Nothing here recognizes a car or a part by sight.
 - three.js discards multisampled buffers after each pass in the Quest Browser, which left the normal page black there. `garage.html` and `mechanic/stage.js` use plain buffers in that browser.
 

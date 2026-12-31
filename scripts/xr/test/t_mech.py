@@ -5,7 +5,7 @@ x=VR(900,900); x.enter(); x.J("await HX.press('intro','Start exploring')")
 def shot(n,p=None,f=None):
     if p: x.J(f"HX.look({p if isinstance(p,str) else list(p)},{list(f) if f else 'null'})")
     x.shot(f'm_{n}.jpg')
-x.J(f"GBG.vr.app.act('mechanic','{car}')"); print('open',x.until("GBG.vr.app.mode.mech?.app",sec=60)); x.secs(1.6); shot('rise'); x.secs(5.5); x.ck('engine is on the bench',"GBG.vr.app.mode.mech.where==='bench'")
+x.J(f"GBG.vr.app.act('mechanic','{car}')"); print('open',x.until("GBG.vr.app.mode.mech?.app",sec=60)); time.sleep(1); x.secs(1.6); shot('rise'); x.secs(5.5); x.ck('engine is on the bench',"GBG.vr.app.mode.mech.where==='bench'")
 shot('bench',"HX.v(0,0,0).setFromMatrixPosition(GBG.vr.app.mode.mech.app.E.group.matrixWorld).add(HX.v(0,.1,0))"); print(x.J("const X=GBG.vr.app;return [X.draws,X.tris,X.log]"))
 x.J("window.B=GBG.vr.app.mode.mech;window.EP=(n,i=-1)=>B.app.E.at(n,i).applyMatrix4(B.app.E.group.matrixWorld);const p=HX.v(0,0,0).setFromMatrixPosition(B.app.E.group.matrixWorld);await HX.aim('right',p.clone().add(HX.v(.05,.25,0)))"); x.J("for(let i=0;i<40;i++){__tick(13.89,1);await new Promise(r=>setTimeout(r,12))}"); print('hover',x.J("return B.app.S.hover&&[B.app.S.hover.mesh,B.app.S.hover.id]")); x.ck('pointing names a part',"!!B.app.S.hover?.id")
 x.J("HX.trig('right',1);__tick(13.89,4);HX.trig('right',0);__tick(13.89,4);for(let i=0;i<20;i++){__tick(13.89,1);await new Promise(r=>setTimeout(r,15))}"); x.ck('selecting opens its card',"!!B.app.S.sel"); shot('select')
